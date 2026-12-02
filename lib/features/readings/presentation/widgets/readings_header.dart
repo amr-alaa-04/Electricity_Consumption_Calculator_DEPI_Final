@@ -12,6 +12,7 @@ class ReadingsHeader extends StatelessWidget {
     required this.meterNumber,
     required this.onBackPressed,
     required this.onHelpPressed,
+    this.title,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class ReadingsHeader extends StatelessWidget {
   final String meterNumber;
   final VoidCallback onBackPressed;
   final VoidCallback onHelpPressed;
+  final String? title;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -54,7 +56,7 @@ class ReadingsHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.readingsTitle,
+                  title ?? l10n.readingsTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.textTheme.headlineSmall?.copyWith(

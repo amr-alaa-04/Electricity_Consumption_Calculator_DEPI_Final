@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:electricity_consumption_calculator/core/widgets/navigation/app_bottom_navigation_bar.dart';
 import 'package:electricity_consumption_calculator/features/home/presentation/main_home_screen.dart';
 import 'package:electricity_consumption_calculator/l10n/generated/app_localizations.dart';
 import 'package:electricity_consumption_calculator/main.dart';
@@ -55,6 +56,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Home budget card opens Budget Management', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ProviderScope(child: MyApp()));
+    await tester.pumpAndSettle();
+    GoRouter.of(
+      tester.element(find.byKey(const ValueKey('onboarding-next'))),
+    ).go('/main-home');
+    await tester.pumpAndSettle();
+
+    final budgetCard = find.byKey(const ValueKey('home-budget-card'));
+    await tester.ensureVisible(budgetCard);
+    await tester.tap(budgetCard);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('budget-management-screen')), findsOneWidget);
+    expect(
+      GoRouter.of(
+        tester.element(find.byKey(const ValueKey('budget-management-screen'))),
+      ).routeInformationProvider.value.uri.path,
+      '/budget',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('/budget directly renders Budget Management', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ProviderScope(child: MyApp()));
+    await tester.pumpAndSettle();
+    GoRouter.of(
+      tester.element(find.byKey(const ValueKey('onboarding-next'))),
+    ).go('/budget');
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('budget-management-screen')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Home and Readings navigation works from tabs and quick action', (
     tester,
   ) async {
@@ -70,17 +116,98 @@ void main() {
     ).go('/main-home');
     await tester.pumpAndSettle();
 
+    // Home -> Reading History, then Reading History -> Analytics.
     await tester.tap(find.text('Readings').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('reading-history-screen')), findsOneWidget);
+
+    await tester.tap(find.text('Analytics').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('analytics-screen')), findsOneWidget);
+    expect(
+      GoRouter.of(
+        tester.element(find.byKey(const ValueKey('analytics-screen'))),
+      ).routeInformationProvider.value.uri.path,
+      '/analytics',
+    );
+    final analyticsNavigation = tester.widget<AppBottomNavigationBar>(
+      find.byType(AppBottomNavigationBar),
+    );
+    expect(analyticsNavigation.currentIndex, 2);
+
+    // Analytics -> Readings tab opens Screen 16.
+    await tester.tap(find.text('Readings').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('reading-history-screen')), findsOneWidget);
+
+    // Screen 16 -> Add Reading opens Screen 14.
+    final addReading = find.byKey(const ValueKey('reading-history-add-reading'));
+    await tester.ensureVisible(addReading);
+    await tester.tap(addReading);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const ValueKey('readings-screen')), findsOneWidget);
-    expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('Home').last);
+    // Screen 14 -> Analytics -> Simulator -> Screen 19.
+    await tester.tap(find.text('Analytics').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byKey(const ValueKey('main-home-screen')), findsOneWidget);
+    expect(find.byKey(const ValueKey('analytics-screen')), findsOneWidget);
+    expect(
+      tester.widget<AppBottomNavigationBar>(find.byType(AppBottomNavigationBar)).currentIndex,
+      2,
+    );
+    final simulatorCta = find.byKey(
+      const ValueKey('analytics-savings-teaser-cta'),
+    );
+    await tester.ensureVisible(simulatorCta);
+    await tester.tap(simulatorCta);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('bill-breakdown-screen')), findsOneWidget);
 
+    // Screen 19 -> Analytics -> Screen 19 -> Edit Reading -> Screen 14.
+    await tester.tap(find.text('Analytics').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('analytics-screen')), findsOneWidget);
+    expect(
+      tester.widget<AppBottomNavigationBar>(find.byType(AppBottomNavigationBar)).currentIndex,
+      2,
+    );
+    final secondSimulatorCta = find.byKey(
+      const ValueKey('analytics-savings-teaser-cta'),
+    );
+    await tester.ensureVisible(secondSimulatorCta);
+    await tester.tap(secondSimulatorCta);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('bill-breakdown-screen')), findsOneWidget);
+
+    final editReading = find.byKey(const ValueKey('bill-breakdown-edit-reading'));
+    await tester.ensureVisible(editReading);
+    await tester.tap(editReading);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const ValueKey('readings-screen')), findsOneWidget);
+
+    // Screen 14 -> Readings tab returns to Screen 16.
+    await tester.tap(find.text('Readings').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const ValueKey('reading-history-screen')), findsOneWidget);
+
+    // Screen 16 -> Home and Home -> Analytics both remain available.
+    await tester.tap(find.text('Home').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('main-home-screen')), findsOneWidget);
+    await tester.tap(find.text('Analytics').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('analytics-screen')), findsOneWidget);
+
+    await tester.tap(find.text('Home').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('main-home-screen')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Home quick action continues opening Screen 14.
     final recordReadingAction = find.text('Record reading');
     await tester.ensureVisible(recordReadingAction);
     await tester.tap(recordReadingAction);

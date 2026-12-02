@@ -58,7 +58,10 @@ class _MainHomeScreenState extends State<MainHomeScreen> {
                             const SizedBox(height: AppSpacing.medium),
                             HomeConsumptionCard(l10n: l10n),
                             const SizedBox(height: AppSpacing.medium),
-                            HomeBudgetCard(l10n: l10n),
+                            HomeBudgetCard(
+                              l10n: l10n,
+                              onTap: () => context.go('/budget'),
+                            ),
                             const SizedBox(height: AppSpacing.medium),
                             HomeQuickActions(
                               l10n: l10n,
@@ -103,7 +106,9 @@ class _MainHomeScreenState extends State<MainHomeScreen> {
                         if (index == 0) {
                           context.go('/main-home');
                         } else if (index == 1) {
-                          context.go('/readings');
+                          context.go('/reading-history');
+                        } else if (index == 2) {
+                          context.go('/analytics');
                         }
                       },
                     ),

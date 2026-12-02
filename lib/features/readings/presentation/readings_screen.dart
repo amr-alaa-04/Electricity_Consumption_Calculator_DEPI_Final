@@ -217,7 +217,13 @@ class _ReadingsScreenState extends State<ReadingsScreen> {
               ),
             ],
             onDestinationSelected: (index) {
-              if (index == 0) context.go('/main-home');
+              if (index == 0) {
+                context.go('/main-home');
+              } else if (index == 2) {
+                context.go('/analytics');
+              } else if (index == 1) {
+                context.go('/reading-history');
+              }
             },
           ),
         ),

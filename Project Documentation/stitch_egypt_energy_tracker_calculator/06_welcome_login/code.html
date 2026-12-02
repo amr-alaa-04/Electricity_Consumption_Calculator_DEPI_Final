@@ -1,16 +1,14 @@
-<!DOCTYPE html>
-
-<html class="h-full bg-background" dir="rtl" lang="ar"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<!DOCTYPE html><html class="h-full bg-background" dir="rtl" lang="ar"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
 <title>تسجيل الدخول - حاسبة استهلاك الكهرباء</title>
 <!-- IBM Plex Sans Arabic & Latin Fonts -->
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <!-- Material Symbols Outlined -->
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
 <!-- Tailwind CSS CDN -->
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <!-- Tailwind Configuration Script -->
@@ -147,7 +145,7 @@
 <!-- Brand Logo Presentation -->
 <div class="relative mb-3 flex items-center justify-center">
 <div class="w-20 h-20 rounded-2xl bg-surface-container-lowest shadow-[0px_6px_16px_rgba(20,90,70,0.08)] border border-primary-container/10 p-2 flex items-center justify-center transform transition duration-300 hover:scale-105">
-<img alt="شعار حاسبة استهلاك الكهرباء" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrA07J8z9087zK0ip3R1k7iuzQqux_T7uo9pPln1iTO2zOmGLQkFYPVumWmXj6szz1vsdbRwMBqTIzqX8F1tOknTnRuNTnW3_ls3dOPaXnsi_ue0-_MLwJsoy0a_CXCRqj4dSJiGilrffn0PlJPRGGKIfdSPg3FUFtYEkiGeLpf4sB0On7H7A0LOb2DkDyajwYrA8KyzIJmiN5nnS7NTD7RZ14nYRF-zR5jfFsaYYLOh"/>
+<img alt="شعار حاسبة استهلاك الكهرباء" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrBiS8TdSv_q0CNQe9Cq6NU8Y2ZOwCWPabmLQCnv_LJ0n-u4XmlvUrP68vgFXb3LMsjydFTzj1Vp8cONNUkFNF1LSAEOQdlRe49SAqATfhmlwOcN1CNYT8BMtAadYScGSsp7yR5S40saF7ZSFst2gS1v6ShHwoeaFc0IWxb166g2kWn1VubB1zKk1DnieP_aF_Imu3ptaSCgbZP5o5oAklR0kK3im3TcquujSDtRg3Qe">
 </div>
 </div>
 <!-- App Name & Subtitle -->
@@ -173,14 +171,12 @@
 <form action="#" class="space-y-4" method="POST" onsubmit="event.preventDefault();">
 <!-- Email / Phone Input -->
 <div class="space-y-1.5 text-right">
-<label class="block font-label-md text-label-md font-semibold text-on-surface" for="identifier">
-            البريد الإلكتروني أو رقم الهاتف
-          </label>
+<label class="block font-label-md text-label-md font-semibold text-on-surface" for="identifier">البريد الإلكتروني</label>
 <div class="relative flex items-center">
 <div class="absolute right-3.5 flex items-center pointer-events-none text-outline">
 <span class="material-symbols-outlined text-[20px]" data-icon="mail">mail</span>
 </div>
-<input class="w-full h-[52px] bg-surface-container-lowest pr-11 pl-4 rounded-xl border border-outline-variant/60 font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all duration-150 text-right" dir="ltr" id="identifier" name="identifier" placeholder="name@example.com" required="" type="text"/>
+<input class="w-full h-[52px] bg-surface-container-lowest pr-11 pl-4 rounded-xl border border-outline-variant/60 font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all duration-150 text-right" dir="ltr" id="identifier" name="identifier" placeholder="name@example.com" required="" type="email">
 </div>
 </div>
 <!-- Password Input -->
@@ -192,7 +188,7 @@
 <div class="absolute right-3.5 flex items-center pointer-events-none text-outline">
 <span class="material-symbols-outlined text-[20px]" data-icon="lock">lock</span>
 </div>
-<input class="w-full h-[52px] bg-surface-container-lowest pr-11 pl-11 rounded-xl border border-outline-variant/60 font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all duration-150" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+<input class="w-full h-[52px] bg-surface-container-lowest pr-11 pl-11 rounded-xl border border-outline-variant/60 font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all duration-150" id="password" name="password" placeholder="••••••••" required="" type="password">
 <button aria-label="تبديل إظهار كلمة المرور" class="absolute left-3.5 flex items-center justify-center text-outline hover:text-primary transition-colors focus:outline-none" id="togglePasswordBtn" type="button">
 <span class="material-symbols-outlined text-[20px]" data-icon="visibility" id="passwordIcon">visibility</span>
 </button>
@@ -202,7 +198,7 @@
 <div class="flex items-center justify-between pt-1 pb-1">
 <!-- Remember Me Checkbox -->
 <label class="flex items-center gap-2 cursor-pointer select-none">
-<input checked="" class="w-4 h-4 rounded text-primary-container focus:ring-secondary/30 border-outline-variant/80 accent-primary-container cursor-pointer transition-colors" name="remember" type="checkbox"/>
+<input checked="" class="w-4 h-4 rounded text-primary-container focus:ring-secondary/30 border-outline-variant/80 accent-primary-container cursor-pointer transition-colors" name="remember" type="checkbox">
 <span class="font-label-md text-label-md text-on-surface font-medium">تذكرني</span>
 </label>
 <!-- Forgot Password Link -->
@@ -219,20 +215,10 @@
 </div>
 </form>
 <!-- Divider -->
-<div class="relative my-6 flex items-center justify-center">
-<div class="absolute inset-0 flex items-center">
-<div class="w-full border-t border-outline-variant/30"></div>
-</div>
-<div class="relative px-3 bg-surface-container-lowest text-on-surface-variant font-label-sm text-label-sm">
-          أو المتابعة كزائر
-        </div>
-</div>
+
 <!-- Quick Guest Entry Button -->
 <div>
-<a class="w-full h-[50px] border border-secondary hover:bg-surface-container-low active:scale-[0.98] text-primary-container rounded-2xl font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 transition-all duration-150 bg-transparent text-center" href="#">
-<span class="material-symbols-outlined text-[20px] text-secondary" data-icon="bolt">bolt</span>
-<span>الدخول كضيف وتجربة الحاسبة مباشرة</span>
-</a>
+
 </div>
 </div>
 <!-- Registration Link Footer -->
@@ -249,7 +235,7 @@
 <footer class="mt-8 text-center px-2">
 <div class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-surface-container/60 border border-outline-variant/20 text-on-surface-variant font-label-sm text-label-sm max-w-full leading-tight">
 <span class="material-symbols-outlined text-[16px] text-secondary shrink-0" data-icon="verified_user">verified_user</span>
-<span>جميع بيانات العدادات تخزن محلياً وتخضع لسياسة الخصوصية المصرية</span>
+<span>تطبيق آمن ومشفر لحماية خصوصية بيانات الاستهلاك</span>
 </div>
 </footer>
 </main>
@@ -270,4 +256,6 @@
       }
     });
   </script>
+
+
 </body></html>

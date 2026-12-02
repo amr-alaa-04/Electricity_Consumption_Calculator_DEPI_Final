@@ -687,6 +687,978 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readingsVoiceRetry => 'Try again';
+
+  @override
+  String get billBreakdownTitle => 'Estimated bill details';
+
+  @override
+  String get billBreakdownBack => 'Back';
+
+  @override
+  String get billBreakdownExportPdf => 'Export PDF';
+
+  @override
+  String get billBreakdownShare => 'Share bill details';
+
+  @override
+  String get billBreakdownDisclaimerTitle => 'Illustrative regulatory notice';
+
+  @override
+  String get billBreakdownDisclaimerBody =>
+      'This app provides estimates of electricity consumption and cost for personal tracking only. It is not an official electricity bill issued by a distribution company.';
+
+  @override
+  String billBreakdownActiveTierTemplate(int tier) {
+    return 'Tier $tier (Active)';
+  }
+
+  @override
+  String billBreakdownBillingPeriodTemplate(Object startDate, Object endDate, int days) {
+    return '$startDate – $endDate ($days days)';
+  }
+
+  @override
+  String get billBreakdownEstimatedTotal => 'Estimated total cost';
+
+  @override
+  String get billBreakdownConsumptionTotal => 'Total consumption';
+
+  @override
+  String get billBreakdownCalculationModel => 'Calculation model';
+
+  @override
+  String get billBreakdownTariffModel => 'Residential electricity tariff (progressive)';
+
+  @override
+  String get billBreakdownSavingsTitle => 'Smart tier-saving opportunity';
+
+  @override
+  String billBreakdownSavingsDescription(
+    int activeTier,
+    int reduction,
+    int targetTier,
+    int savings,
+  ) {
+    return 'Your current consumption is in tier $activeTier. If you reduce $reduction kWh, you could return to tier $targetTier and save an estimated $savings EGP.';
+  }
+
+  @override
+  String get billBreakdownSavingsEstimateNote => 'Illustrative estimate only.';
+
+  @override
+  String get billBreakdownTariffSectionTitle => 'Progressive tariff breakdown';
+
+  @override
+  String get billBreakdownFeesTitle => 'Additional fees and regulatory charges';
+
+  @override
+  String billBreakdownCustomerServiceFeeForTier(int tier) {
+    return 'Customer service (for tier $tier)';
+  }
+
+  @override
+  String get billBreakdownMunicipalFees => 'Municipal stamps and cleaning fees';
+
+  @override
+  String billBreakdownConsumptionSubtotalTemplate(int usage) {
+    return 'Energy consumption total ($usage kWh)';
+  }
+
+  @override
+  String get billBreakdownPreviousAccumulatedFees => 'Previous stamps and accumulated differences';
+
+  @override
+  String get billBreakdownFinalEstimatedTotal => 'Estimated total';
+
+  @override
+  String get billBreakdownEditReading => 'Edit reading details';
+
+  @override
+  String get billBreakdownSaveToHistory => 'Save to history';
+
+  @override
+  String get billBreakdownHistoryUnavailable => 'Saving to history is not available yet.';
+
+  @override
+  String get billBreakdownTariffSimulationLabel => 'Simulation model';
+
+  @override
+  String get billBreakdownTierOne => 'Tier one';
+
+  @override
+  String get billBreakdownTierTwo => 'Tier two';
+
+  @override
+  String get billBreakdownTierThree => 'Tier three';
+
+  @override
+  String get billBreakdownTierFour => 'Tier four';
+
+  @override
+  String get billBreakdownTierFive => 'Tier five';
+
+  @override
+  String billBreakdownTierRangeTemplate(Object start, Object end) {
+    return '$start – $end kWh';
+  }
+
+  @override
+  String billBreakdownTierAllocationRateTemplate(Object allocated, Object rate) {
+    return '$allocated kWh × $rate EGP/kWh';
+  }
+
+  @override
+  String get billBreakdownTierActiveBadge => 'Current active tier';
+
+  @override
+  String get billBreakdownTierCompletedStatus => 'Fully completed';
+
+  @override
+  String billBreakdownTierProgressTemplate(Object allocated, Object capacity) {
+    return '$allocated / $capacity kWh';
+  }
+
+  @override
+  String billBreakdownTierRemainingTemplate(Object amount, int nextTier) {
+    return '$amount kWh remaining before tier $nextTier';
+  }
+
+  @override
+  String get billBreakdownTierUpcomingStatus => 'Not active in this cycle';
+
+  @override
+  String billBreakdownTierUsageTemplate(Object amount) {
+    return '$amount kWh';
+  }
+
+  @override
+  String get readingHistoryTitle => 'Reading history';
+
+  @override
+  String get readingHistoryActivityTitle => 'Periodic activity history';
+
+  @override
+  String readingHistoryTotalCountTemplate(int count) {
+    return 'Total readings: $count';
+  }
+
+  @override
+  String get readingHistoryUpdatedAutomatically => 'Updated automatically';
+
+  @override
+  String get readingHistoryNextRecommendedReading => 'Recommended next reading date';
+
+  @override
+  String readingHistoryDaysRemainingTemplate(int days) {
+    return '$days days left to avoid automatically moving to higher tiers';
+  }
+
+  @override
+  String get readingHistoryMonthJanuary => 'January';
+
+  @override
+  String get readingHistoryMonthFebruary => 'February';
+
+  @override
+  String get readingHistoryMonthMarch => 'March';
+
+  @override
+  String get readingHistoryMonthApril => 'April';
+
+  @override
+  String get readingHistoryMonthMay => 'May';
+
+  @override
+  String get readingHistoryMonthJune => 'June';
+
+  @override
+  String get readingHistoryMonthJuly => 'July';
+
+  @override
+  String get readingHistoryMonthAugust => 'August';
+
+  @override
+  String get readingHistoryMonthSeptember => 'September';
+
+  @override
+  String get readingHistoryMonthOctober => 'October';
+
+  @override
+  String get readingHistoryMonthNovember => 'November';
+
+  @override
+  String get readingHistoryMonthDecember => 'December';
+
+  @override
+  String get readingHistoryFilterTitle => 'Filter history';
+
+  @override
+  String get readingHistoryCustomize => 'Customize view';
+
+  @override
+  String readingHistoryAllFilterTemplate(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String get readingHistoryMeterFilter => 'Main apartment meter';
+
+  @override
+  String get readingHistoryPeriodFilter => 'Filter by date (month / year)';
+
+  @override
+  String readingHistorySelectedPeriodTemplate(Object cycle) {
+    return 'Cycle: $cycle';
+  }
+
+  @override
+  String get readingHistoryCustomizeSheetTitle => 'Customize history filters';
+
+  @override
+  String get readingHistoryCustomizeSheetDescription =>
+      'Choose how to view the available readings.';
+
+  @override
+  String get readingHistoryCustomizeMeterOption => 'By main meter';
+
+  @override
+  String get readingHistoryCustomizePeriodOption => 'By month and year';
+
+  @override
+  String get readingHistoryClearFilters => 'Clear filters';
+
+  @override
+  String get readingHistorySelectBillingPeriod => 'Select billing period';
+
+  @override
+  String get readingHistoryNoPeriodsAvailable => 'No billing periods are available to filter.';
+
+  @override
+  String get readingHistoryNoMatchingRecords => 'No readings match the selected filters.';
+
+  @override
+  String get readingHistoryLoading => 'Loading reading history…';
+
+  @override
+  String get readingHistoryLoadError => 'Unable to load reading history.';
+
+  @override
+  String get readingHistoryRetry => 'Retry';
+
+  @override
+  String get readingHistorySeriesTitle => 'Periodic reading history';
+
+  @override
+  String get readingHistoryDescendingOrder => 'Newest first';
+
+  @override
+  String readingHistoryCycleTemplate(Object cycle) {
+    return 'Billing cycle $cycle';
+  }
+
+  @override
+  String get readingHistoryLatestBadge => 'Latest';
+
+  @override
+  String get readingHistoryMethodOcr => 'Smart scan (OCR)';
+
+  @override
+  String get readingHistoryMethodManual => 'Manual entry';
+
+  @override
+  String get readingHistoryMethodVoice => 'Voice input';
+
+  @override
+  String get readingHistoryMethodSimulator => 'Simulator';
+
+  @override
+  String get readingHistoryCurrentReadingLabel => 'Current meter reading';
+
+  @override
+  String get readingHistoryNetMonthlyConsumptionLabel => 'Net monthly consumption';
+
+  @override
+  String get readingHistoryConsumptionDifferenceLabel => 'Consumption difference';
+
+  @override
+  String get readingHistoryEstimatedCostLabel => 'Estimated cost:';
+
+  @override
+  String get readingHistoryShowDetails => 'Show full details';
+
+  @override
+  String get readingHistoryHideDetails => 'Hide full details';
+
+  @override
+  String get readingHistoryEditReading => 'Edit reading';
+
+  @override
+  String get readingHistoryDeleteReading => 'Delete reading';
+
+  @override
+  String get readingHistoryPreviousReadingLabel => 'Previous reference reading:';
+
+  @override
+  String readingHistoryPreviousReadingValueTemplate(Object value, Object unit, Object date) {
+    return '$value $unit ($date)';
+  }
+
+  @override
+  String get readingHistoryDailyAverageLabel => 'Average daily consumption:';
+
+  @override
+  String readingHistoryDailyAverageTemplate(Object amount, Object unit) {
+    return '$amount $unit / day';
+  }
+
+  @override
+  String get readingHistoryFeesLabel => 'Sanitation and customer service fees:';
+
+  @override
+  String readingHistoryFeesTemplate(Object amount, Object currency) {
+    return '$amount $currency';
+  }
+
+  @override
+  String get readingHistoryAccuracyLabel => 'Accuracy and reliability:';
+
+  @override
+  String readingHistoryOcrVerifiedTemplate(Object percent) {
+    return '$percent% image verified';
+  }
+
+  @override
+  String get readingHistoryConsumptionEfficiencyLabel =>
+      'Consumption efficiency vs. previous period:';
+
+  @override
+  String readingHistoryConsumptionDecreaseTemplate(Object percent) {
+    return 'Consumption decreased by $percent%';
+  }
+
+  @override
+  String get readingHistorySummerPeakLabel => 'Summer peak note:';
+
+  @override
+  String readingHistoryTierTemplate(int tier) {
+    return 'Tier $tier';
+  }
+
+  @override
+  String get readingHistoryEditUnavailable => 'Editing readings is not available in this phase.';
+
+  @override
+  String get readingHistoryAddPreviousMonth => 'Add reading for a previous month';
+
+  @override
+  String get readingHistoryDeleteUnavailable => 'Deleting readings is not available in this phase.';
+
+  @override
+  String get analyticsBrandName => 'Electricity Consumption';
+
+  @override
+  String get analyticsTitle => 'Consumption and Appliance Analytics';
+
+  @override
+  String get analyticsSubtitle => 'Track household loads and residential tariff tiers';
+
+  @override
+  String get analyticsOctober2023 => 'October 2023';
+
+  @override
+  String get analyticsSelectPeriod => 'Select month';
+
+  @override
+  String get analyticsCurrentTier => 'Current tariff tier';
+
+  @override
+  String analyticsTierTemplate(int tier) {
+    return 'Tier $tier';
+  }
+
+  @override
+  String get analyticsStableConsumption => 'Consumption is stable within the expected range';
+
+  @override
+  String get analyticsEstimatedBalance => 'Estimated balance';
+
+  @override
+  String get analyticsCurrencyUnit => 'EGP';
+
+  @override
+  String get analyticsDailyAverage => 'Daily average';
+
+  @override
+  String get analyticsKwhUnit => 'kWh';
+
+  @override
+  String get analyticsDailyCost => 'Daily cost';
+
+  @override
+  String get analyticsDailyCostUnit => 'EGP / day';
+
+  @override
+  String get analyticsEfficiency => 'Efficiency score';
+
+  @override
+  String get analyticsVeryGood => 'Very Good';
+
+  @override
+  String get analyticsLoadError => 'Analytics data could not be loaded.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get analyticsChartTitle => 'Consumption over time';
+
+  @override
+  String get analyticsChartSubtitle => 'Consumption rates during the current week';
+
+  @override
+  String get analyticsPeriodDaily => 'Daily';
+
+  @override
+  String get analyticsPeriodMonthly => 'Monthly';
+
+  @override
+  String get analyticsPeriodCompare => 'Compare periods';
+
+  @override
+  String get analyticsMonthlyUnavailable => 'Monthly analytics data is not available yet.';
+
+  @override
+  String get analyticsCompareUnavailable => 'Period comparison is not available yet.';
+
+  @override
+  String get analyticsPeakPrefix => 'Peak consumption: ';
+
+  @override
+  String analyticsPeakSuffixTemplate(Object weekday, Object unit) {
+    return '$unit on $weekday due to prolonged air-conditioner use';
+  }
+
+  @override
+  String get analyticsLegendPeak => 'Peak consumption';
+
+  @override
+  String get analyticsLegendModerate => 'Moderate';
+
+  @override
+  String get analyticsLegendEconomical => 'Economical';
+
+  @override
+  String get analyticsNoDailyData => 'Daily consumption data is unavailable.';
+
+  @override
+  String analyticsChartPointTemplate(Object weekday, Object value) {
+    return '$weekday: $value kWh';
+  }
+
+  @override
+  String get analyticsWeekdaySaturday => 'Saturday';
+
+  @override
+  String get analyticsWeekdaySunday => 'Sunday';
+
+  @override
+  String get analyticsWeekdayMonday => 'Monday';
+
+  @override
+  String get analyticsWeekdayTuesday => 'Tuesday';
+
+  @override
+  String get analyticsWeekdayWednesday => 'Wednesday';
+
+  @override
+  String get analyticsWeekdayThursday => 'Thursday';
+
+  @override
+  String get analyticsWeekdayFriday => 'Friday';
+
+  @override
+  String get analyticsApplianceDistributionTitle => 'Appliance consumption breakdown';
+
+  @override
+  String get analyticsApplianceDistributionSubtitle => 'Each appliance\'s share of your total bill';
+
+  @override
+  String analyticsActiveDevicesTemplate(int count) {
+    return '$count active devices';
+  }
+
+  @override
+  String get analyticsMonthlyKwhUnit => 'kWh / month';
+
+  @override
+  String analyticsMonthlyConsumptionTotalTemplate(Object amount, Object unit) {
+    return 'Total monthly consumption: $amount $unit';
+  }
+
+  @override
+  String analyticsPercentTemplate(Object percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get analyticsApplianceLivingRoomAc => 'Living room AC';
+
+  @override
+  String get analyticsApplianceRefrigerator => 'Refrigerator';
+
+  @override
+  String get analyticsApplianceWaterHeater => 'Water heater';
+
+  @override
+  String get analyticsApplianceWashingMachine => 'Washing machine';
+
+  @override
+  String get analyticsApplianceLightingTv => 'Lighting and TV';
+
+  @override
+  String get analyticsSavingsTeaserTitle => 'Savings simulator';
+
+  @override
+  String analyticsSavingsTeaserPrefix(Object hours) {
+    return 'Reduce AC usage by $hours hours daily to save up to ';
+  }
+
+  @override
+  String get analyticsSavingsTeaserSuffix =>
+      ' per month while staying within the current tariff tier.';
+
+  @override
+  String get analyticsSavingsTeaserCta => 'Try simulator now';
+
+  @override
+  String get budgetManagementTitle => 'Monthly Budget Management';
+
+  @override
+  String get budgetManagementSubtitle => 'Set a spending limit and automatic usage alerts';
+
+  @override
+  String get budgetInfoTooltip => 'Budget information';
+
+  @override
+  String get budgetInfoUnavailable => 'Budget information is not available yet.';
+
+  @override
+  String get budgetLoadError => 'Budget data could not be loaded.';
+
+  @override
+  String get budgetScenarioNormal => 'Normal (<80%)';
+
+  @override
+  String get budgetScenarioWarning => 'Warning (81%)';
+
+  @override
+  String get budgetScenarioCritical => 'Critical (100%+)';
+
+  @override
+  String get budgetStatusNormal => 'Ideal and stable consumption';
+
+  @override
+  String get budgetStatusWarning => 'Cautious consumption level';
+
+  @override
+  String get budgetStatusCritical => 'Critical budget limit exceeded';
+
+  @override
+  String get budgetStatusMessageNormal =>
+      'Great: your consumption is within the budget’s safe range!';
+
+  @override
+  String get budgetStatusMessageWarning => 'Alert: you have exceeded 80% of your monthly budget!';
+
+  @override
+  String get budgetStatusMessageCritical =>
+      'Critical warning: you have exceeded your budget limit!';
+
+  @override
+  String budgetConsumedPercent(int percent) {
+    return '$percent% consumed';
+  }
+
+  @override
+  String get budgetZeroAmount => 'EGP 0';
+
+  @override
+  String budgetAmountWithCurrency(Object amount) {
+    return 'EGP $amount';
+  }
+
+  @override
+  String budgetWarningThreshold(Object amount) {
+    return 'Warning threshold (EGP $amount)';
+  }
+
+  @override
+  String get budgetMetricCap => 'Budget cap';
+
+  @override
+  String get budgetMetricCurrentEstimate => 'Current estimate';
+
+  @override
+  String get budgetMetricAvailable => 'Available remaining';
+
+  @override
+  String get budgetMetricOverrun => 'Amount over budget';
+
+  @override
+  String get budgetCurrencyUnit => 'EGP';
+
+  @override
+  String budgetMetricCurrencyPercent(Object currency, int percent) {
+    return '$currency ($percent%)';
+  }
+
+  @override
+  String get budgetDailyNoteNormal =>
+      'Your current spending rate leaves a comfortable financial safety margin through the end of the month.';
+
+  @override
+  String budgetDailyNoteWarning(int days) {
+    return 'Spending is high. At the current pace, you may reach your budget cap in $days days.';
+  }
+
+  @override
+  String get budgetDailyNoteWarningUnavailable => 'Spending is approaching the budget cap.';
+
+  @override
+  String budgetDailyNoteCritical(Object amount) {
+    return 'The budget is exceeded by EGP $amount. Reduce unnecessary appliance use.';
+  }
+
+  @override
+  String get budgetDailyNoteCriticalUnavailable => 'The budget cap has been exceeded.';
+
+  @override
+  String get budgetProjectionTitle => 'End-of-cycle forecast';
+
+  @override
+  String get budgetProjectionSafeBadge => 'Safe forecast';
+
+  @override
+  String get budgetProjectionOverBudgetBadge => 'Over budget';
+
+  @override
+  String get budgetProjectionEstimateLabel => 'Estimated cost at the end of the current cycle:';
+
+  @override
+  String get budgetProjectionWithinBudget => '(within budget)';
+
+  @override
+  String budgetProjectionSurplus(Object amount) {
+    return 'Estimated surplus of EGP $amount for your budget';
+  }
+
+  @override
+  String get budgetSettingsTitle => 'Budget settings and alerts';
+
+  @override
+  String get budgetActiveCycleBadge => 'Active cycle';
+
+  @override
+  String get budgetMonthlyCapLabel => 'Monthly budget cap';
+
+  @override
+  String get budgetMaximumSpendingHint => 'Maximum spending limit';
+
+  @override
+  String get budgetDecreaseCap => 'Decrease budget cap';
+
+  @override
+  String get budgetIncreaseCap => 'Increase budget cap';
+
+  @override
+  String get budgetCycleStartLabel => 'Billing cycle start day';
+
+  @override
+  String budgetCycleDayTitle(int day) {
+    return 'Day $day of each month';
+  }
+
+  @override
+  String get budgetCycleDayFirstDescription => 'Standard calendar cycle';
+
+  @override
+  String get budgetCycleDayFifteenthDescription => 'Mid-month cycle';
+
+  @override
+  String get budgetAlertPreferencesTitle => 'Advance alert preferences';
+
+  @override
+  String get budgetAlertPreventiveTitle => 'Early warning (80%)';
+
+  @override
+  String get budgetAlertPreventiveDescription =>
+      'Alert as you approach the cap to help avoid a higher tariff tier';
+
+  @override
+  String get budgetAlertBreachTitle => 'Budget limit alert (100%)';
+
+  @override
+  String get budgetAlertBreachDescription =>
+      'Immediate alert when the tracked budget limit is exceeded';
+
+  @override
+  String get budgetSettingsSaveButton => 'Save budget changes';
+
+  @override
+  String get budgetPreviewSettingsUpdated =>
+      'Settings updated for this preview only; nothing was saved permanently.';
+
+  @override
+  String get budgetHouseholdTipTitle => 'Smart savings tip for your cycle';
+
+  @override
+  String budgetHouseholdTipBody(String appliances, int hours, String amount) {
+    return 'Reducing $appliances use by $hours hour daily can save about $amount per month on your total bill.';
+  }
+
+  @override
+  String get budgetHouseholdTipWaterHeater => 'water heater';
+
+  @override
+  String get budgetHouseholdTipAirConditioner => 'air conditioner';
+
+  @override
+  String get budgetHouseholdTipAnd => ' and ';
+
+  @override
+  String get appliancesScreenTitle => 'Electrical appliances';
+
+  @override
+  String get appliancesScreenSubtitle => 'Monitor household appliance efficiency and usage';
+
+  @override
+  String get appliancesFormAddTitle => 'Add a new electrical appliance';
+
+  @override
+  String get appliancesFormEditTitle => 'Edit appliance';
+
+  @override
+  String get appliancesFormDescription => 'Enter the appliance details below.';
+
+  @override
+  String get appliancesNameLabel => 'Appliance name';
+
+  @override
+  String get appliancesNameHint => 'Example: microwave, ceiling fan';
+
+  @override
+  String get appliancesCategoryLabel => 'Appliance category';
+
+  @override
+  String get appliancesPowerLabel => 'Power consumption (W)';
+
+  @override
+  String get appliancesPowerHint => '800';
+
+  @override
+  String get appliancesHoursLabel => 'Operating hours per day';
+
+  @override
+  String get appliancesHoursHint => '4';
+
+  @override
+  String get appliancesDaysLabel => 'Operating days per month';
+
+  @override
+  String get appliancesDaysHint => '30';
+
+  @override
+  String get appliancesFormRequired => 'This field is required.';
+
+  @override
+  String get appliancesPowerValidation => 'Enter a value from 1 to 10,000 W.';
+
+  @override
+  String get appliancesHoursValidation => 'Enter a value from 0 to 24 hours.';
+
+  @override
+  String get appliancesDaysValidation => 'Enter a whole number from 1 to 31 days.';
+
+  @override
+  String get appliancesFormSave => 'Save appliance';
+
+  @override
+  String get appliancesFormCancel => 'Cancel';
+
+  @override
+  String get appliancesDraftReadyFeedback =>
+      'Appliance details are ready. Saving is not enabled yet.';
+
+  @override
+  String get appliancesBack => 'Back';
+
+  @override
+  String get appliancesAddShort => 'Add';
+
+  @override
+  String get appliancesAddButton => 'Add a new electrical appliance';
+
+  @override
+  String appliancesActiveCount(int count) {
+    return '$count registered and active appliances';
+  }
+
+  @override
+  String appliancesEfficiencyPercent(int percent) {
+    return 'Consumption efficiency $percent%';
+  }
+
+  @override
+  String get appliancesMonthlyConsumptionLabel => 'Total monthly consumption';
+
+  @override
+  String appliancesEstimatedCostTier(int tier) {
+    return 'Estimated cost (Tier $tier)';
+  }
+
+  @override
+  String get appliancesKwhPerMonth => 'kWh/month';
+
+  @override
+  String get appliancesEgpUnit => 'EGP';
+
+  @override
+  String appliancesLargestConsumer(String name, int percent) {
+    return 'Largest consumer: $name ($percent%)';
+  }
+
+  @override
+  String get appliancesAnalyzeTiers => 'Analyze tariff tiers';
+
+  @override
+  String appliancesFilterAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String appliancesFilterCooling(int count) {
+    return 'Cooling and air conditioning ($count)';
+  }
+
+  @override
+  String get appliancesFilterCoolingLabel => 'Cooling and air conditioning';
+
+  @override
+  String get appliancesFilterKitchenCooking => 'Kitchen and cooking';
+
+  @override
+  String get appliancesFilterWaterLaundry => 'Water and laundry';
+
+  @override
+  String get appliancesCategoryCooling => 'Cooling';
+
+  @override
+  String get appliancesCategoryHeating => 'Heating';
+
+  @override
+  String get appliancesCategoryRefrigeration => 'Refrigeration';
+
+  @override
+  String get appliancesCategoryLighting => 'Lighting';
+
+  @override
+  String get appliancesCategoryEntertainment => 'Entertainment';
+
+  @override
+  String get appliancesCategoryCooking => 'Cooking';
+
+  @override
+  String get appliancesCategoryWaterPumps => 'Water pumps';
+
+  @override
+  String get appliancesCategoryOther => 'Other';
+
+  @override
+  String get appliancesNameLivingRoomAc => 'Living room air conditioner';
+
+  @override
+  String get appliancesNameRefrigerator => 'Home refrigerator';
+
+  @override
+  String get appliancesNameWaterHeater => 'Electric water heater';
+
+  @override
+  String get appliancesNameWashingMachine => 'Automatic washing machine';
+
+  @override
+  String get appliancesNameLightingAndTv => 'Lighting and smart TVs';
+
+  @override
+  String get appliancesSpecificationAc => '1.5 HP';
+
+  @override
+  String get appliancesSpecificationRefrigerator => 'No-frost, energy-saving';
+
+  @override
+  String get appliancesSpecificationWaterHeater => '50 L capacity';
+
+  @override
+  String get appliancesSpecificationWashingMachine => '7 kg load';
+
+  @override
+  String get appliancesSpecificationLightingAndTv => 'Smart LED + 55-inch TV';
+
+  @override
+  String get appliancesUsageAc => '8 hours daily (240 hours/month)';
+
+  @override
+  String get appliancesUsageRefrigerator => 'Continuous operation (24-hour cycling)';
+
+  @override
+  String get appliancesUsageWaterHeater => '2 hours daily (timer)';
+
+  @override
+  String get appliancesUsageWashingMachine => '4 cycles weekly (2 hours per cycle)';
+
+  @override
+  String get appliancesUsageLightingAndTv => '6 hours daily';
+
+  @override
+  String appliancesEfficiencyLabel(String label) {
+    return 'Efficiency $label';
+  }
+
+  @override
+  String appliancesPowerWatts(String power) {
+    return '$power W';
+  }
+
+  @override
+  String appliancesMonthlyUsage(String amount) {
+    return '$amount kWh/month';
+  }
+
+  @override
+  String appliancesMonthlyCost(String amount) {
+    return '$amount EGP/month';
+  }
+
+  @override
+  String get appliancesStatusActive => 'Active';
+
+  @override
+  String get appliancesWaterHeaterWarning => 'High consumption in winter';
+
+  @override
+  String get appliancesEditTooltip => 'Edit appliance';
+
+  @override
+  String get appliancesDeleteTooltip => 'Delete appliance';
+
+  @override
+  String get appliancesEmptyTitle => 'No appliances registered';
+
+  @override
+  String get appliancesEmptyDescription =>
+      'Add an appliance to see its estimated monthly consumption.';
+
+  @override
+  String get appliancesLoadError => 'Could not load appliances. Please try again later.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -1372,4 +2344,976 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
 
   @override
   String get readingsVoiceRetry => 'Try again';
+
+  @override
+  String get billBreakdownTitle => 'Estimated bill details';
+
+  @override
+  String get billBreakdownBack => 'Back';
+
+  @override
+  String get billBreakdownExportPdf => 'Export PDF';
+
+  @override
+  String get billBreakdownShare => 'Share bill details';
+
+  @override
+  String get billBreakdownDisclaimerTitle => 'Illustrative regulatory notice';
+
+  @override
+  String get billBreakdownDisclaimerBody =>
+      'This app provides estimates of electricity consumption and cost for personal tracking only. It is not an official electricity bill issued by a distribution company.';
+
+  @override
+  String billBreakdownActiveTierTemplate(int tier) {
+    return 'Tier $tier (Active)';
+  }
+
+  @override
+  String billBreakdownBillingPeriodTemplate(Object startDate, Object endDate, int days) {
+    return '$startDate – $endDate ($days days)';
+  }
+
+  @override
+  String get billBreakdownEstimatedTotal => 'Estimated total cost';
+
+  @override
+  String get billBreakdownConsumptionTotal => 'Total consumption';
+
+  @override
+  String get billBreakdownCalculationModel => 'Calculation model';
+
+  @override
+  String get billBreakdownTariffModel => 'Residential electricity tariff (progressive)';
+
+  @override
+  String get billBreakdownSavingsTitle => 'Smart tier-saving opportunity';
+
+  @override
+  String billBreakdownSavingsDescription(
+    int activeTier,
+    int reduction,
+    int targetTier,
+    int savings,
+  ) {
+    return 'Your current consumption is in tier $activeTier. If you reduce $reduction kWh, you could return to tier $targetTier and save an estimated $savings EGP.';
+  }
+
+  @override
+  String get billBreakdownSavingsEstimateNote => 'Illustrative estimate only.';
+
+  @override
+  String get billBreakdownTariffSectionTitle => 'Progressive tariff breakdown';
+
+  @override
+  String get billBreakdownFeesTitle => 'Additional fees and regulatory charges';
+
+  @override
+  String billBreakdownCustomerServiceFeeForTier(int tier) {
+    return 'Customer service (for tier $tier)';
+  }
+
+  @override
+  String get billBreakdownMunicipalFees => 'Municipal stamps and cleaning fees';
+
+  @override
+  String billBreakdownConsumptionSubtotalTemplate(int usage) {
+    return 'Energy consumption total ($usage kWh)';
+  }
+
+  @override
+  String get billBreakdownPreviousAccumulatedFees => 'Previous stamps and accumulated differences';
+
+  @override
+  String get billBreakdownFinalEstimatedTotal => 'Estimated total';
+
+  @override
+  String get billBreakdownEditReading => 'Edit reading details';
+
+  @override
+  String get billBreakdownSaveToHistory => 'Save to history';
+
+  @override
+  String get billBreakdownHistoryUnavailable => 'Saving to history is not available yet.';
+
+  @override
+  String get billBreakdownTariffSimulationLabel => 'Simulation model';
+
+  @override
+  String get billBreakdownTierOne => 'Tier one';
+
+  @override
+  String get billBreakdownTierTwo => 'Tier two';
+
+  @override
+  String get billBreakdownTierThree => 'Tier three';
+
+  @override
+  String get billBreakdownTierFour => 'Tier four';
+
+  @override
+  String get billBreakdownTierFive => 'Tier five';
+
+  @override
+  String billBreakdownTierRangeTemplate(Object start, Object end) {
+    return '$start – $end kWh';
+  }
+
+  @override
+  String billBreakdownTierAllocationRateTemplate(Object allocated, Object rate) {
+    return '$allocated kWh × $rate EGP/kWh';
+  }
+
+  @override
+  String get billBreakdownTierActiveBadge => 'Current active tier';
+
+  @override
+  String get billBreakdownTierCompletedStatus => 'Fully completed';
+
+  @override
+  String billBreakdownTierProgressTemplate(Object allocated, Object capacity) {
+    return '$allocated / $capacity kWh';
+  }
+
+  @override
+  String billBreakdownTierRemainingTemplate(Object amount, int nextTier) {
+    return '$amount kWh remaining before tier $nextTier';
+  }
+
+  @override
+  String get billBreakdownTierUpcomingStatus => 'Not active in this cycle';
+
+  @override
+  String billBreakdownTierUsageTemplate(Object amount) {
+    return '$amount kWh';
+  }
+
+  @override
+  String get readingHistoryTitle => 'Reading history';
+
+  @override
+  String get readingHistoryActivityTitle => 'Periodic activity history';
+
+  @override
+  String readingHistoryTotalCountTemplate(int count) {
+    return 'Total readings: $count';
+  }
+
+  @override
+  String get readingHistoryUpdatedAutomatically => 'Updated automatically';
+
+  @override
+  String get readingHistoryNextRecommendedReading => 'Recommended next reading date';
+
+  @override
+  String readingHistoryDaysRemainingTemplate(int days) {
+    return '$days days left to avoid automatically moving to higher tiers';
+  }
+
+  @override
+  String get readingHistoryMonthJanuary => 'January';
+
+  @override
+  String get readingHistoryMonthFebruary => 'February';
+
+  @override
+  String get readingHistoryMonthMarch => 'March';
+
+  @override
+  String get readingHistoryMonthApril => 'April';
+
+  @override
+  String get readingHistoryMonthMay => 'May';
+
+  @override
+  String get readingHistoryMonthJune => 'June';
+
+  @override
+  String get readingHistoryMonthJuly => 'July';
+
+  @override
+  String get readingHistoryMonthAugust => 'August';
+
+  @override
+  String get readingHistoryMonthSeptember => 'September';
+
+  @override
+  String get readingHistoryMonthOctober => 'October';
+
+  @override
+  String get readingHistoryMonthNovember => 'November';
+
+  @override
+  String get readingHistoryMonthDecember => 'December';
+
+  @override
+  String get readingHistoryFilterTitle => 'Filter history';
+
+  @override
+  String get readingHistoryCustomize => 'Customize view';
+
+  @override
+  String readingHistoryAllFilterTemplate(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String get readingHistoryMeterFilter => 'Main apartment meter';
+
+  @override
+  String get readingHistoryPeriodFilter => 'Filter by date (month / year)';
+
+  @override
+  String readingHistorySelectedPeriodTemplate(Object cycle) {
+    return 'Cycle: $cycle';
+  }
+
+  @override
+  String get readingHistoryCustomizeSheetTitle => 'Customize history filters';
+
+  @override
+  String get readingHistoryCustomizeSheetDescription =>
+      'Choose how to view the available readings.';
+
+  @override
+  String get readingHistoryCustomizeMeterOption => 'By main meter';
+
+  @override
+  String get readingHistoryCustomizePeriodOption => 'By month and year';
+
+  @override
+  String get readingHistoryClearFilters => 'Clear filters';
+
+  @override
+  String get readingHistorySelectBillingPeriod => 'Select billing period';
+
+  @override
+  String get readingHistoryNoPeriodsAvailable => 'No billing periods are available to filter.';
+
+  @override
+  String get readingHistoryNoMatchingRecords => 'No readings match the selected filters.';
+
+  @override
+  String get readingHistoryLoading => 'Loading reading history…';
+
+  @override
+  String get readingHistoryLoadError => 'Unable to load reading history.';
+
+  @override
+  String get readingHistoryRetry => 'Retry';
+
+  @override
+  String get readingHistorySeriesTitle => 'Periodic reading history';
+
+  @override
+  String get readingHistoryDescendingOrder => 'Newest first';
+
+  @override
+  String readingHistoryCycleTemplate(Object cycle) {
+    return 'Billing cycle $cycle';
+  }
+
+  @override
+  String get readingHistoryLatestBadge => 'Latest';
+
+  @override
+  String get readingHistoryMethodOcr => 'Smart scan (OCR)';
+
+  @override
+  String get readingHistoryMethodManual => 'Manual entry';
+
+  @override
+  String get readingHistoryMethodVoice => 'Voice input';
+
+  @override
+  String get readingHistoryMethodSimulator => 'Simulator';
+
+  @override
+  String get readingHistoryCurrentReadingLabel => 'Current meter reading';
+
+  @override
+  String get readingHistoryNetMonthlyConsumptionLabel => 'Net monthly consumption';
+
+  @override
+  String get readingHistoryConsumptionDifferenceLabel => 'Consumption difference';
+
+  @override
+  String get readingHistoryEstimatedCostLabel => 'Estimated cost:';
+
+  @override
+  String get readingHistoryShowDetails => 'Show full details';
+
+  @override
+  String get readingHistoryHideDetails => 'Hide full details';
+
+  @override
+  String get readingHistoryEditReading => 'Edit reading';
+
+  @override
+  String get readingHistoryDeleteReading => 'Delete reading';
+
+  @override
+  String get readingHistoryPreviousReadingLabel => 'Previous reference reading:';
+
+  @override
+  String readingHistoryPreviousReadingValueTemplate(Object value, Object unit, Object date) {
+    return '$value $unit ($date)';
+  }
+
+  @override
+  String get readingHistoryDailyAverageLabel => 'Average daily consumption:';
+
+  @override
+  String readingHistoryDailyAverageTemplate(Object amount, Object unit) {
+    return '$amount $unit / day';
+  }
+
+  @override
+  String get readingHistoryFeesLabel => 'Sanitation and customer service fees:';
+
+  @override
+  String readingHistoryFeesTemplate(Object amount, Object currency) {
+    return '$amount $currency';
+  }
+
+  @override
+  String get readingHistoryAccuracyLabel => 'Accuracy and reliability:';
+
+  @override
+  String readingHistoryOcrVerifiedTemplate(Object percent) {
+    return '$percent% image verified';
+  }
+
+  @override
+  String get readingHistoryConsumptionEfficiencyLabel =>
+      'Consumption efficiency vs. previous period:';
+
+  @override
+  String readingHistoryConsumptionDecreaseTemplate(Object percent) {
+    return 'Consumption decreased by $percent%';
+  }
+
+  @override
+  String get readingHistorySummerPeakLabel => 'Summer peak note:';
+
+  @override
+  String readingHistoryTierTemplate(int tier) {
+    return 'Tier $tier';
+  }
+
+  @override
+  String get readingHistoryEditUnavailable => 'Editing readings is not available in this phase.';
+
+  @override
+  String get readingHistoryAddPreviousMonth => 'Add reading for a previous month';
+
+  @override
+  String get readingHistoryDeleteUnavailable => 'Deleting readings is not available in this phase.';
+
+  @override
+  String get analyticsBrandName => 'Electricity Consumption';
+
+  @override
+  String get analyticsTitle => 'Consumption and Appliance Analytics';
+
+  @override
+  String get analyticsSubtitle => 'Track household loads and residential tariff tiers';
+
+  @override
+  String get analyticsOctober2023 => 'October 2023';
+
+  @override
+  String get analyticsSelectPeriod => 'Select month';
+
+  @override
+  String get analyticsCurrentTier => 'Current tariff tier';
+
+  @override
+  String analyticsTierTemplate(int tier) {
+    return 'Tier $tier';
+  }
+
+  @override
+  String get analyticsStableConsumption => 'Consumption is stable within the expected range';
+
+  @override
+  String get analyticsEstimatedBalance => 'Estimated balance';
+
+  @override
+  String get analyticsCurrencyUnit => 'EGP';
+
+  @override
+  String get analyticsDailyAverage => 'Daily average';
+
+  @override
+  String get analyticsKwhUnit => 'kWh';
+
+  @override
+  String get analyticsDailyCost => 'Daily cost';
+
+  @override
+  String get analyticsDailyCostUnit => 'EGP / day';
+
+  @override
+  String get analyticsEfficiency => 'Efficiency score';
+
+  @override
+  String get analyticsVeryGood => 'Very Good';
+
+  @override
+  String get analyticsLoadError => 'Analytics data could not be loaded.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get analyticsChartTitle => 'Consumption over time';
+
+  @override
+  String get analyticsChartSubtitle => 'Consumption rates during the current week';
+
+  @override
+  String get analyticsPeriodDaily => 'Daily';
+
+  @override
+  String get analyticsPeriodMonthly => 'Monthly';
+
+  @override
+  String get analyticsPeriodCompare => 'Compare periods';
+
+  @override
+  String get analyticsMonthlyUnavailable => 'Monthly analytics data is not available yet.';
+
+  @override
+  String get analyticsCompareUnavailable => 'Period comparison is not available yet.';
+
+  @override
+  String get analyticsPeakPrefix => 'Peak consumption: ';
+
+  @override
+  String analyticsPeakSuffixTemplate(Object weekday, Object unit) {
+    return '$unit on $weekday due to prolonged air-conditioner use';
+  }
+
+  @override
+  String get analyticsLegendPeak => 'Peak consumption';
+
+  @override
+  String get analyticsLegendModerate => 'Moderate';
+
+  @override
+  String get analyticsLegendEconomical => 'Economical';
+
+  @override
+  String get analyticsNoDailyData => 'Daily consumption data is unavailable.';
+
+  @override
+  String analyticsChartPointTemplate(Object weekday, Object value) {
+    return '$weekday: $value kWh';
+  }
+
+  @override
+  String get analyticsWeekdaySaturday => 'Saturday';
+
+  @override
+  String get analyticsWeekdaySunday => 'Sunday';
+
+  @override
+  String get analyticsWeekdayMonday => 'Monday';
+
+  @override
+  String get analyticsWeekdayTuesday => 'Tuesday';
+
+  @override
+  String get analyticsWeekdayWednesday => 'Wednesday';
+
+  @override
+  String get analyticsWeekdayThursday => 'Thursday';
+
+  @override
+  String get analyticsWeekdayFriday => 'Friday';
+
+  @override
+  String get analyticsApplianceDistributionTitle => 'Appliance consumption breakdown';
+
+  @override
+  String get analyticsApplianceDistributionSubtitle => 'Each appliance\'s share of your total bill';
+
+  @override
+  String analyticsActiveDevicesTemplate(int count) {
+    return '$count active devices';
+  }
+
+  @override
+  String get analyticsMonthlyKwhUnit => 'kWh / month';
+
+  @override
+  String analyticsMonthlyConsumptionTotalTemplate(Object amount, Object unit) {
+    return 'Total monthly consumption: $amount $unit';
+  }
+
+  @override
+  String analyticsPercentTemplate(Object percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get analyticsApplianceLivingRoomAc => 'Living room AC';
+
+  @override
+  String get analyticsApplianceRefrigerator => 'Refrigerator';
+
+  @override
+  String get analyticsApplianceWaterHeater => 'Water heater';
+
+  @override
+  String get analyticsApplianceWashingMachine => 'Washing machine';
+
+  @override
+  String get analyticsApplianceLightingTv => 'Lighting and TV';
+
+  @override
+  String get analyticsSavingsTeaserTitle => 'Savings simulator';
+
+  @override
+  String analyticsSavingsTeaserPrefix(Object hours) {
+    return 'Reduce AC usage by $hours hours daily to save up to ';
+  }
+
+  @override
+  String get analyticsSavingsTeaserSuffix =>
+      ' per month while staying within the current tariff tier.';
+
+  @override
+  String get analyticsSavingsTeaserCta => 'Try simulator now';
+
+  @override
+  String get budgetManagementTitle => 'Monthly Budget Management';
+
+  @override
+  String get budgetManagementSubtitle => 'Set a spending limit and automatic usage alerts';
+
+  @override
+  String get budgetInfoTooltip => 'Budget information';
+
+  @override
+  String get budgetInfoUnavailable => 'Budget information is not available yet.';
+
+  @override
+  String get budgetLoadError => 'Budget data could not be loaded.';
+
+  @override
+  String get budgetScenarioNormal => 'Normal (<80%)';
+
+  @override
+  String get budgetScenarioWarning => 'Warning (81%)';
+
+  @override
+  String get budgetScenarioCritical => 'Critical (100%+)';
+
+  @override
+  String get budgetStatusNormal => 'Ideal and stable consumption';
+
+  @override
+  String get budgetStatusWarning => 'Cautious consumption level';
+
+  @override
+  String get budgetStatusCritical => 'Critical budget limit exceeded';
+
+  @override
+  String get budgetStatusMessageNormal =>
+      'Great: your consumption is within the budget’s safe range!';
+
+  @override
+  String get budgetStatusMessageWarning => 'Alert: you have exceeded 80% of your monthly budget!';
+
+  @override
+  String get budgetStatusMessageCritical =>
+      'Critical warning: you have exceeded your budget limit!';
+
+  @override
+  String budgetConsumedPercent(int percent) {
+    return '$percent% consumed';
+  }
+
+  @override
+  String get budgetZeroAmount => 'EGP 0';
+
+  @override
+  String budgetAmountWithCurrency(Object amount) {
+    return 'EGP $amount';
+  }
+
+  @override
+  String budgetWarningThreshold(Object amount) {
+    return 'Warning threshold (EGP $amount)';
+  }
+
+  @override
+  String get budgetMetricCap => 'Budget cap';
+
+  @override
+  String get budgetMetricCurrentEstimate => 'Current estimate';
+
+  @override
+  String get budgetMetricAvailable => 'Available remaining';
+
+  @override
+  String get budgetMetricOverrun => 'Amount over budget';
+
+  @override
+  String get budgetCurrencyUnit => 'EGP';
+
+  @override
+  String budgetMetricCurrencyPercent(Object currency, int percent) {
+    return '$currency ($percent%)';
+  }
+
+  @override
+  String get budgetDailyNoteNormal =>
+      'Your current spending rate leaves a comfortable financial safety margin through the end of the month.';
+
+  @override
+  String budgetDailyNoteWarning(int days) {
+    return 'Spending is high. At the current pace, you may reach your budget cap in $days days.';
+  }
+
+  @override
+  String get budgetDailyNoteWarningUnavailable => 'Spending is approaching the budget cap.';
+
+  @override
+  String budgetDailyNoteCritical(Object amount) {
+    return 'The budget is exceeded by EGP $amount. Reduce unnecessary appliance use.';
+  }
+
+  @override
+  String get budgetDailyNoteCriticalUnavailable => 'The budget cap has been exceeded.';
+
+  @override
+  String get budgetProjectionTitle => 'End-of-cycle forecast';
+
+  @override
+  String get budgetProjectionSafeBadge => 'Safe forecast';
+
+  @override
+  String get budgetProjectionOverBudgetBadge => 'Over budget';
+
+  @override
+  String get budgetProjectionEstimateLabel => 'Estimated cost at the end of the current cycle:';
+
+  @override
+  String get budgetProjectionWithinBudget => '(within budget)';
+
+  @override
+  String budgetProjectionSurplus(Object amount) {
+    return 'Estimated surplus of EGP $amount for your budget';
+  }
+
+  @override
+  String get budgetSettingsTitle => 'Budget settings and alerts';
+
+  @override
+  String get budgetActiveCycleBadge => 'Active cycle';
+
+  @override
+  String get budgetMonthlyCapLabel => 'Monthly budget cap';
+
+  @override
+  String get budgetMaximumSpendingHint => 'Maximum spending limit';
+
+  @override
+  String get budgetDecreaseCap => 'Decrease budget cap';
+
+  @override
+  String get budgetIncreaseCap => 'Increase budget cap';
+
+  @override
+  String get budgetCycleStartLabel => 'Billing cycle start day';
+
+  @override
+  String budgetCycleDayTitle(int day) {
+    return 'Day $day of each month';
+  }
+
+  @override
+  String get budgetCycleDayFirstDescription => 'Standard calendar cycle';
+
+  @override
+  String get budgetCycleDayFifteenthDescription => 'Mid-month cycle';
+
+  @override
+  String get budgetAlertPreferencesTitle => 'Advance alert preferences';
+
+  @override
+  String get budgetAlertPreventiveTitle => 'Early warning (80%)';
+
+  @override
+  String get budgetAlertPreventiveDescription =>
+      'Alert as you approach the cap to help avoid a higher tariff tier';
+
+  @override
+  String get budgetAlertBreachTitle => 'Budget limit alert (100%)';
+
+  @override
+  String get budgetAlertBreachDescription =>
+      'Immediate alert when the tracked budget limit is exceeded';
+
+  @override
+  String get budgetSettingsSaveButton => 'Save budget changes';
+
+  @override
+  String get budgetPreviewSettingsUpdated =>
+      'Settings updated for this preview only; nothing was saved permanently.';
+
+  @override
+  String get budgetHouseholdTipTitle => 'Smart savings tip for your cycle';
+
+  @override
+  String budgetHouseholdTipBody(String appliances, int hours, String amount) {
+    return 'Reducing $appliances use by $hours hour daily can save about $amount per month on your total bill.';
+  }
+
+  @override
+  String get budgetHouseholdTipWaterHeater => 'water heater';
+
+  @override
+  String get budgetHouseholdTipAirConditioner => 'air conditioner';
+
+  @override
+  String get budgetHouseholdTipAnd => ' and ';
+
+  @override
+  String get appliancesScreenTitle => 'Electrical appliances';
+
+  @override
+  String get appliancesScreenSubtitle => 'Monitor household appliance efficiency and usage';
+
+  @override
+  String get appliancesFormAddTitle => 'Add a new electrical appliance';
+
+  @override
+  String get appliancesFormEditTitle => 'Edit appliance';
+
+  @override
+  String get appliancesFormDescription => 'Enter the appliance details below.';
+
+  @override
+  String get appliancesNameLabel => 'Appliance name';
+
+  @override
+  String get appliancesNameHint => 'Example: microwave, ceiling fan';
+
+  @override
+  String get appliancesCategoryLabel => 'Appliance category';
+
+  @override
+  String get appliancesPowerLabel => 'Power consumption (W)';
+
+  @override
+  String get appliancesPowerHint => '800';
+
+  @override
+  String get appliancesHoursLabel => 'Operating hours per day';
+
+  @override
+  String get appliancesHoursHint => '4';
+
+  @override
+  String get appliancesDaysLabel => 'Operating days per month';
+
+  @override
+  String get appliancesDaysHint => '30';
+
+  @override
+  String get appliancesFormRequired => 'This field is required.';
+
+  @override
+  String get appliancesPowerValidation => 'Enter a value from 1 to 10,000 W.';
+
+  @override
+  String get appliancesHoursValidation => 'Enter a value from 0 to 24 hours.';
+
+  @override
+  String get appliancesDaysValidation => 'Enter a whole number from 1 to 31 days.';
+
+  @override
+  String get appliancesFormSave => 'Save appliance';
+
+  @override
+  String get appliancesFormCancel => 'Cancel';
+
+  @override
+  String get appliancesDraftReadyFeedback =>
+      'Appliance details are ready. Saving is not enabled yet.';
+
+  @override
+  String get appliancesBack => 'Back';
+
+  @override
+  String get appliancesAddShort => 'Add';
+
+  @override
+  String get appliancesAddButton => 'Add a new electrical appliance';
+
+  @override
+  String appliancesActiveCount(int count) {
+    return '$count registered and active appliances';
+  }
+
+  @override
+  String appliancesEfficiencyPercent(int percent) {
+    return 'Consumption efficiency $percent%';
+  }
+
+  @override
+  String get appliancesMonthlyConsumptionLabel => 'Total monthly consumption';
+
+  @override
+  String appliancesEstimatedCostTier(int tier) {
+    return 'Estimated cost (Tier $tier)';
+  }
+
+  @override
+  String get appliancesKwhPerMonth => 'kWh/month';
+
+  @override
+  String get appliancesEgpUnit => 'EGP';
+
+  @override
+  String appliancesLargestConsumer(String name, int percent) {
+    return 'Largest consumer: $name ($percent%)';
+  }
+
+  @override
+  String get appliancesAnalyzeTiers => 'Analyze tariff tiers';
+
+  @override
+  String appliancesFilterAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String appliancesFilterCooling(int count) {
+    return 'Cooling and air conditioning ($count)';
+  }
+
+  @override
+  String get appliancesFilterCoolingLabel => 'Cooling and air conditioning';
+
+  @override
+  String get appliancesFilterKitchenCooking => 'Kitchen and cooking';
+
+  @override
+  String get appliancesFilterWaterLaundry => 'Water and laundry';
+
+  @override
+  String get appliancesCategoryCooling => 'Cooling';
+
+  @override
+  String get appliancesCategoryHeating => 'Heating';
+
+  @override
+  String get appliancesCategoryRefrigeration => 'Refrigeration';
+
+  @override
+  String get appliancesCategoryLighting => 'Lighting';
+
+  @override
+  String get appliancesCategoryEntertainment => 'Entertainment';
+
+  @override
+  String get appliancesCategoryCooking => 'Cooking';
+
+  @override
+  String get appliancesCategoryWaterPumps => 'Water pumps';
+
+  @override
+  String get appliancesCategoryOther => 'Other';
+
+  @override
+  String get appliancesNameLivingRoomAc => 'Living room air conditioner';
+
+  @override
+  String get appliancesNameRefrigerator => 'Home refrigerator';
+
+  @override
+  String get appliancesNameWaterHeater => 'Electric water heater';
+
+  @override
+  String get appliancesNameWashingMachine => 'Automatic washing machine';
+
+  @override
+  String get appliancesNameLightingAndTv => 'Lighting and smart TVs';
+
+  @override
+  String get appliancesSpecificationAc => '1.5 HP';
+
+  @override
+  String get appliancesSpecificationRefrigerator => 'No-frost, energy-saving';
+
+  @override
+  String get appliancesSpecificationWaterHeater => '50 L capacity';
+
+  @override
+  String get appliancesSpecificationWashingMachine => '7 kg load';
+
+  @override
+  String get appliancesSpecificationLightingAndTv => 'Smart LED + 55-inch TV';
+
+  @override
+  String get appliancesUsageAc => '8 hours daily (240 hours/month)';
+
+  @override
+  String get appliancesUsageRefrigerator => 'Continuous operation (24-hour cycling)';
+
+  @override
+  String get appliancesUsageWaterHeater => '2 hours daily (timer)';
+
+  @override
+  String get appliancesUsageWashingMachine => '4 cycles weekly (2 hours per cycle)';
+
+  @override
+  String get appliancesUsageLightingAndTv => '6 hours daily';
+
+  @override
+  String appliancesEfficiencyLabel(String label) {
+    return 'Efficiency $label';
+  }
+
+  @override
+  String appliancesPowerWatts(String power) {
+    return '$power W';
+  }
+
+  @override
+  String appliancesMonthlyUsage(String amount) {
+    return '$amount kWh/month';
+  }
+
+  @override
+  String appliancesMonthlyCost(String amount) {
+    return '$amount EGP/month';
+  }
+
+  @override
+  String get appliancesStatusActive => 'Active';
+
+  @override
+  String get appliancesWaterHeaterWarning => 'High consumption in winter';
+
+  @override
+  String get appliancesEditTooltip => 'Edit appliance';
+
+  @override
+  String get appliancesDeleteTooltip => 'Delete appliance';
+
+  @override
+  String get appliancesEmptyTitle => 'No appliances registered';
+
+  @override
+  String get appliancesEmptyDescription =>
+      'Add an appliance to see its estimated monthly consumption.';
+
+  @override
+  String get appliancesLoadError => 'Could not load appliances. Please try again later.';
 }
