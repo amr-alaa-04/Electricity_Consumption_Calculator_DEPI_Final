@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/reading_record.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ReadingHistoryEntryDetails extends StatelessWidget {
   const ReadingHistoryEntryDetails({
@@ -40,7 +41,7 @@ class ReadingHistoryEntryDetails extends StatelessWidget {
             record.averageDailyConsumptionKwh!.toStringAsFixed(1),
             l10n.homeEnergyUnit,
           ),
-          valueColor: AppColors.secondary,
+          valueColor: AppColorPalette.of(context).secondary,
         ),
       );
     }
@@ -62,7 +63,7 @@ class ReadingHistoryEntryDetails extends StatelessWidget {
           value: l10n.readingHistoryOcrVerifiedTemplate(
             record.ocrConfidencePercent!.toStringAsFixed(1),
           ),
-          valueColor: AppColors.secondary,
+          valueColor: AppColorPalette.of(context).secondary,
           valueIcon: Icons.verified_outlined,
         ),
       );
@@ -74,7 +75,7 @@ class ReadingHistoryEntryDetails extends StatelessWidget {
           value: l10n.readingHistoryConsumptionDecreaseTemplate(
             record.consumptionDecreasePercent!.toStringAsFixed(1),
           ),
-          valueColor: AppColors.secondary,
+          valueColor: AppColorPalette.of(context).secondary,
         ),
       );
     }
@@ -83,7 +84,7 @@ class ReadingHistoryEntryDetails extends StatelessWidget {
         _DetailRow(
           label: l10n.readingHistorySummerPeakLabel,
           value: note,
-          valueColor: AppColors.onSurfaceVariant,
+          valueColor: AppColorPalette.of(context).onSurfaceVariant,
         ),
       );
     }
@@ -91,8 +92,8 @@ class ReadingHistoryEntryDetails extends StatelessWidget {
     return Container(
       key: const ValueKey('reading-history-expanded-details'),
       padding: const EdgeInsets.all(AppSpacing.small),
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+      decoration: BoxDecoration(
+        color: AppColorPalette.of(context).surfaceContainerLow,
         borderRadius: BorderRadius.all(AppShapeTokens.medium),
       ),
       child: Column(
@@ -111,13 +112,13 @@ class _DetailRow extends StatelessWidget {
   const _DetailRow({
     required this.label,
     required this.value,
-    this.valueColor = AppColors.onSurface,
+    this.valueColor,
     this.valueIcon,
   });
 
   final String label;
   final String value;
-  final Color valueColor;
+  final Color? valueColor;
   final IconData? valueIcon;
 
   @override
@@ -128,7 +129,7 @@ class _DetailRow extends StatelessWidget {
         child: Text(
           label,
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColors.onSurfaceVariant,
+            color: AppColorPalette.of(context).onSurfaceVariant,
           ),
         ),
       ),
@@ -144,7 +145,7 @@ class _DetailRow extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: AppTypography.textTheme.labelSmall?.copyWith(
-                color: valueColor,
+                color: valueColor ?? AppColorPalette.of(context).onSurface,
                 fontWeight: FontWeight.w600,
               ),
             ),

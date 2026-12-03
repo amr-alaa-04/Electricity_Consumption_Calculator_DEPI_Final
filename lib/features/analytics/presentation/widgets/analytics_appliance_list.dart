@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/appliance_consumption.dart';
 import 'analytics_appliance_style.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class AnalyticsApplianceList extends StatelessWidget {
   const AnalyticsApplianceList({
@@ -45,12 +46,12 @@ class _ApplianceRow extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AnalyticsApplianceStyle.iconBackground(appliance.type),
+              color: AnalyticsApplianceStyle.iconBackground(context, appliance.type),
               borderRadius: const BorderRadius.all(AppShapeTokens.medium),
               boxShadow: appliance.type == AnalyticsApplianceType.livingRoomAirConditioner
                   ? [
                       BoxShadow(
-                        color: AppColors.onSurface.withValues(alpha: 0.08),
+                        color: AppColorPalette.of(context).onSurface.withValues(alpha: 0.08),
                         blurRadius: 4,
                         offset: const Offset(0, 1),
                       ),
@@ -60,7 +61,7 @@ class _ApplianceRow extends StatelessWidget {
             child: Icon(
               AnalyticsApplianceStyle.icon(appliance.type),
               size: 20,
-              color: AnalyticsApplianceStyle.iconForeground(appliance.type),
+              color: AnalyticsApplianceStyle.iconForeground(context, appliance.type),
             ),
           ),
           const SizedBox(width: AppSpacing.small + AppSpacing.micro),
@@ -73,7 +74,7 @@ class _ApplianceRow extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.textTheme.titleLarge?.copyWith(
-                    color: AppColors.primary,
+                    color: AppColorPalette.of(context).primary,
                   ),
                 ),
                 if (appliance.specification case final specification?) ...[
@@ -83,7 +84,7 @@ class _ApplianceRow extends StatelessWidget {
                     maxLines: compact ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.textTheme.labelSmall?.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                      color: AppColorPalette.of(context).onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -108,9 +109,9 @@ class _ApplianceRow extends StatelessWidget {
         maxLines: 1,
         textAlign: TextAlign.end,
         style: AppTypography.textTheme.labelLarge?.copyWith(
-          color: AppColors.primary,
+          color: AppColorPalette.of(context).primary,
           fontWeight: FontWeight.w700,
-          fontFeatures: const [FontFeature.tabularFigures()],
+          fontFeatures: [FontFeature.tabularFigures()],
         ),
       );
 
@@ -122,7 +123,7 @@ class _ApplianceRow extends StatelessWidget {
               text:
                   ' (${l10n.analyticsPercentTemplate(appliance.sharePercent.toStringAsFixed(0))})',
               style: AppTypography.textTheme.labelSmall?.copyWith(
-                color: AppColors.onSurfaceVariant,
+                color: AppColorPalette.of(context).onSurfaceVariant,
                 fontWeight: FontWeight.w400,
               ),
             ),
@@ -131,9 +132,9 @@ class _ApplianceRow extends StatelessWidget {
         maxLines: compact ? 2 : 1,
         textAlign: TextAlign.end,
         style: AppTypography.textTheme.labelMedium?.copyWith(
-          color: AppColors.secondary,
+          color: AppColorPalette.of(context).secondary,
           fontWeight: FontWeight.w600,
-          fontFeatures: const [FontFeature.tabularFigures()],
+          fontFeatures: [FontFeature.tabularFigures()],
         ),
       );
 

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_icon_button.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ReadingsHeader extends StatelessWidget {
   const ReadingsHeader({
@@ -25,10 +26,10 @@ class ReadingsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: AppColors.surface.withValues(alpha: 0.95),
+      color: AppColorPalette.of(context).surface.withValues(alpha: 0.95),
       boxShadow: [
         BoxShadow(
-          color: AppColors.onSurface.withValues(alpha: 0.05),
+          color: AppColorPalette.of(context).onSurface.withValues(alpha: 0.05),
           blurRadius: 8,
           offset: const Offset(0, 2),
         ),
@@ -44,11 +45,11 @@ class ReadingsHeader extends StatelessWidget {
           AppIconButton(
             icon: Transform.flip(
               flipX: Directionality.of(context) == TextDirection.ltr,
-              child: const Icon(Icons.arrow_forward),
+              child: Icon(Icons.arrow_forward),
             ),
             tooltip: l10n.readingsBack,
             onPressed: onBackPressed,
-            foregroundColor: AppColors.primary,
+            foregroundColor: AppColorPalette.of(context).primary,
           ),
           const SizedBox(width: AppSpacing.small),
           Expanded(
@@ -60,7 +61,7 @@ class ReadingsHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.textTheme.headlineSmall?.copyWith(
-                    color: AppColors.primary,
+                    color: AppColorPalette.of(context).primary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.micro),
@@ -72,7 +73,7 @@ class ReadingsHeader extends StatelessWidget {
                     Text(
                       l10n.readingsActiveMeterLabel,
                       style: AppTypography.textTheme.labelSmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: AppColorPalette.of(context).onSurfaceVariant,
                       ),
                     ),
                     InkWell(
@@ -87,7 +88,7 @@ class ReadingsHeader extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.textTheme.labelSmall?.copyWith(
-                                color: AppColors.secondary,
+                                color: AppColorPalette.of(context).secondary,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -96,14 +97,14 @@ class ReadingsHeader extends StatelessWidget {
                           Text(
                             meterNumber,
                             style: AppTypography.textTheme.labelSmall?.copyWith(
-                              color: AppColors.secondary,
+                              color: AppColorPalette.of(context).secondary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const Icon(
+                          Icon(
                             Icons.expand_more,
                             size: 16,
-                            color: AppColors.secondary,
+                            color: AppColorPalette.of(context).secondary,
                           ),
                         ],
                       ),
@@ -114,10 +115,10 @@ class ReadingsHeader extends StatelessWidget {
             ),
           ),
           AppIconButton(
-            icon: const Icon(Icons.notifications_none),
+            icon: Icon(Icons.notifications_none),
             tooltip: l10n.readingsNotificationsHelp,
             onPressed: onHelpPressed,
-            foregroundColor: AppColors.primary,
+            foregroundColor: AppColorPalette.of(context).primary,
           ),
         ],
       ),

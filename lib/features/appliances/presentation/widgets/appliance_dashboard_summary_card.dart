@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/appliance_management_summary.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ApplianceDashboardSummaryCard extends StatelessWidget {
   const ApplianceDashboardSummaryCard({
@@ -25,11 +26,11 @@ class ApplianceDashboardSummaryCard extends StatelessWidget {
     key: const ValueKey('appliances-summary-card'),
     padding: const EdgeInsets.all(AppSpacing.medium),
     decoration: BoxDecoration(
-      color: AppColors.primaryContainer,
+      color: AppColorPalette.of(context).primaryContainer,
       borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
       boxShadow: [
         BoxShadow(
-          color: AppColors.primary.withValues(alpha: 0.12),
+          color: AppColorPalette.of(context).primary.withValues(alpha: 0.12),
           blurRadius: 16,
           offset: const Offset(0, 4),
         ),
@@ -46,19 +47,19 @@ class ApplianceDashboardSummaryCard extends StatelessWidget {
             _SummaryBadge(
               icon: Icons.devices,
               label: l10n.appliancesActiveCount(summary.activeApplianceCount),
-              backgroundColor: AppColors.onPrimary.withValues(alpha: 0.12),
-              foregroundColor: AppColors.secondaryFixed,
+              backgroundColor: AppColorPalette.of(context).onPrimary.withValues(alpha: 0.12),
+              foregroundColor: AppColorPalette.of(context).secondaryFixed,
             ),
             _SummaryBadge(
               icon: Icons.eco,
               label: l10n.appliancesEfficiencyPercent(summary.efficiencyPercent),
-              backgroundColor: AppColors.secondaryContainer,
-              foregroundColor: AppColors.primary,
+              backgroundColor: AppColorPalette.of(context).secondaryContainer,
+              foregroundColor: AppColorPalette.of(context).primary,
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.medium),
-        Divider(color: AppColors.onPrimary.withValues(alpha: 0.14), height: 1),
+        Divider(color: AppColorPalette.of(context).onPrimary.withValues(alpha: 0.14), height: 1),
         const SizedBox(height: AppSpacing.medium),
         Row(
           children: [
@@ -67,8 +68,8 @@ class ApplianceDashboardSummaryCard extends StatelessWidget {
                 label: l10n.appliancesMonthlyConsumptionLabel,
                 value: summary.totalMonthlyConsumptionKwh.toStringAsFixed(0),
                 unit: l10n.appliancesKwhPerMonth,
-                valueColor: AppColors.onPrimary,
-                unitColor: AppColors.onPrimaryContainer,
+                valueColor: AppColorPalette.of(context).onPrimary,
+                unitColor: AppColorPalette.of(context).onPrimaryContainer,
               ),
             ),
             const SizedBox(width: AppSpacing.small),
@@ -77,14 +78,14 @@ class ApplianceDashboardSummaryCard extends StatelessWidget {
                 label: l10n.appliancesEstimatedCostTier(summary.tariffTierNumber),
                 value: summary.estimatedMonthlyCostEgp.toStringAsFixed(2),
                 unit: l10n.appliancesEgpUnit,
-                valueColor: AppColors.secondaryFixed,
-                unitColor: AppColors.secondaryFixed,
+                valueColor: AppColorPalette.of(context).secondaryFixed,
+                unitColor: AppColorPalette.of(context).secondaryFixed,
               ),
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.medium),
-        Divider(color: AppColors.onPrimary.withValues(alpha: 0.14), height: 1),
+        Divider(color: AppColorPalette.of(context).onPrimary.withValues(alpha: 0.14), height: 1),
         const SizedBox(height: AppSpacing.small),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
@@ -100,14 +101,14 @@ class ApplianceDashboardSummaryCard extends StatelessWidget {
                   summary.largestConsumerSharePercent,
                 ),
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.onPrimary.withValues(alpha: 0.9),
+                  color: AppColorPalette.of(context).onPrimary.withValues(alpha: 0.9),
                 ),
               ),
             ),
             TextButton(
               onPressed: onAnalyzePressed,
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.secondaryFixed,
+                foregroundColor: AppColorPalette.of(context).secondaryFixed,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.micro),
                 minimumSize: const Size(0, 36),
               ),
@@ -144,7 +145,7 @@ class _SummaryMetric extends StatelessWidget {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: AppTypography.textTheme.labelSmall?.copyWith(
-          color: AppColors.onPrimaryContainer,
+          color: AppColorPalette.of(context).onPrimaryContainer,
         ),
       ),
       const SizedBox(height: AppSpacing.micro),
@@ -160,7 +161,7 @@ class _SummaryMetric extends StatelessWidget {
               style: AppTypography.textTheme.headlineMedium?.copyWith(
                 color: valueColor,
                 fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
+                fontFeatures: [FontFeature.tabularFigures()],
               ),
             ),
             const SizedBox(width: AppSpacing.micro),

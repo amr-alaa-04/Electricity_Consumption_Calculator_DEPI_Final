@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
@@ -17,6 +16,8 @@ import 'widgets/reading_safety_notice.dart';
 import 'widgets/reading_voice_input_invitation.dart';
 import 'widgets/reading_voice_input.dart';
 import 'widgets/readings_header.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ReadingsScreen extends StatefulWidget {
   const ReadingsScreen({super.key});
@@ -57,7 +58,7 @@ class _ReadingsScreenState extends State<ReadingsScreen> {
 
     return Scaffold(
       key: const ValueKey('readings-screen'),
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColorPalette.of(context).background,
       body: SafeArea(
         bottom: false,
         child: Center(
@@ -153,16 +154,18 @@ class _ReadingsScreenState extends State<ReadingsScreen> {
                                 content: Text(l10n.readingsConfirmationPreviewMessage),
                               ),
                             ),
-                            leadingIcon: const Icon(Icons.task_alt, size: 20),
+                            leadingIcon: Icon(Icons.task_alt, size: 20),
                             style: FilledButton.styleFrom(
                               minimumSize: const Size(0, 52),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: AppSpacing.medium,
                               ),
-                              backgroundColor: AppColors.primaryContainer,
-                              foregroundColor: AppColors.onPrimary,
+                              backgroundColor: AppColorPalette.of(context).primaryContainer,
+                              foregroundColor: AppColorPalette.of(context).onPrimary,
                               elevation: 4,
-                              shadowColor: AppColors.primary.withValues(alpha: 0.2),
+                              shadowColor: AppColorPalette.of(
+                                context,
+                              ).primary.withValues(alpha: 0.2),
                               shape: const RoundedRectangleBorder(
                                 borderRadius: BorderRadius.all(AppShapeTokens.large),
                               ),
@@ -195,24 +198,24 @@ class _ReadingsScreenState extends State<ReadingsScreen> {
             currentIndex: 1,
             destinations: [
               NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home),
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
                 label: l10n.homeNavHome,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.speed),
+                icon: Icon(Icons.speed),
                 label: l10n.homeNavReadings,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.analytics_outlined),
+                icon: Icon(Icons.analytics_outlined),
                 label: l10n.homeNavAnalytics,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.kitchen_outlined),
+                icon: Icon(Icons.kitchen_outlined),
                 label: l10n.homeNavAppliances,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.settings_outlined),
+                icon: Icon(Icons.settings_outlined),
                 label: l10n.homeNavSettings,
               ),
             ],
@@ -223,6 +226,10 @@ class _ReadingsScreenState extends State<ReadingsScreen> {
                 context.go('/analytics');
               } else if (index == 1) {
                 context.go('/reading-history');
+              } else if (index == 3) {
+                context.go('/appliances');
+              } else if (index == 4) {
+                context.go('/settings');
               }
             },
           ),

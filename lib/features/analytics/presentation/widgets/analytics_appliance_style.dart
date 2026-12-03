@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/appliance_consumption.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 abstract final class AnalyticsApplianceStyle {
   static String localizedName(
@@ -24,21 +25,21 @@ abstract final class AnalyticsApplianceStyle {
     AnalyticsApplianceType.lightingAndTv => Icons.tv_outlined,
   };
 
-  static Color chartColor(AnalyticsApplianceType type) => switch (type) {
-    AnalyticsApplianceType.livingRoomAirConditioner => AppColors.primaryContainer,
-    AnalyticsApplianceType.refrigerator => AppColors.secondary,
-    AnalyticsApplianceType.waterHeater => AppColors.secondaryFixedDim,
-    AnalyticsApplianceType.washingMachine => AppColors.secondaryContainer,
-    AnalyticsApplianceType.lightingAndTv => AppColors.tertiaryFixedDim,
+  static Color chartColor(BuildContext context, AnalyticsApplianceType type) => switch (type) {
+    AnalyticsApplianceType.livingRoomAirConditioner => AppColorPalette.of(context).primaryContainer,
+    AnalyticsApplianceType.refrigerator => AppColorPalette.of(context).secondary,
+    AnalyticsApplianceType.waterHeater => AppColorPalette.of(context).secondaryFixedDim,
+    AnalyticsApplianceType.washingMachine => AppColorPalette.of(context).secondaryContainer,
+    AnalyticsApplianceType.lightingAndTv => AppColorPalette.of(context).tertiaryFixedDim,
   };
 
-  static Color iconBackground(AnalyticsApplianceType type) =>
+  static Color iconBackground(BuildContext context, AnalyticsApplianceType type) =>
       type == AnalyticsApplianceType.livingRoomAirConditioner
-      ? AppColors.primaryContainer
-      : AppColors.surfaceContainerHigh;
+      ? AppColorPalette.of(context).primaryContainer
+      : AppColorPalette.of(context).surfaceContainerHigh;
 
-  static Color iconForeground(AnalyticsApplianceType type) =>
+  static Color iconForeground(BuildContext context, AnalyticsApplianceType type) =>
       type == AnalyticsApplianceType.livingRoomAirConditioner
-      ? AppColors.onPrimary
-      : AppColors.secondary;
+      ? AppColorPalette.of(context).onPrimary
+      : AppColorPalette.of(context).secondary;
 }

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import 'app_input_decoration.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 /// Standard form field with shared design-system decoration and validation.
 class AppTextField extends StatelessWidget {
@@ -80,7 +81,7 @@ class AppTextField extends StatelessWidget {
       maxLines: maxLines,
       maxLength: maxLength,
       style: AppTypography.textTheme.bodyMedium?.copyWith(
-        color: AppColors.onSurface,
+        color: AppColorPalette.of(context).onSurface,
       ),
       decoration: AppInputDecoration.build(
         context,

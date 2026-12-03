@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/budget_household_savings_tip.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class BudgetHouseholdSavingsTipCard extends StatelessWidget {
   const BudgetHouseholdSavingsTipCard({
@@ -31,8 +32,8 @@ class BudgetHouseholdSavingsTipCard extends StatelessWidget {
           icon: Icons.eco,
           size: 48,
           iconSize: 26,
-          backgroundColor: AppColors.secondaryContainer,
-          iconColor: AppColors.onSecondaryContainer,
+          backgroundColor: AppColorPalette.of(context).secondaryContainer,
+          iconColor: AppColorPalette.of(context).onSecondaryContainer,
           borderRadius: const BorderRadius.all(AppShapeTokens.large),
           semanticLabel: l10n.budgetHouseholdTipTitle,
         ),
@@ -44,7 +45,7 @@ class BudgetHouseholdSavingsTipCard extends StatelessWidget {
               Text(
                 l10n.budgetHouseholdTipTitle,
                 style: AppTypography.textTheme.labelLarge?.copyWith(
-                  color: AppColors.onSurface,
+                  color: AppColorPalette.of(context).onSurface,
                 ),
               ),
               const SizedBox(height: AppSpacing.micro),
@@ -59,7 +60,7 @@ class BudgetHouseholdSavingsTipCard extends StatelessWidget {
                   ),
                 ),
                 style: AppTypography.textTheme.bodySmall?.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: AppColorPalette.of(context).onSurfaceVariant,
                 ),
               ),
             ],

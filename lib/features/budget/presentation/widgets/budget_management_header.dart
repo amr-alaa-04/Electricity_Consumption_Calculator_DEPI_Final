@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_icon_button.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class BudgetManagementHeader extends StatelessWidget {
   const BudgetManagementHeader({required this.l10n, super.key});
@@ -18,19 +19,19 @@ class BudgetManagementHeader extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: AppColors.primaryContainer,
+          color: AppColorPalette.of(context).primaryContainer,
           borderRadius: const BorderRadius.all(AppShapeTokens.medium),
           boxShadow: [
             BoxShadow(
-              color: AppColors.onSurface.withValues(alpha: 0.12),
+              color: AppColorPalette.of(context).onSurface.withValues(alpha: 0.12),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
           ],
         ),
-        child: const Icon(
+        child: Icon(
           Icons.account_balance_wallet,
-          color: AppColors.onPrimary,
+          color: AppColorPalette.of(context).onPrimary,
           size: 22,
         ),
       ),
@@ -44,7 +45,7 @@ class BudgetManagementHeader extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.textTheme.headlineSmall?.copyWith(
-                color: AppColors.onBackground,
+                color: AppColorPalette.of(context).onBackground,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -53,7 +54,7 @@ class BudgetManagementHeader extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.textTheme.bodySmall?.copyWith(
-                color: AppColors.onSurfaceVariant,
+                color: AppColorPalette.of(context).onSurfaceVariant,
               ),
             ),
           ],
@@ -61,9 +62,9 @@ class BudgetManagementHeader extends StatelessWidget {
       ),
       const SizedBox(width: AppSpacing.small),
       AppIconButton(
-        icon: const Icon(Icons.info_outline, size: 20),
+        icon: Icon(Icons.info_outline, size: 20),
         tooltip: l10n.budgetInfoTooltip,
-        foregroundColor: AppColors.onSurfaceVariant,
+        foregroundColor: AppColorPalette.of(context).onSurfaceVariant,
         onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.budgetInfoUnavailable)),
         ),

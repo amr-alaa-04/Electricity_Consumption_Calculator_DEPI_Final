@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/budget_end_of_cycle_projection.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class BudgetProjectionCard extends StatelessWidget {
   const BudgetProjectionCard({
@@ -21,21 +22,21 @@ class BudgetProjectionCard extends StatelessWidget {
   Widget build(BuildContext context) => AppSurfaceCard(
     key: const ValueKey('budget-projection-card'),
     padding: const EdgeInsets.all(AppSpacing.medium),
-    backgroundColor: AppColors.surfaceContainer,
+    backgroundColor: AppColorPalette.of(context).surfaceContainer,
     borderRadius: const BorderRadius.all(AppShapeTokens.medium),
     elevation: 0.5,
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const DecoratedBox(
+        DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.primaryContainer,
+            color: AppColorPalette.of(context).primaryContainer,
             borderRadius: BorderRadius.all(AppShapeTokens.medium),
           ),
           child: SizedBox(
             width: 40,
             height: 40,
-            child: Icon(Icons.trending_up, color: AppColors.onPrimary),
+            child: Icon(Icons.trending_up, color: AppColorPalette.of(context).onPrimary),
           ),
         ),
         const SizedBox(width: AppSpacing.medium),
@@ -52,7 +53,7 @@ class BudgetProjectionCard extends StatelessWidget {
                   Text(
                     l10n.budgetProjectionTitle,
                     style: AppTypography.textTheme.labelSmall?.copyWith(
-                      color: AppColors.onPrimaryContainer,
+                      color: AppColorPalette.of(context).onPrimaryContainer,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -72,8 +73,8 @@ class BudgetProjectionCard extends StatelessWidget {
                     TextSpan(
                       text:
                           ' ${l10n.budgetAmountWithCurrency(projection.estimatedCostEgp.toStringAsFixed(2))}',
-                      style: const TextStyle(
-                        color: AppColors.primary,
+                      style: TextStyle(
+                        color: AppColorPalette.of(context).primary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -82,13 +83,15 @@ class BudgetProjectionCard extends StatelessWidget {
                           ? ' ${l10n.budgetProjectionWithinBudget}'
                           : ' ${l10n.budgetProjectionOverBudgetBadge}',
                       style: TextStyle(
-                        color: projection.isWithinBudget ? AppColors.secondary : AppColors.error,
+                        color: projection.isWithinBudget
+                            ? AppColorPalette.of(context).secondary
+                            : AppColorPalette.of(context).error,
                       ),
                     ),
                   ],
                 ),
                 style: AppTypography.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.onSurface,
+                  color: AppColorPalette.of(context).onSurface,
                   fontWeight: FontWeight.w500,
                   height: 1.4,
                 ),
@@ -97,12 +100,12 @@ class BudgetProjectionCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 1),
                     child: Icon(
                       Icons.verified_outlined,
                       size: 16,
-                      color: AppColors.outline,
+                      color: AppColorPalette.of(context).outline,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.micro),
@@ -112,7 +115,7 @@ class BudgetProjectionCard extends StatelessWidget {
                         projection.estimatedSurplusEgp.toStringAsFixed(2),
                       ),
                       style: AppTypography.textTheme.labelSmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: AppColorPalette.of(context).onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -135,7 +138,9 @@ class _ForecastBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: isWithinBudget ? AppColors.secondaryContainer : AppColors.errorContainer,
+      color: isWithinBudget
+          ? AppColorPalette.of(context).secondaryContainer
+          : AppColorPalette.of(context).errorContainer,
       borderRadius: const BorderRadius.all(AppShapeTokens.pill),
     ),
     child: Padding(
@@ -146,7 +151,9 @@ class _ForecastBadge extends StatelessWidget {
       child: Text(
         label,
         style: AppTypography.textTheme.labelSmall?.copyWith(
-          color: isWithinBudget ? AppColors.onSecondaryContainer : AppColors.onErrorContainer,
+          color: isWithinBudget
+              ? AppColorPalette.of(context).onSecondaryContainer
+              : AppColorPalette.of(context).onErrorContainer,
         ),
       ),
     ),

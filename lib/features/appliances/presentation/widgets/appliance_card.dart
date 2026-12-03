@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_icon_button.dart';
@@ -9,6 +8,8 @@ import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/appliance.dart';
 import '../../domain/entities/appliance_category.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ApplianceCard extends StatelessWidget {
   const ApplianceCard({
@@ -30,7 +31,7 @@ class ApplianceCard extends StatelessWidget {
       key: ValueKey('appliance-card-${appliance.id}'),
       padding: const EdgeInsets.all(AppSpacing.small + AppSpacing.micro),
       borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
-      borderColor: warning ? AppColors.error.withValues(alpha: 0.35) : null,
+      borderColor: warning ? AppColorPalette.of(context).error.withValues(alpha: 0.35) : null,
       elevation: warning ? 0.8 : 0.6,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -43,9 +44,11 @@ class ApplianceCard extends StatelessWidget {
                 size: 44,
                 iconSize: 24,
                 backgroundColor: warning
-                    ? AppColors.errorContainer.withValues(alpha: 0.45)
-                    : AppColors.surfaceContainer,
-                iconColor: warning ? AppColors.error : AppColors.primary,
+                    ? AppColorPalette.of(context).errorContainer.withValues(alpha: 0.45)
+                    : AppColorPalette.of(context).surfaceContainer,
+                iconColor: warning
+                    ? AppColorPalette.of(context).error
+                    : AppColorPalette.of(context).primary,
                 borderRadius: const BorderRadius.all(AppShapeTokens.medium),
               ),
               const SizedBox(width: AppSpacing.small),
@@ -57,7 +60,10 @@ class ApplianceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.medium),
-          Divider(color: AppColors.outlineVariant.withValues(alpha: 0.35), height: 1),
+          Divider(
+            color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.35),
+            height: 1,
+          ),
           const SizedBox(height: AppSpacing.small),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -70,7 +76,7 @@ class ApplianceCard extends StatelessWidget {
                   appliance.monthlyConsumptionKwh.toStringAsFixed(1),
                 ),
                 style: AppTypography.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.onSurface,
+                  color: AppColorPalette.of(context).onSurface,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -79,7 +85,9 @@ class ApplianceCard extends StatelessWidget {
                   appliance.monthlyEstimatedCostEgp.toStringAsFixed(2),
                 ),
                 style: AppTypography.textTheme.bodyMedium?.copyWith(
-                  color: warning ? AppColors.error : AppColors.primary,
+                  color: warning
+                      ? AppColorPalette.of(context).error
+                      : AppColorPalette.of(context).primary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -127,7 +135,7 @@ class _ApplianceDetails extends StatelessWidget {
               child: Text(
                 name,
                 style: AppTypography.textTheme.headlineSmall?.copyWith(
-                  color: AppColors.onSurface,
+                  color: AppColorPalette.of(context).onSurface,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -144,7 +152,7 @@ class _ApplianceDetails extends StatelessWidget {
             Text(
               _categoryName(l10n, appliance.category),
               style: AppTypography.textTheme.labelSmall?.copyWith(
-                color: AppColors.secondary,
+                color: AppColorPalette.of(context).secondary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -152,13 +160,13 @@ class _ApplianceDetails extends StatelessWidget {
               Text(
                 '• $specification',
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: AppColorPalette.of(context).onSurfaceVariant,
                 ),
               ),
             Text(
               '• ${l10n.appliancesPowerWatts(appliance.ratedPowerWatts.toStringAsFixed(0))}',
               style: AppTypography.textTheme.labelSmall?.copyWith(
-                color: AppColors.onSurfaceVariant,
+                color: AppColorPalette.of(context).onSurfaceVariant,
               ),
             ),
           ],
@@ -170,14 +178,18 @@ class _ApplianceDetails extends StatelessWidget {
             Icon(
               warning == null ? _usageIcon(appliance.id) : Icons.timer_outlined,
               size: 15,
-              color: warning == null ? AppColors.outline : AppColors.error,
+              color: warning == null
+                  ? AppColorPalette.of(context).outline
+                  : AppColorPalette.of(context).error,
             ),
             const SizedBox(width: AppSpacing.micro),
             Expanded(
               child: Text(
                 warning ?? usage ?? '',
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: warning == null ? AppColors.outline : AppColors.error,
+                  color: warning == null
+                      ? AppColorPalette.of(context).outline
+                      : AppColorPalette.of(context).error,
                 ),
               ),
             ),
@@ -206,7 +218,9 @@ class _EfficiencyBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: warning ? AppColors.errorContainer : AppColors.surfaceContainerHigh,
+      color: warning
+          ? AppColorPalette.of(context).errorContainer
+          : AppColorPalette.of(context).surfaceContainerHigh,
       borderRadius: const BorderRadius.all(AppShapeTokens.small),
     ),
     child: Padding(
@@ -217,7 +231,9 @@ class _EfficiencyBadge extends StatelessWidget {
       child: Text(
         l10n.appliancesEfficiencyLabel(label),
         style: AppTypography.textTheme.labelSmall?.copyWith(
-          color: warning ? AppColors.onErrorContainer : AppColors.primary,
+          color: warning
+              ? AppColorPalette.of(context).onErrorContainer
+              : AppColorPalette.of(context).primary,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -234,8 +250,8 @@ class _WarningBadge extends StatelessWidget {
   Widget build(BuildContext context) => Align(
     alignment: AlignmentDirectional.centerStart,
     child: DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.errorContainer,
+      decoration: BoxDecoration(
+        color: AppColorPalette.of(context).errorContainer,
         borderRadius: BorderRadius.all(AppShapeTokens.pill),
       ),
       child: Padding(
@@ -246,7 +262,7 @@ class _WarningBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.warning_amber_rounded, size: 14, color: AppColors.error),
+            Icon(Icons.warning_amber_rounded, size: 14, color: AppColorPalette.of(context).error),
             const SizedBox(width: AppSpacing.micro),
             Flexible(
               child: Text(
@@ -254,7 +270,7 @@ class _WarningBadge extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.onErrorContainer,
+                  color: AppColorPalette.of(context).onErrorContainer,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -277,8 +293,8 @@ class _ApplianceActions extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.end,
     children: [
       DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.secondaryContainer,
+        decoration: BoxDecoration(
+          color: AppColorPalette.of(context).secondaryContainer,
           borderRadius: BorderRadius.all(AppShapeTokens.pill),
         ),
         child: Padding(
@@ -289,7 +305,7 @@ class _ApplianceActions extends StatelessWidget {
           child: Text(
             l10n.appliancesStatusActive,
             style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: AppColors.primary,
+              color: AppColorPalette.of(context).primary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -300,16 +316,16 @@ class _ApplianceActions extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           AppIconButton(
-            icon: const Icon(Icons.edit_outlined),
+            icon: Icon(Icons.edit_outlined),
             tooltip: l10n.appliancesEditTooltip,
-            foregroundColor: AppColors.outline,
+            foregroundColor: AppColorPalette.of(context).outline,
             iconSize: 20,
             onPressed: onEditPressed,
           ),
           AppIconButton(
-            icon: const Icon(Icons.delete_outline),
+            icon: Icon(Icons.delete_outline),
             tooltip: l10n.appliancesDeleteTooltip,
-            foregroundColor: AppColors.outline,
+            foregroundColor: AppColorPalette.of(context).outline,
             iconSize: 20,
             onPressed: () {},
           ),

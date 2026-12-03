@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
 import '../../../../core/widgets/inputs/app_number_field.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ManualReadingInput extends StatefulWidget {
   const ManualReadingInput({
@@ -71,12 +72,12 @@ class _ManualReadingInputState extends State<ManualReadingInput> {
             key: const ValueKey('manual-reading-confirm'),
             expand: true,
             onPressed: _confirmReading,
-            leadingIcon: const Icon(Icons.check, size: 20),
+            leadingIcon: Icon(Icons.check, size: 20),
             style: FilledButton.styleFrom(
               minimumSize: const Size(0, 52),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
-              backgroundColor: AppColors.primaryContainer,
-              foregroundColor: AppColors.onPrimary,
+              backgroundColor: AppColorPalette.of(context).primaryContainer,
+              foregroundColor: AppColorPalette.of(context).onPrimary,
               shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.all(AppShapeTokens.large),
               ),

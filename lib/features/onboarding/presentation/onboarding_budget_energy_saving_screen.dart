@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
@@ -12,6 +11,8 @@ import '../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../data/onboarding_demo_data.dart';
 import 'onboarding_step_indicator.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
   const OnboardingBudgetEnergySavingScreen({super.key});
@@ -24,11 +25,11 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
 
     return Scaffold(
       key: const ValueKey('onboarding-budget-energy-saving-screen'),
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColorPalette.of(context).background,
       body: SafeArea(
         child: Column(
           children: [
-            _header(l10n),
+            _header(context, l10n),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
@@ -46,19 +47,19 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
                           l10n.onboardingBudgetTitle,
                           textAlign: TextAlign.start,
                           style: AppTypography.headlineLargeMobile.copyWith(
-                            color: AppColors.primary,
+                            color: AppColorPalette.of(context).primary,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.small),
                         Text(
                           l10n.onboardingBudgetDescription,
                           style: AppTypography.textTheme.bodyMedium?.copyWith(
-                            color: AppColors.onSurfaceVariant,
+                            color: AppColorPalette.of(context).onSurfaceVariant,
                             height: 1.5,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.medium),
-                        _benefits(l10n),
+                        _benefits(context, l10n),
                       ],
                     ),
                   ),
@@ -72,7 +73,7 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
     );
   }
 
-  Widget _header(AppLocalizations l10n) => Center(
+  Widget _header(BuildContext context, AppLocalizations l10n) => Center(
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: _maxWidth),
       child: Padding(
@@ -84,13 +85,13 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.bolt, color: AppColors.primary, size: 21),
+            Icon(Icons.bolt, color: AppColorPalette.of(context).primary, size: 21),
             const SizedBox(width: AppSpacing.micro),
             Expanded(
               child: Text(
                 l10n.onboardingBrandShort,
                 style: AppTypography.textTheme.titleLarge?.copyWith(
-                  color: AppColors.primary,
+                  color: AppColorPalette.of(context).primary,
                 ),
               ),
             ),
@@ -107,9 +108,24 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
 
   Widget _budgetCard(BuildContext context, AppLocalizations l10n) {
     final appliances = [
-      (Icons.ac_unit, l10n.onboardingApplianceAirConditioner, OnboardingDemoData.applianceMetrics[0].share, OnboardingDemoData.applianceMetrics[0].amountEgp),
-      (Icons.water, l10n.onboardingApplianceWaterHeater, OnboardingDemoData.applianceMetrics[1].share, OnboardingDemoData.applianceMetrics[1].amountEgp),
-      (Icons.kitchen, l10n.onboardingApplianceRefrigerator, OnboardingDemoData.applianceMetrics[2].share, OnboardingDemoData.applianceMetrics[2].amountEgp),
+      (
+        Icons.ac_unit,
+        l10n.onboardingApplianceAirConditioner,
+        OnboardingDemoData.applianceMetrics[0].share,
+        OnboardingDemoData.applianceMetrics[0].amountEgp,
+      ),
+      (
+        Icons.water,
+        l10n.onboardingApplianceWaterHeater,
+        OnboardingDemoData.applianceMetrics[1].share,
+        OnboardingDemoData.applianceMetrics[1].amountEgp,
+      ),
+      (
+        Icons.kitchen,
+        l10n.onboardingApplianceRefrigerator,
+        OnboardingDemoData.applianceMetrics[2].share,
+        OnboardingDemoData.applianceMetrics[2].amountEgp,
+      ),
     ];
 
     return AppSurfaceCard(
@@ -130,7 +146,7 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.textTheme.labelSmall?.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          color: AppColorPalette.of(context).onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -144,7 +160,7 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
                   vertical: AppSpacing.micro,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.errorContainer,
+                  color: AppColorPalette.of(context).errorContainer,
                   borderRadius: const BorderRadius.all(AppShapeTokens.pill),
                 ),
                 child: Text(
@@ -152,7 +168,7 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
                     OnboardingDemoData.budgetConsumedPercent,
                   ),
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColors.onErrorContainer,
+                    color: AppColorPalette.of(context).onErrorContainer,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -166,18 +182,26 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                const CustomPaint(
+                CustomPaint(
                   size: Size.square(176),
-                  painter: _BudgetGaugePainter(OnboardingDemoData.budgetGaugeProgress),
+                  painter: _BudgetGaugePainter(
+                    OnboardingDemoData.budgetGaugeProgress,
+                    AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.25),
+                    [
+                      AppColorPalette.of(context).primaryContainer,
+                      AppColorPalette.of(context).secondary,
+                      AppColorPalette.of(context).warning,
+                    ],
+                  ),
                 ),
                 Container(
                   width: 148,
                   height: 148,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLowest,
+                    color: AppColorPalette.of(context).surfaceContainerLowest,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: AppColors.outlineVariant.withValues(alpha: 0.15),
+                      color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.15),
                     ),
                   ),
                   child: Column(
@@ -186,7 +210,7 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
                       Text(
                         l10n.onboardingBudgetRemaining,
                         style: AppTypography.textTheme.labelMedium?.copyWith(
-                          color: AppColors.outline,
+                          color: AppColorPalette.of(context).outline,
                         ),
                       ),
                       Directionality(
@@ -199,14 +223,14 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
                             Text(
                               OnboardingDemoData.remainingBudgetEgp,
                               style: AppTypography.currencyDisplayMobile.copyWith(
-                                color: AppColors.primary,
+                                color: AppColorPalette.of(context).primary,
                               ),
                             ),
                             const SizedBox(width: AppSpacing.micro),
                             Text(
                               l10n.onboardingBudgetCurrency,
                               style: AppTypography.textTheme.labelMedium?.copyWith(
-                                color: AppColors.onSurfaceVariant,
+                                color: AppColorPalette.of(context).onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -218,7 +242,7 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
                         margin: const EdgeInsets.symmetric(
                           vertical: AppSpacing.micro,
                         ),
-                        color: AppColors.outlineVariant.withValues(alpha: 0.3),
+                        color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3),
                       ),
                       Text(
                         l10n.onboardingBudgetCapTemplate(
@@ -227,7 +251,7 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
                         ),
                         textAlign: TextAlign.center,
                         style: AppTypography.textTheme.labelSmall?.copyWith(
-                          color: AppColors.secondary,
+                          color: AppColorPalette.of(context).secondary,
                         ),
                       ),
                     ],
@@ -243,11 +267,11 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
                       vertical: AppSpacing.micro,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryContainer,
+                      color: AppColorPalette.of(context).primaryContainer,
                       borderRadius: const BorderRadius.all(AppShapeTokens.pill),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.18),
+                          color: AppColorPalette.of(context).primary.withValues(alpha: 0.18),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -266,15 +290,15 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
                             style: AppTypography.textTheme.labelSmall?.copyWith(
-                              color: AppColors.onPrimary,
+                              color: AppColorPalette.of(context).onPrimary,
                             ),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.small),
-                        const Icon(
+                        Icon(
                           Icons.energy_savings_leaf,
                           size: 16,
-                          color: AppColors.secondaryContainer,
+                          color: AppColorPalette.of(context).secondaryContainer,
                         ),
                       ],
                     ),
@@ -284,14 +308,14 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.large),
-          const Divider(height: 1),
+          Divider(height: 1),
           const SizedBox(height: AppSpacing.medium),
           Row(
             children: [
               for (var i = 0; i < appliances.length; i++) ...[
                 if (i != 0) const SizedBox(width: AppSpacing.small),
                 Expanded(
-                  child: _applianceCard(appliances[i], i == 0, l10n),
+                  child: _applianceCard(context, appliances[i], i == 0, l10n),
                 ),
               ],
             ],
@@ -302,12 +326,13 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
   }
 
   Widget _applianceCard(
+    BuildContext context,
     (IconData, String, String, String) appliance,
     bool warning,
     AppLocalizations l10n,
   ) => AppSurfaceCard(
     padding: const EdgeInsets.all(AppSpacing.small),
-    backgroundColor: AppColors.surfaceContainerLow.withValues(alpha: 0.7),
+    backgroundColor: AppColorPalette.of(context).surfaceContainerLow.withValues(alpha: 0.7),
     borderRadius: const BorderRadius.all(AppShapeTokens.medium),
     elevation: 0,
     child: Column(
@@ -316,8 +341,10 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
           icon: appliance.$1,
           size: 28,
           iconSize: 18,
-          backgroundColor: AppColors.surfaceContainerLowest,
-          iconColor: warning ? AppColors.primaryContainer : AppColors.secondary,
+          backgroundColor: AppColorPalette.of(context).surfaceContainerLowest,
+          iconColor: warning
+              ? AppColorPalette.of(context).primaryContainer
+              : AppColorPalette.of(context).secondary,
           borderRadius: const BorderRadius.all(AppShapeTokens.standard),
         ),
         const SizedBox(height: AppSpacing.micro),
@@ -326,14 +353,16 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColors.onSurface,
+            color: AppColorPalette.of(context).onSurface,
             fontWeight: FontWeight.w600,
           ),
         ),
         Text(
           appliance.$3,
           style: AppTypography.textTheme.labelMedium?.copyWith(
-            color: warning ? AppColors.error : AppColors.secondary,
+            color: warning
+                ? AppColorPalette.of(context).error
+                : AppColorPalette.of(context).secondary,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -342,25 +371,25 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColors.outline,
+            color: AppColorPalette.of(context).outline,
           ),
         ),
       ],
     ),
   );
 
-  Widget _benefits(AppLocalizations l10n) => Column(
+  Widget _benefits(BuildContext context, AppLocalizations l10n) => Column(
     children: [
-      _benefit(Icons.notifications_active, l10n.onboardingBudgetAlerts),
+      _benefit(context, Icons.notifications_active, l10n.onboardingBudgetAlerts),
       const SizedBox(height: AppSpacing.small),
-      _benefit(Icons.tune, l10n.onboardingBudgetSimulator),
+      _benefit(context, Icons.tune, l10n.onboardingBudgetSimulator),
     ],
   );
 
-  Widget _benefit(IconData icon, String text) => AppSurfaceCard(
+  Widget _benefit(BuildContext context, IconData icon, String text) => AppSurfaceCard(
     padding: const EdgeInsets.all(AppSpacing.small),
     borderRadius: const BorderRadius.all(AppShapeTokens.medium),
-    backgroundColor: AppColors.surfaceContainerLowest.withValues(alpha: 0.8),
+    backgroundColor: AppColorPalette.of(context).surfaceContainerLowest.withValues(alpha: 0.8),
     elevation: 0,
     child: Row(
       children: [
@@ -368,8 +397,8 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
           icon: icon,
           size: 28,
           iconSize: 17,
-          backgroundColor: AppColors.secondaryContainer,
-          iconColor: AppColors.onSecondaryContainer,
+          backgroundColor: AppColorPalette.of(context).secondaryContainer,
+          iconColor: AppColorPalette.of(context).onSecondaryContainer,
           borderRadius: const BorderRadius.all(AppShapeTokens.pill),
         ),
         const SizedBox(width: AppSpacing.small),
@@ -377,7 +406,7 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
           child: Text(
             text,
             style: AppTypography.textTheme.labelMedium?.copyWith(
-              color: AppColors.onSurface,
+              color: AppColorPalette.of(context).onSurface,
             ),
           ),
         ),
@@ -416,20 +445,22 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
               onPressed: () => context.go('/welcome-login'),
               leadingIcon: MediaQuery.sizeOf(context).width < 360
                   ? null
-                  : const Icon(
+                  : Icon(
                       Icons.bolt,
-                      color: AppColors.secondaryContainer,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColorPalette.of(context).buttonPrimaryForeground
+                          : AppColorPalette.of(context).secondaryContainer,
                       size: 20,
                     ),
               style: FilledButton.styleFrom(
                 minimumSize: const Size(0, 52),
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.onPrimary,
+                backgroundColor: AppColorPalette.of(context).primary,
+                foregroundColor: AppColorPalette.of(context).onPrimary,
                 shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(AppShapeTokens.large),
                 ),
                 elevation: 5,
-                shadowColor: AppColors.primary.withValues(alpha: 0.18),
+                shadowColor: AppColorPalette.of(context).primary.withValues(alpha: 0.18),
                 textStyle: MediaQuery.sizeOf(context).width < 360
                     ? AppTypography.textTheme.labelLarge
                     : AppTypography.textTheme.headlineSmall,
@@ -441,7 +472,7 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
               l10n.onboardingBudgetDisclaimer,
               textAlign: TextAlign.center,
               style: AppTypography.textTheme.labelSmall?.copyWith(
-                color: AppColors.outline,
+                color: AppColorPalette.of(context).outline,
               ),
             ),
           ],
@@ -452,9 +483,11 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
 }
 
 class _BudgetGaugePainter extends CustomPainter {
-  const _BudgetGaugePainter(this.progress);
+  const _BudgetGaugePainter(this.progress, this.trackColor, this.gradientColors);
 
   final double progress;
+  final Color trackColor;
+  final List<Color> gradientColors;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -466,7 +499,7 @@ class _BudgetGaugePainter extends CustomPainter {
     const startAngle = 2.35;
     final sweepAngle = math.pi * 2 * progress;
     final trackPaint = Paint()
-      ..color = AppColors.outlineVariant.withValues(alpha: 0.25)
+      ..color = trackColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
     canvas.drawCircle(center, size.width / 2 - inset, trackPaint);
@@ -474,12 +507,8 @@ class _BudgetGaugePainter extends CustomPainter {
     final gradient = SweepGradient(
       startAngle: startAngle,
       endAngle: startAngle + sweepAngle,
-      colors: const [
-        AppColors.primaryContainer,
-        AppColors.secondary,
-        AppColors.warning,
-      ],
-      stops: const [0, 0.72, 1],
+      colors: gradientColors,
+      stops: [0, 0.72, 1],
       transform: const GradientRotation(startAngle),
     );
     final paint = Paint()
@@ -491,6 +520,5 @@ class _BudgetGaugePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _BudgetGaugePainter oldDelegate) =>
-      progress != oldDelegate.progress;
+  bool shouldRepaint(covariant _BudgetGaugePainter oldDelegate) => progress != oldDelegate.progress;
 }

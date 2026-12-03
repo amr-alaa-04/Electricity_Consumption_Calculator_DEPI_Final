@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/budget_status_scenario.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class BudgetScenarioSelector extends StatelessWidget {
   const BudgetScenarioSelector({
@@ -23,7 +24,7 @@ class BudgetScenarioSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: AppColors.surfaceContainerHigh,
+      color: AppColorPalette.of(context).surfaceContainerHigh,
       borderRadius: const BorderRadius.all(AppShapeTokens.medium),
     ),
     child: Padding(
@@ -69,7 +70,7 @@ class _ScenarioOption extends StatelessWidget {
     button: true,
     selected: selected,
     child: Material(
-      color: selected ? AppColors.surfaceContainerLowest : Colors.transparent,
+      color: selected ? AppColorPalette.of(context).surfaceContainerLowest : Colors.transparent,
       borderRadius: const BorderRadius.all(AppShapeTokens.standard),
       child: InkWell(
         borderRadius: const BorderRadius.all(AppShapeTokens.standard),
@@ -83,7 +84,9 @@ class _ScenarioOption extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: selected ? AppColors.primary : AppColors.onSurfaceVariant,
+              color: selected
+                  ? AppColorPalette.of(context).primary
+                  : AppColorPalette.of(context).onSurfaceVariant,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             ),
           ),

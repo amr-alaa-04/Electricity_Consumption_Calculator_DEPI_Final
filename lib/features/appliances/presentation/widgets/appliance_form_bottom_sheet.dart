@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
@@ -13,6 +12,8 @@ import '../../domain/entities/appliance.dart';
 import '../../domain/entities/appliance_category.dart';
 import '../../domain/entities/appliance_form_draft.dart';
 import '../models/appliance_form_prefill.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 /// Scrollable add/edit form that returns validated values without persisting.
 class ApplianceFormBottomSheet extends StatefulWidget {
@@ -96,7 +97,7 @@ class _ApplianceFormBottomSheetState extends State<ApplianceFormBottomSheet> {
 
     return Material(
       key: const ValueKey('appliance-form-sheet'),
-      color: AppColors.surfaceContainerLowest,
+      color: AppColorPalette.of(context).surfaceContainerLowest,
       borderRadius: const BorderRadius.vertical(
         top: AppShapeTokens.extraLarge,
       ),
@@ -121,7 +122,7 @@ class _ApplianceFormBottomSheetState extends State<ApplianceFormBottomSheet> {
                     width: 48,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.outlineVariant,
+                      color: AppColorPalette.of(context).outlineVariant,
                       borderRadius: const BorderRadius.all(AppShapeTokens.pill),
                     ),
                   ),
@@ -137,7 +138,7 @@ class _ApplianceFormBottomSheetState extends State<ApplianceFormBottomSheet> {
                             key: const ValueKey('appliance-form-title'),
                             _isEditing ? l10n.appliancesFormEditTitle : l10n.appliancesFormAddTitle,
                             style: AppTypography.textTheme.headlineSmall?.copyWith(
-                              color: AppColors.primary,
+                              color: AppColorPalette.of(context).primary,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -145,7 +146,7 @@ class _ApplianceFormBottomSheetState extends State<ApplianceFormBottomSheet> {
                           Text(
                             l10n.appliancesFormDescription,
                             style: AppTypography.textTheme.labelMedium?.copyWith(
-                              color: AppColors.onSurfaceVariant,
+                              color: AppColorPalette.of(context).onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -153,9 +154,9 @@ class _ApplianceFormBottomSheetState extends State<ApplianceFormBottomSheet> {
                     ),
                     AppIconButton(
                       key: const ValueKey('appliance-form-close'),
-                      icon: const Icon(Icons.close),
+                      icon: Icon(Icons.close),
                       tooltip: l10n.appliancesFormCancel,
-                      foregroundColor: AppColors.onSurfaceVariant,
+                      foregroundColor: AppColorPalette.of(context).onSurfaceVariant,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -166,7 +167,7 @@ class _ApplianceFormBottomSheetState extends State<ApplianceFormBottomSheet> {
                   controller: _nameController,
                   labelText: l10n.appliancesNameLabel,
                   hintText: l10n.appliancesNameHint,
-                  prefixIcon: const Icon(Icons.electrical_services_outlined),
+                  prefixIcon: Icon(Icons.electrical_services_outlined),
                   textInputAction: TextInputAction.next,
                   validator: (value) =>
                       value == null || value.trim().isEmpty ? l10n.appliancesFormRequired : null,
@@ -239,7 +240,7 @@ class _ApplianceFormBottomSheetState extends State<ApplianceFormBottomSheet> {
                       child: AppButton(
                         key: const ValueKey('appliance-form-save'),
                         onPressed: _submit,
-                        leadingIcon: const Icon(Icons.check),
+                        leadingIcon: Icon(Icons.check),
                         expand: true,
                         child: Flexible(
                           child: Text(

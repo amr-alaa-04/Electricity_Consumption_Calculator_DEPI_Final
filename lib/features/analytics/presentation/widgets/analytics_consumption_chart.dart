@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/daily_consumption_point.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class AnalyticsConsumptionChart extends StatelessWidget {
   const AnalyticsConsumptionChart({
@@ -30,14 +31,14 @@ class AnalyticsConsumptionChart extends StatelessWidget {
           Text(
             l10n.analyticsChartTitle,
             style: AppTypography.textTheme.headlineSmall?.copyWith(
-              color: AppColors.primary,
+              color: AppColorPalette.of(context).primary,
             ),
           ),
           const SizedBox(height: AppSpacing.micro),
           Text(
             l10n.analyticsChartSubtitle,
             style: AppTypography.textTheme.bodySmall?.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: AppColorPalette.of(context).onSurfaceVariant,
             ),
           ),
           const SizedBox(height: AppSpacing.medium),
@@ -54,14 +55,14 @@ class AnalyticsConsumptionChart extends StatelessWidget {
                 l10n.analyticsNoDailyData,
                 textAlign: TextAlign.center,
                 style: AppTypography.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: AppColorPalette.of(context).onSurfaceVariant,
                 ),
               ),
             )
           else
             _DailyBars(l10n: l10n, points: dailyPoints),
           const SizedBox(height: AppSpacing.small),
-          const Divider(height: 1, color: AppColors.outlineVariant),
+          Divider(height: 1, color: AppColorPalette.of(context).outlineVariant),
           const SizedBox(height: AppSpacing.small),
           _ChartLegend(l10n: l10n),
         ],
@@ -85,7 +86,7 @@ class _PeriodSegments extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: AppColors.surfaceContainer,
+      color: AppColorPalette.of(context).surfaceContainer,
       borderRadius: const BorderRadius.all(AppShapeTokens.medium),
     ),
     child: Padding(
@@ -152,12 +153,12 @@ class _PeriodSegment extends StatelessWidget {
       duration: const Duration(milliseconds: 150),
       constraints: const BoxConstraints(minHeight: 34),
       decoration: BoxDecoration(
-        color: selected ? AppColors.surfaceContainerLowest : Colors.transparent,
+        color: selected ? AppColorPalette.of(context).surfaceContainerLowest : Colors.transparent,
         borderRadius: const BorderRadius.all(AppShapeTokens.standard),
         boxShadow: selected
             ? [
                 BoxShadow(
-                  color: AppColors.onSurface.withValues(alpha: 0.05),
+                  color: AppColorPalette.of(context).onSurface.withValues(alpha: 0.05),
                   blurRadius: 4,
                   offset: const Offset(0, 1),
                 ),
@@ -172,7 +173,9 @@ class _PeriodSegment extends StatelessWidget {
           label,
           maxLines: 1,
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: selected ? AppColors.primary : AppColors.onSurfaceVariant,
+            color: selected
+                ? AppColorPalette.of(context).primary
+                : AppColorPalette.of(context).onSurfaceVariant,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
           ),
         ),
@@ -191,14 +194,14 @@ class _PeakCallout extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(AppSpacing.small + AppSpacing.micro / 2),
     decoration: BoxDecoration(
-      color: AppColors.surfaceContainerHigh.withValues(alpha: 0.6),
+      color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.6),
       borderRadius: const BorderRadius.all(AppShapeTokens.medium),
-      border: Border.all(color: AppColors.secondary.withValues(alpha: 0.2)),
+      border: Border.all(color: AppColorPalette.of(context).secondary.withValues(alpha: 0.2)),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.priority_high, color: AppColors.error, size: 18),
+        Icon(Icons.priority_high, color: AppColorPalette.of(context).error, size: 18),
         const SizedBox(width: AppSpacing.small),
         Expanded(
           child: Text.rich(
@@ -207,8 +210,8 @@ class _PeakCallout extends StatelessWidget {
                 TextSpan(text: l10n.analyticsPeakPrefix),
                 TextSpan(
                   text: point.consumptionKwh.toStringAsFixed(1),
-                  style: const TextStyle(
-                    color: AppColors.error,
+                  style: TextStyle(
+                    color: AppColorPalette.of(context).error,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -221,7 +224,7 @@ class _PeakCallout extends StatelessWidget {
               ],
             ),
             style: AppTypography.textTheme.labelMedium?.copyWith(
-              color: AppColors.primary,
+              color: AppColorPalette.of(context).primary,
             ),
           ),
         ),
@@ -264,7 +267,7 @@ class _DailyBars extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.small),
-        const Divider(height: 1, color: AppColors.outlineVariant),
+        Divider(height: 1, color: AppColorPalette.of(context).outlineVariant),
       ],
     );
   }
@@ -284,9 +287,9 @@ class _DailyBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (point.band) {
-      AnalyticsConsumptionBand.peak => AppColors.primaryContainer,
-      AnalyticsConsumptionBand.moderate => AppColors.secondaryContainer,
-      AnalyticsConsumptionBand.economical => AppColors.surfaceContainer,
+      AnalyticsConsumptionBand.peak => AppColorPalette.of(context).primaryContainer,
+      AnalyticsConsumptionBand.moderate => AppColorPalette.of(context).secondaryContainer,
+      AnalyticsConsumptionBand.economical => AppColorPalette.of(context).surfaceContainer,
     };
     final label = _weekdayLabel(l10n, point.weekday);
     final reading = point.consumptionKwh.toStringAsFixed(1);
@@ -301,7 +304,9 @@ class _DailyBar extends StatelessWidget {
             key: ValueKey('analytics-consumption-value-${point.weekday.name}'),
             maxLines: 1,
             style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: point.isHighlightedPeak ? AppColors.onPrimary : AppColors.onSurfaceVariant,
+              color: point.isHighlightedPeak
+                  ? AppColorPalette.of(context).onPrimary
+                  : AppColorPalette.of(context).onSurfaceVariant,
               fontWeight: point.isHighlightedPeak ? FontWeight.w700 : FontWeight.w400,
               fontSize: 10,
             ),
@@ -325,7 +330,7 @@ class _DailyBar extends StatelessWidget {
                 child: point.isHighlightedPeak
                     ? DecoratedBox(
                         decoration: BoxDecoration(
-                          color: AppColors.secondary.withValues(alpha: 0.3),
+                          color: AppColorPalette.of(context).secondary.withValues(alpha: 0.3),
                           borderRadius: const BorderRadius.vertical(
                             top: AppShapeTokens.standard,
                           ),
@@ -344,7 +349,9 @@ class _DailyBar extends StatelessWidget {
                 label,
                 maxLines: 1,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: point.isHighlightedPeak ? AppColors.primary : AppColors.onSurfaceVariant,
+                  color: point.isHighlightedPeak
+                      ? AppColorPalette.of(context).primary
+                      : AppColorPalette.of(context).onSurfaceVariant,
                   fontWeight: point.isHighlightedPeak ? FontWeight.w700 : FontWeight.w400,
                 ),
               ),
@@ -369,15 +376,15 @@ class _ChartLegend extends StatelessWidget {
     runSpacing: AppSpacing.small,
     children: [
       _LegendItem(
-        color: AppColors.primaryContainer,
+        color: AppColorPalette.of(context).primaryContainer,
         label: l10n.analyticsLegendPeak,
       ),
       _LegendItem(
-        color: AppColors.secondaryContainer,
+        color: AppColorPalette.of(context).secondaryContainer,
         label: l10n.analyticsLegendModerate,
       ),
       _LegendItem(
-        color: AppColors.surfaceContainer,
+        color: AppColorPalette.of(context).surfaceContainer,
         label: l10n.analyticsLegendEconomical,
       ),
     ],
@@ -403,7 +410,7 @@ class _LegendItem extends StatelessWidget {
       Text(
         label,
         style: AppTypography.textTheme.bodySmall?.copyWith(
-          color: AppColors.onSurfaceVariant,
+          color: AppColorPalette.of(context).onSurfaceVariant,
         ),
       ),
     ],

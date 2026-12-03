@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import 'reading_history_filters.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ReadingHistoryCustomizeFilterSheet extends StatelessWidget {
   const ReadingHistoryCustomizeFilterSheet({required this.l10n, super.key});
@@ -33,7 +34,7 @@ class ReadingHistoryCustomizeFilterSheet extends StatelessWidget {
           Text(
             l10n.readingHistoryCustomizeSheetDescription,
             style: AppTypography.textTheme.bodySmall?.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: AppColorPalette.of(context).onSurfaceVariant,
             ),
           ),
           const SizedBox(height: AppSpacing.small),
@@ -72,7 +73,7 @@ class _CustomizeOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     contentPadding: EdgeInsets.zero,
-    leading: Icon(icon, color: AppColors.secondary),
+    leading: Icon(icon, color: AppColorPalette.of(context).secondary),
     title: Text(title),
     onTap: () => Navigator.of(context).pop(value),
   );

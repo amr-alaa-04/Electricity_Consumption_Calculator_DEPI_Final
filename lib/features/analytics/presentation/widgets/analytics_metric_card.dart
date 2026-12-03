@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class AnalyticsMetricCard extends StatelessWidget {
   const AnalyticsMetricCard({
@@ -39,12 +40,12 @@ class AnalyticsMetricCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColors.onSurfaceVariant,
+                    color: AppColorPalette.of(context).onSurfaceVariant,
                   ),
                 ),
               ),
               const SizedBox(width: AppSpacing.micro),
-              Icon(icon, color: AppColors.secondary, size: 16),
+              Icon(icon, color: AppColorPalette.of(context).secondary, size: 16),
             ],
           ),
           Column(
@@ -61,15 +62,15 @@ class AnalyticsMetricCard extends StatelessWidget {
                     Text(
                       value,
                       style: AppTypography.textTheme.headlineSmall?.copyWith(
-                        color: AppColors.primary,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: AppColorPalette.of(context).primary,
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                     if (trailingValue != null)
                       Text(
                         trailingValue!,
                         style: AppTypography.textTheme.labelSmall?.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          color: AppColorPalette.of(context).onSurfaceVariant,
                         ),
                       ),
                   ],
@@ -80,7 +81,9 @@ class AnalyticsMetricCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: trailingValue == null ? AppColors.onSurfaceVariant : AppColors.secondary,
+                  color: trailingValue == null
+                      ? AppColorPalette.of(context).onSurfaceVariant
+                      : AppColorPalette.of(context).secondary,
                 ),
               ),
             ],

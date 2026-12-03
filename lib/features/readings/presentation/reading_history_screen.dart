@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
@@ -15,6 +14,8 @@ import 'widgets/reading_history_customize_filter_sheet.dart';
 import 'widgets/reading_history_filters.dart';
 import 'widgets/reading_history_overview_card.dart';
 import 'widgets/readings_header.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ReadingHistoryScreen extends ConsumerStatefulWidget {
   const ReadingHistoryScreen({super.key});
@@ -35,7 +36,7 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
 
     return Scaffold(
       key: const ValueKey('reading-history-screen'),
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColorPalette.of(context).background,
       body: SafeArea(
         bottom: false,
         child: Center(
@@ -118,9 +119,9 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
                                 ),
                                 child: Column(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.filter_alt_off_outlined,
-                                      color: AppColors.onSurfaceVariant,
+                                      color: AppColorPalette.of(context).onSurfaceVariant,
                                       size: 32,
                                     ),
                                     const SizedBox(height: AppSpacing.small),
@@ -128,14 +129,14 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
                                       l10n.readingHistoryNoMatchingRecords,
                                       textAlign: TextAlign.center,
                                       style: AppTypography.textTheme.bodyMedium?.copyWith(
-                                        color: AppColors.onSurfaceVariant,
+                                        color: AppColorPalette.of(context).onSurfaceVariant,
                                       ),
                                     ),
                                     const SizedBox(height: AppSpacing.small),
                                     TextButton.icon(
                                       key: const ValueKey('reading-history-empty-reset'),
                                       onPressed: _clearFilters,
-                                      icon: const Icon(Icons.filter_alt_off_outlined),
+                                      icon: Icon(Icons.filter_alt_off_outlined),
                                       label: Text(l10n.readingHistoryClearFilters),
                                     ),
                                   ],
@@ -148,7 +149,7 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
                                     child: Text(
                                       l10n.readingHistorySeriesTitle,
                                       style: AppTypography.textTheme.labelMedium?.copyWith(
-                                        color: AppColors.onSurface,
+                                        color: AppColorPalette.of(context).onSurface,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
@@ -156,7 +157,7 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
                                   Text(
                                     l10n.readingHistoryDescendingOrder,
                                     style: AppTypography.textTheme.labelSmall?.copyWith(
-                                      color: AppColors.onSurfaceVariant,
+                                      color: AppColorPalette.of(context).onSurfaceVariant,
                                     ),
                                   ),
                                 ],
@@ -188,7 +189,7 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
                               child: AppButton(
                                 key: const ValueKey('reading-history-add-reading'),
                                 onPressed: () => context.go('/readings'),
-                                leadingIcon: const Icon(Icons.add, size: 18),
+                                leadingIcon: Icon(Icons.add, size: 18),
                                 child: Flexible(
                                   child: Text(
                                     l10n.readingHistoryAddPreviousMonth,
@@ -217,24 +218,24 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
             currentIndex: 1,
             destinations: [
               NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home),
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
                 label: l10n.homeNavHome,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.speed),
+                icon: Icon(Icons.speed),
                 label: l10n.homeNavReadings,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.analytics_outlined),
+                icon: Icon(Icons.analytics_outlined),
                 label: l10n.homeNavAnalytics,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.kitchen_outlined),
+                icon: Icon(Icons.kitchen_outlined),
                 label: l10n.homeNavAppliances,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.settings_outlined),
+                icon: Icon(Icons.settings_outlined),
                 label: l10n.homeNavSettings,
               ),
             ],
@@ -245,6 +246,10 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
                 context.go('/reading-history');
               } else if (index == 2) {
                 context.go('/analytics');
+              } else if (index == 3) {
+                context.go('/appliances');
+              } else if (index == 4) {
+                context.go('/settings');
               }
             },
           ),
@@ -285,7 +290,7 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
       context: context,
       useSafeArea: true,
       showDragHandle: true,
-      backgroundColor: AppColors.surfaceContainerLowest,
+      backgroundColor: AppColorPalette.of(context).surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: AppShapeTokens.large),
       ),
@@ -310,7 +315,7 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
       context: context,
       useSafeArea: true,
       showDragHandle: true,
-      backgroundColor: AppColors.surfaceContainerLowest,
+      backgroundColor: AppColorPalette.of(context).surfaceContainerLowest,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: AppShapeTokens.large),
       ),
@@ -339,7 +344,7 @@ class _LoadingState extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircularProgressIndicator(),
+        CircularProgressIndicator(),
         const SizedBox(height: AppSpacing.small),
         Text(l10n.readingHistoryLoading),
       ],
@@ -360,7 +365,7 @@ class _ErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.error_outline, color: AppColors.error, size: 32),
+          Icon(Icons.error_outline, color: AppColorPalette.of(context).error, size: 32),
           const SizedBox(height: AppSpacing.small),
           Text(
             l10n.readingHistoryLoadError,
@@ -370,7 +375,7 @@ class _ErrorState extends StatelessWidget {
           const SizedBox(height: AppSpacing.small),
           TextButton.icon(
             onPressed: onRetry,
-            icon: const Icon(Icons.refresh),
+            icon: Icon(Icons.refresh),
             label: Text(l10n.readingHistoryRetry),
           ),
         ],

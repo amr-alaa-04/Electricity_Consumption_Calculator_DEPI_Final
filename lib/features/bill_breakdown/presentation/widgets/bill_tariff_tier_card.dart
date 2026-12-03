@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/bill_tariff_tier.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class BillTariffTierCard extends StatelessWidget {
   const BillTariffTierCard({
@@ -28,17 +29,19 @@ class BillTariffTierCard extends StatelessWidget {
 
   Widget _buildCard(BuildContext context) {
     final borderColor = _isActive
-        ? AppColors.primary
-        : AppColors.outlineVariant.withValues(alpha: 0.3);
+        ? AppColorPalette.of(context).primary
+        : AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3);
     final backgroundColor = _isUpcoming
-        ? AppColors.surfaceContainerLow.withValues(alpha: 0.7)
-        : AppColors.surfaceContainerLowest;
+        ? AppColorPalette.of(context).surfaceContainerLow.withValues(alpha: 0.7)
+        : AppColorPalette.of(context).surfaceContainerLowest;
     final titleColor = _isActive
-        ? AppColors.primary
+        ? AppColorPalette.of(context).primary
         : _isUpcoming
-        ? AppColors.onSurfaceVariant
-        : AppColors.onSurface;
-    final accentColor = _isActive ? AppColors.primary : AppColors.secondary;
+        ? AppColorPalette.of(context).onSurfaceVariant
+        : AppColorPalette.of(context).onSurface;
+    final accentColor = _isActive
+        ? AppColorPalette.of(context).primary
+        : AppColorPalette.of(context).secondary;
 
     return AppSurfaceCard(
       key: ValueKey('bill-tariff-tier-card-${tier.tierNumber}'),
@@ -59,13 +62,13 @@ class BillTariffTierCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _buildTierHeader(titleColor),
+              _buildTierHeader(context, titleColor),
               const SizedBox(height: AppSpacing.small),
               _buildAllocationAndCost(context, titleColor),
               const SizedBox(height: AppSpacing.small),
-              _buildProgress(accentColor),
+              _buildProgress(context, accentColor),
               const SizedBox(height: AppSpacing.micro + 2),
-              _buildProgressFooter(titleColor, accentColor),
+              _buildProgressFooter(context, titleColor, accentColor),
             ],
           ),
           if (_isActive)
@@ -77,8 +80,8 @@ class BillTariffTierCard extends StatelessWidget {
                   horizontal: AppSpacing.small + AppSpacing.micro,
                   vertical: AppSpacing.micro / 2,
                 ),
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
+                decoration: BoxDecoration(
+                  color: AppColorPalette.of(context).primary,
                   borderRadius: BorderRadius.only(
                     bottomRight: AppShapeTokens.standard,
                   ),
@@ -86,7 +89,7 @@ class BillTariffTierCard extends StatelessWidget {
                 child: Text(
                   l10n.billBreakdownTierActiveBadge,
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColors.onPrimary,
+                    color: AppColorPalette.of(context).onPrimary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -97,7 +100,7 @@ class BillTariffTierCard extends StatelessWidget {
     );
   }
 
-  Widget _buildTierHeader(Color titleColor) => Wrap(
+  Widget _buildTierHeader(BuildContext context, Color titleColor) => Wrap(
     spacing: AppSpacing.small,
     runSpacing: AppSpacing.small,
     crossAxisAlignment: WrapCrossAlignment.center,
@@ -105,7 +108,7 @@ class BillTariffTierCard extends StatelessWidget {
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _buildStatusDot(),
+          _buildStatusDot(context),
           const SizedBox(width: AppSpacing.small),
           Flexible(
             child: Text(
@@ -125,7 +128,9 @@ class BillTariffTierCard extends StatelessWidget {
           vertical: AppSpacing.micro / 2,
         ),
         decoration: BoxDecoration(
-          color: _isActive ? AppColors.secondaryContainer : AppColors.surfaceContainer,
+          color: _isActive
+              ? AppColorPalette.of(context).secondaryContainer
+              : AppColorPalette.of(context).surfaceContainer,
           borderRadius: const BorderRadius.all(AppShapeTokens.pill),
         ),
         child: Text(
@@ -134,7 +139,9 @@ class BillTariffTierCard extends StatelessWidget {
             _formatQuantity(tier.rangeEndKwh),
           ),
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: _isUpcoming ? AppColors.outline : AppColors.primary,
+            color: _isUpcoming
+                ? AppColorPalette.of(context).outline
+                : AppColorPalette.of(context).primary,
             fontWeight: _isActive ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
@@ -142,13 +149,15 @@ class BillTariffTierCard extends StatelessWidget {
     ],
   );
 
-  Widget _buildStatusDot() {
+  Widget _buildStatusDot(BuildContext context) {
     if (!_isActive) {
       return Container(
         width: 10,
         height: 10,
         decoration: BoxDecoration(
-          color: _isUpcoming ? AppColors.outlineVariant : AppColors.secondary,
+          color: _isUpcoming
+              ? AppColorPalette.of(context).outlineVariant
+              : AppColorPalette.of(context).secondary,
           shape: BoxShape.circle,
         ),
       );
@@ -157,11 +166,11 @@ class BillTariffTierCard extends StatelessWidget {
     return Container(
       width: 12,
       height: 12,
-      decoration: const BoxDecoration(
-        color: AppColors.primary,
+      decoration: BoxDecoration(
+        color: AppColorPalette.of(context).primary,
         shape: BoxShape.circle,
         boxShadow: [
-          BoxShadow(color: AppColors.secondaryFixedDim, spreadRadius: 2),
+          BoxShadow(color: AppColorPalette.of(context).secondaryFixedDim, spreadRadius: 2),
         ],
       ),
     );
@@ -175,10 +184,12 @@ class BillTariffTierCard extends StatelessWidget {
           tier.rateEgpPerKwh.toStringAsFixed(2),
         ),
         style: AppTypography.textTheme.bodySmall?.copyWith(
-          color: _isUpcoming ? AppColors.outline : AppColors.onSurfaceVariant,
+          color: _isUpcoming
+              ? AppColorPalette.of(context).outline
+              : AppColorPalette.of(context).onSurfaceVariant,
         ),
       );
-      final cost = _buildCost();
+      final cost = _buildCost(context);
 
       if (constraints.maxWidth < 300) {
         return Column(
@@ -201,7 +212,7 @@ class BillTariffTierCard extends StatelessWidget {
     },
   );
 
-  Widget _buildCost() => Row(
+  Widget _buildCost(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.baseline,
     textBaseline: TextBaseline.alphabetic,
@@ -209,7 +220,9 @@ class BillTariffTierCard extends StatelessWidget {
       Text(
         tier.costEgp.toStringAsFixed(2),
         style: AppTypography.textTheme.headlineSmall?.copyWith(
-          color: _isUpcoming ? AppColors.outline : AppColors.primary,
+          color: _isUpcoming
+              ? AppColorPalette.of(context).outline
+              : AppColorPalette.of(context).primary,
           fontWeight: _isUpcoming ? FontWeight.w500 : FontWeight.w700,
         ),
       ),
@@ -217,13 +230,15 @@ class BillTariffTierCard extends StatelessWidget {
       Text(
         l10n.homeCurrency,
         style: AppTypography.textTheme.labelSmall?.copyWith(
-          color: _isUpcoming ? AppColors.outline : AppColors.onSurfaceVariant,
+          color: _isUpcoming
+              ? AppColorPalette.of(context).outline
+              : AppColorPalette.of(context).onSurfaceVariant,
         ),
       ),
     ],
   );
 
-  Widget _buildProgress(Color color) => ClipRRect(
+  Widget _buildProgress(BuildContext context, Color color) => ClipRRect(
     borderRadius: const BorderRadius.all(AppShapeTokens.pill),
     child: LinearProgressIndicator(
       key: ValueKey('bill-tariff-tier-progress-${tier.tierNumber}'),
@@ -233,14 +248,14 @@ class BillTariffTierCard extends StatelessWidget {
           : _isUpcoming
           ? 6
           : 8,
-      backgroundColor: AppColors.surfaceContainer,
+      backgroundColor: AppColorPalette.of(context).surfaceContainer,
       valueColor: AlwaysStoppedAnimation(
-        _isUpcoming ? AppColors.outline : color,
+        _isUpcoming ? AppColorPalette.of(context).outline : color,
       ),
     ),
   );
 
-  Widget _buildProgressFooter(Color titleColor, Color accentColor) {
+  Widget _buildProgressFooter(BuildContext context, Color titleColor, Color accentColor) {
     final statusText = switch (tier.status) {
       BillTariffTierStatus.completed => l10n.billBreakdownTierCompletedStatus,
       BillTariffTierStatus.active => l10n.billBreakdownTierRemainingTemplate(
@@ -267,7 +282,7 @@ class BillTariffTierCard extends StatelessWidget {
         Text(
           statusText,
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: _isUpcoming ? AppColors.outline : accentColor,
+            color: _isUpcoming ? AppColorPalette.of(context).outline : accentColor,
             fontWeight: tier.status == BillTariffTierStatus.completed || _isActive
                 ? FontWeight.w600
                 : FontWeight.w400,

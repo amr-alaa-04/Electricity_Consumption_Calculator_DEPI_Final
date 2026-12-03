@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/bill_fees_breakdown_data.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 /// Displays the supplied fee rows and estimated total without calculating them.
 class BillFeesBreakdown extends StatelessWidget {
@@ -31,13 +32,13 @@ class BillFeesBreakdown extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.receipt_long, color: AppColors.primary, size: 22),
+            Icon(Icons.receipt_long, color: AppColorPalette.of(context).primary, size: 22),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 l10n.billBreakdownFeesTitle,
                 style: AppTypography.textTheme.titleLarge?.copyWith(
-                  color: AppColors.primary,
+                  color: AppColorPalette.of(context).primary,
                 ),
               ),
             ),
@@ -77,9 +78,11 @@ class BillFeesBreakdown extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLow,
+            color: AppColorPalette.of(context).surfaceContainerLow,
             borderRadius: const BorderRadius.all(AppShapeTokens.standard),
-            border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.35)),
+            border: Border.all(
+              color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.35),
+            ),
           ),
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -90,7 +93,7 @@ class BillFeesBreakdown extends StatelessWidget {
               Text(
                 l10n.billBreakdownFinalEstimatedTotal,
                 style: AppTypography.textTheme.headlineSmall?.copyWith(
-                  color: AppColors.primary,
+                  color: AppColorPalette.of(context).primary,
                 ),
               ),
               Text.rich(
@@ -100,15 +103,15 @@ class BillFeesBreakdown extends StatelessWidget {
                     TextSpan(
                       text: data.estimatedBillTotalEgp.toStringAsFixed(2),
                       style: AppTypography.textTheme.headlineMedium?.copyWith(
-                        color: AppColors.primary,
+                        color: AppColorPalette.of(context).primary,
                         fontWeight: FontWeight.w700,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                     TextSpan(
                       text: ' ${l10n.homeCurrency}',
                       style: AppTypography.textTheme.bodyMedium?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: AppColorPalette.of(context).onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -142,13 +145,13 @@ class _FeeRow extends StatelessWidget {
       final labelWidget = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: AppColors.onSurfaceVariant),
+          Icon(icon, size: 18, color: AppColorPalette.of(context).onSurfaceVariant),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               label,
               style: AppTypography.textTheme.bodyMedium?.copyWith(
-                color: AppColors.onSurface,
+                color: AppColorPalette.of(context).onSurface,
               ),
             ),
           ),
@@ -158,8 +161,8 @@ class _FeeRow extends StatelessWidget {
         '${amount.toStringAsFixed(2)} $currency',
         textDirection: TextDirection.ltr,
         style: AppTypography.textTheme.labelLarge?.copyWith(
-          color: AppColors.onSurface,
-          fontFeatures: const [FontFeature.tabularFigures()],
+          color: AppColorPalette.of(context).onSurface,
+          fontFeatures: [FontFeature.tabularFigures()],
         ),
       );
 

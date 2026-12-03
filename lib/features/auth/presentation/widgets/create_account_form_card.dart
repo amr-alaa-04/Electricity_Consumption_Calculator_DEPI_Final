@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
@@ -8,6 +7,8 @@ import '../../../../core/widgets/inputs/app_password_field.dart';
 import '../../../../core/widgets/inputs/app_text_field.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class CreateAccountFormCard extends StatelessWidget {
   const CreateAccountFormCard({required this.l10n, super.key});
@@ -26,52 +27,52 @@ class CreateAccountFormCard extends StatelessWidget {
           key: const ValueKey('create-account-title'),
           l10n.createAccountTitle,
           style: AppTypography.textTheme.headlineMedium?.copyWith(
-            color: AppColors.primary,
+            color: AppColorPalette.of(context).primary,
             fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: AppSpacing.medium),
-        _fieldLabel(l10n.createAccountFullNameLabel),
+        _fieldLabel(context, l10n.createAccountFullNameLabel),
         AppTextField(
           key: const ValueKey('create-account-full-name'),
           hintText: l10n.createAccountFullNameHint,
           keyboardType: TextInputType.name,
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
-          autofillHints: const [AutofillHints.name],
-          prefixIcon: const Icon(Icons.person_outline),
+          autofillHints: [AutofillHints.name],
+          prefixIcon: Icon(Icons.person_outline),
         ),
         const SizedBox(height: AppSpacing.medium),
-        _fieldLabel(l10n.createAccountEmailLabel),
+        _fieldLabel(context, l10n.createAccountEmailLabel),
         AppTextField(
           key: const ValueKey('create-account-email'),
           hintText: l10n.createAccountEmailHint,
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
           textDirection: TextDirection.ltr,
-          autofillHints: const [AutofillHints.email],
+          autofillHints: [AutofillHints.email],
           autocorrect: false,
-          prefixIcon: const Icon(Icons.mail_outline),
+          prefixIcon: Icon(Icons.mail_outline),
         ),
         const SizedBox(height: AppSpacing.medium),
-        _fieldLabel(l10n.createAccountPhoneLabel),
+        _fieldLabel(context, l10n.createAccountPhoneLabel),
         AppTextField(
           key: const ValueKey('create-account-phone'),
           hintText: l10n.createAccountPhoneHint,
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.next,
           textDirection: TextDirection.ltr,
-          autofillHints: const [AutofillHints.telephoneNumber],
-          prefixIcon: const Icon(Icons.phone_outlined),
+          autofillHints: [AutofillHints.telephoneNumber],
+          prefixIcon: Icon(Icons.phone_outlined),
         ),
         const SizedBox(height: AppSpacing.medium),
-        _fieldLabel(l10n.welcomePasswordLabel),
+        _fieldLabel(context, l10n.welcomePasswordLabel),
         AppPasswordField(
           key: const ValueKey('create-account-password'),
           hintText: l10n.createAccountPasswordHint,
         ),
         const SizedBox(height: AppSpacing.medium),
-        _fieldLabel(l10n.createAccountConfirmPasswordLabel),
+        _fieldLabel(context, l10n.createAccountConfirmPasswordLabel),
         AppPasswordField(
           key: const ValueKey('create-account-confirm-password'),
           hintText: l10n.createAccountConfirmPasswordHint,
@@ -83,8 +84,8 @@ class CreateAccountFormCard extends StatelessWidget {
           onPressed: () {},
           style: FilledButton.styleFrom(
             minimumSize: const Size(0, 52),
-            backgroundColor: AppColors.primaryContainer,
-            foregroundColor: AppColors.onPrimary,
+            backgroundColor: AppColorPalette.of(context).primaryContainer,
+            foregroundColor: AppColorPalette.of(context).onPrimary,
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(AppShapeTokens.large),
             ),
@@ -98,12 +99,12 @@ class CreateAccountFormCard extends StatelessWidget {
     ),
   );
 
-  Widget _fieldLabel(String text) => Padding(
+  Widget _fieldLabel(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.micro),
     child: Text(
       text,
       style: AppTypography.textTheme.labelMedium?.copyWith(
-        color: AppColors.onSurface,
+        color: AppColorPalette.of(context).onSurface,
         fontWeight: FontWeight.w600,
       ),
     ),

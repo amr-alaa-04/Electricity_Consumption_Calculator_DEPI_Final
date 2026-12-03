@@ -2,13 +2,14 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/onboarding_demo_data.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class OnboardingTariffPreview extends StatelessWidget {
   const OnboardingTariffPreview({required this.l10n, super.key});
@@ -29,11 +30,11 @@ class OnboardingTariffPreview extends StatelessWidget {
                   horizontal: AppSpacing.small,
                   vertical: AppSpacing.small,
                 ),
-                backgroundColor: AppColors.surfaceContainerHigh,
+                backgroundColor: AppColorPalette.of(context).surfaceContainerHigh,
                 borderRadius: const BorderRadius.all(AppShapeTokens.large),
                 child: Row(
                   children: [
-                    const Icon(Icons.circle, size: 10, color: AppColors.outline),
+                    Icon(Icons.circle, size: 10, color: AppColorPalette.of(context).outline),
                     const SizedBox(width: AppSpacing.small),
                     Expanded(
                       child: Text(
@@ -45,7 +46,7 @@ class OnboardingTariffPreview extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.textTheme.bodySmall?.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          color: AppColorPalette.of(context).onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -55,7 +56,7 @@ class OnboardingTariffPreview extends StatelessWidget {
                         OnboardingDemoData.billTierThreeRatePiastresPerKwh,
                       ),
                       style: AppTypography.textTheme.bodySmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: AppColorPalette.of(context).onSurfaceVariant,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -69,56 +70,56 @@ class OnboardingTariffPreview extends StatelessWidget {
           offset: const Offset(0, -2),
           child: AppSurfaceCard(
             padding: const EdgeInsets.all(AppSpacing.medium),
-            backgroundColor: AppColors.primaryContainer,
-            borderColor: AppColors.primaryFixed.withValues(alpha: 0.2),
+            backgroundColor: AppColorPalette.of(context).primaryContainer,
+            borderColor: AppColorPalette.of(context).primaryFixed.withValues(alpha: 0.2),
             borderRadius: const BorderRadius.all(AppShapeTokens.large),
             elevation: 2,
             child: Stack(
               children: [
-                const Positioned(
+                Positioned(
                   bottom: -55,
                   right: -44,
                   child: OnboardingAmbientGlow(
                     size: 140,
-                    color: AppColors.surfaceBright,
+                    color: AppColorPalette.of(context).surfaceBright,
                     opacity: 0.1,
                   ),
                 ),
                 Column(
                   children: [
-                    _buildActiveTierHeader(l10n),
+                    _buildActiveTierHeader(context, l10n),
                     const SizedBox(height: AppSpacing.medium),
-                    _buildMetrics(l10n),
+                    _buildMetrics(context, l10n),
                     const SizedBox(height: AppSpacing.medium),
-                    _buildThreshold(l10n),
+                    _buildThreshold(context, l10n),
                   ],
                 ),
               ],
             ),
           ),
         ),
-        _buildTierChips(l10n),
+        _buildTierChips(context, l10n),
         const SizedBox(height: AppSpacing.medium),
         Text(
           l10n.onboardingBillIllustrativeDisclaimer,
           textAlign: TextAlign.center,
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColors.onSurfaceVariant,
+            color: AppColorPalette.of(context).onSurfaceVariant,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildActiveTierHeader(AppLocalizations l10n) {
+  Widget _buildActiveTierHeader(BuildContext context, AppLocalizations l10n) {
     return Row(
       children: [
-        const AppIconTile(
+        AppIconTile(
           icon: Icons.bolt,
           size: 36,
           iconSize: 23,
           backgroundColor: Color(0x26FFFFFF),
-          iconColor: AppColors.secondaryFixed,
+          iconColor: AppColorPalette.of(context).secondaryFixed,
           borderRadius: BorderRadius.all(AppShapeTokens.medium),
         ),
         const SizedBox(width: AppSpacing.small),
@@ -129,7 +130,7 @@ class OnboardingTariffPreview extends StatelessWidget {
               Text(
                 l10n.onboardingBillTargetTier,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.onPrimaryContainer,
+                  color: AppColorPalette.of(context).onPrimaryContainer,
                 ),
               ),
               Text(
@@ -139,7 +140,7 @@ class OnboardingTariffPreview extends StatelessWidget {
                   OnboardingDemoData.billTierTwoRangeEndKwh,
                 ),
                 style: AppTypography.textTheme.headlineSmall?.copyWith(
-                  color: AppColors.onPrimary,
+                  color: AppColorPalette.of(context).onPrimary,
                 ),
               ),
             ],
@@ -152,16 +153,16 @@ class OnboardingTariffPreview extends StatelessWidget {
             vertical: AppSpacing.micro,
           ),
           decoration: BoxDecoration(
-            color: AppColors.secondaryFixed.withValues(alpha: 0.2),
+            color: AppColorPalette.of(context).secondaryFixed.withValues(alpha: 0.2),
             borderRadius: const BorderRadius.all(AppShapeTokens.pill),
             border: Border.all(
-              color: AppColors.secondaryFixed.withValues(alpha: 0.3),
+              color: AppColorPalette.of(context).secondaryFixed.withValues(alpha: 0.3),
             ),
           ),
           child: Text(
             l10n.onboardingBillActive,
             style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: AppColors.secondaryFixed,
+              color: AppColorPalette.of(context).secondaryFixed,
             ),
           ),
         ),
@@ -169,14 +170,14 @@ class OnboardingTariffPreview extends StatelessWidget {
     );
   }
 
-  Widget _buildMetrics(AppLocalizations l10n) {
+  Widget _buildMetrics(BuildContext context, AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.small),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest.withValues(alpha: 0.1),
+        color: AppColorPalette.of(context).surfaceContainerLowest.withValues(alpha: 0.1),
         borderRadius: const BorderRadius.all(AppShapeTokens.medium),
         border: Border.all(
-          color: AppColors.surfaceContainerLowest.withValues(alpha: 0.1),
+          color: AppColorPalette.of(context).surfaceContainerLowest.withValues(alpha: 0.1),
         ),
       ),
       child: LayoutBuilder(
@@ -231,7 +232,7 @@ class OnboardingTariffPreview extends StatelessWidget {
         Text(
           label,
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColors.onPrimaryContainer,
+            color: AppColorPalette.of(context).onPrimaryContainer,
           ),
         ),
         const SizedBox(height: AppSpacing.micro),
@@ -252,7 +253,7 @@ class OnboardingTariffPreview extends StatelessWidget {
                               ? AppTypography.currencyDisplayMobile
                               : AppTypography.textTheme.headlineSmall!)
                           .copyWith(
-                            color: AppColors.onPrimary,
+                            color: AppColorPalette.of(context).onPrimary,
                             fontWeight: FontWeight.w700,
                           ),
                 ),
@@ -260,7 +261,7 @@ class OnboardingTariffPreview extends StatelessWidget {
                 Text(
                   unit,
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColors.primaryFixed,
+                    color: AppColorPalette.of(context).primaryFixed,
                   ),
                 ),
               ],
@@ -271,7 +272,7 @@ class OnboardingTariffPreview extends StatelessWidget {
     );
   }
 
-  Widget _buildThreshold(AppLocalizations l10n) {
+  Widget _buildThreshold(BuildContext context, AppLocalizations l10n) {
     return Column(
       children: [
         Row(
@@ -280,7 +281,7 @@ class OnboardingTariffPreview extends StatelessWidget {
               child: Text(
                 l10n.onboardingBillSafetyIndicator,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.onPrimaryContainer,
+                  color: AppColorPalette.of(context).onPrimaryContainer,
                 ),
               ),
             ),
@@ -293,7 +294,7 @@ class OnboardingTariffPreview extends StatelessWidget {
                 ),
                 textAlign: TextAlign.end,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.secondaryFixed,
+                  color: AppColorPalette.of(context).secondaryFixed,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -306,10 +307,10 @@ class OnboardingTariffPreview extends StatelessWidget {
           child: LinearProgressIndicator(
             value: OnboardingDemoData.billTierCapacityProgress,
             minHeight: 10,
-            backgroundColor: AppColors.surfaceContainerLowest.withValues(
+            backgroundColor: AppColorPalette.of(context).surfaceContainerLowest.withValues(
               alpha: 0.2,
             ),
-            valueColor: const AlwaysStoppedAnimation(AppColors.secondaryFixed),
+            valueColor: AlwaysStoppedAnimation(AppColorPalette.of(context).secondaryFixed),
           ),
         ),
         const SizedBox(height: AppSpacing.micro),
@@ -318,6 +319,7 @@ class OnboardingTariffPreview extends StatelessWidget {
           children: [
             Expanded(
               child: _thresholdLabel(
+                context,
                 l10n.onboardingBillThresholdTemplate(
                   OnboardingDemoData.billThresholdStartKwh,
                 ),
@@ -325,14 +327,16 @@ class OnboardingTariffPreview extends StatelessWidget {
             ),
             Expanded(
               child: _thresholdLabel(
+                context,
                 l10n.onboardingBillCapacityTemplate(
                   OnboardingDemoData.billTierCapacityPercent,
                 ),
-                color: AppColors.secondaryFixed,
+                color: AppColorPalette.of(context).secondaryFixed,
               ),
             ),
             Expanded(
               child: _thresholdLabel(
+                context,
                 l10n.onboardingBillThresholdTemplate(
                   OnboardingDemoData.billThresholdEndKwh,
                 ),
@@ -345,15 +349,18 @@ class OnboardingTariffPreview extends StatelessWidget {
   }
 
   Widget _thresholdLabel(
+    BuildContext context,
     String text, {
-    Color color = AppColors.onPrimaryContainer,
+    Color? color,
   }) => Text(
     text,
     textAlign: TextAlign.center,
-    style: AppTypography.textTheme.labelSmall?.copyWith(color: color),
+    style: AppTypography.textTheme.labelSmall?.copyWith(
+      color: color ?? AppColorPalette.of(context).onPrimaryContainer,
+    ),
   );
 
-  Widget _buildTierChips(AppLocalizations l10n) {
+  Widget _buildTierChips(BuildContext context, AppLocalizations l10n) {
     final tierLabels = [
       for (final tier in OnboardingDemoData.tariffTiers)
         l10n.onboardingBillTierLabelTemplate(tier.labelNumber),
@@ -371,13 +378,13 @@ class OnboardingTariffPreview extends StatelessWidget {
               ),
               decoration: BoxDecoration(
                 color: index == 1
-                    ? AppColors.secondaryContainer.withValues(alpha: 0.5)
-                    : AppColors.surfaceContainerHighest.withValues(alpha: 0.7),
+                    ? AppColorPalette.of(context).secondaryContainer.withValues(alpha: 0.5)
+                    : AppColorPalette.of(context).surfaceContainerHighest.withValues(alpha: 0.7),
                 borderRadius: const BorderRadius.all(AppShapeTokens.standard),
                 border: Border.all(
                   color: index == 1
-                      ? AppColors.secondary.withValues(alpha: 0.3)
-                      : AppColors.outlineVariant.withValues(alpha: 0.3),
+                      ? AppColorPalette.of(context).secondary.withValues(alpha: 0.3)
+                      : AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3),
                 ),
               ),
               child: Column(
@@ -387,7 +394,9 @@ class OnboardingTariffPreview extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.textTheme.labelSmall?.copyWith(
-                      color: index == 1 ? AppColors.primary : AppColors.onSurfaceVariant,
+                      color: index == 1
+                          ? AppColorPalette.of(context).primary
+                          : AppColorPalette.of(context).onSurfaceVariant,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -398,7 +407,9 @@ class OnboardingTariffPreview extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.textTheme.labelSmall?.copyWith(
-                      color: index == 1 ? AppColors.secondary : AppColors.onSurfaceVariant,
+                      color: index == 1
+                          ? AppColorPalette.of(context).secondary
+                          : AppColorPalette.of(context).onSurfaceVariant,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

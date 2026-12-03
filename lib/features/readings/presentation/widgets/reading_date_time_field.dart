@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ReadingDateTimeField extends StatelessWidget {
   const ReadingDateTimeField({
@@ -31,7 +32,7 @@ class ReadingDateTimeField extends StatelessWidget {
           child: Text(
             l10n.readingsDateTimeLabel,
             style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: AppColorPalette.of(context).onSurfaceVariant,
             ),
           ),
         ),
@@ -39,8 +40,10 @@ class ReadingDateTimeField extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 52),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small),
           decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLowest,
-            border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.4)),
+            color: AppColorPalette.of(context).surfaceContainerLowest,
+            border: Border.all(
+              color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.4),
+            ),
             borderRadius: const BorderRadius.all(AppShapeTokens.medium),
           ),
           child: Wrap(
@@ -62,11 +65,15 @@ class ReadingDateTimeField extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       spacing: AppSpacing.small,
                       children: [
-                        const Icon(Icons.calendar_today, size: 18, color: AppColors.primary),
+                        Icon(
+                          Icons.calendar_today,
+                          size: 18,
+                          color: AppColorPalette.of(context).primary,
+                        ),
                         Text(
                           date,
                           style: AppTypography.textTheme.bodyMedium?.copyWith(
-                            color: AppColors.onSurface,
+                            color: AppColorPalette.of(context).onSurface,
                           ),
                         ),
                       ],
@@ -77,7 +84,7 @@ class ReadingDateTimeField extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('•', style: TextStyle(color: AppColors.outlineVariant)),
+                  Text('•', style: TextStyle(color: AppColorPalette.of(context).outlineVariant)),
                   const SizedBox(width: AppSpacing.small),
                   Semantics(
                     button: true,
@@ -91,15 +98,19 @@ class ReadingDateTimeField extends StatelessWidget {
                         child: Text(
                           time,
                           style: AppTypography.textTheme.bodyMedium?.copyWith(
-                            color: AppColors.onSurface,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: AppColorPalette.of(context).onSurface,
+                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.small),
-                  const Icon(Icons.edit_calendar, size: 18, color: AppColors.onSurfaceVariant),
+                  Icon(
+                    Icons.edit_calendar,
+                    size: 18,
+                    color: AppColorPalette.of(context).onSurfaceVariant,
+                  ),
                 ],
               ),
             ],

@@ -4,11 +4,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:electricity_consumption_calculator/core/widgets/navigation/app_bottom_navigation_bar.dart';
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
+import 'package:electricity_consumption_calculator/core/theme/app_theme.dart';
 import 'package:electricity_consumption_calculator/features/home/presentation/main_home_screen.dart';
 import 'package:electricity_consumption_calculator/l10n/generated/app_localizations.dart';
 import 'package:electricity_consumption_calculator/main.dart';
 
 void main() {
+  testWidgets('Home scaffold uses the active theme background role', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: const MainHomeScreen(),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      ),
+    );
+    final home = tester.widget<Scaffold>(find.byKey(const ValueKey('main-home-screen')));
+    expect(home.backgroundColor, AppColorPalette.dark.background);
+  });
+
   testWidgets('Main Home dashboard renders in Arabic RTL and English LTR', (
     tester,
   ) async {

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/budget_status_scenario.dart';
 import 'budget_status_style.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class BudgetStatusCard extends StatelessWidget {
   const BudgetStatusCard({
@@ -22,7 +23,7 @@ class BudgetStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = BudgetStatusStyle.forStatus(scenario.status);
+    final style = BudgetStatusStyle.forStatus(context, scenario.status);
     final metrics = scenario.metrics;
 
     return ClipRRect(
@@ -72,7 +73,7 @@ class BudgetStatusCard extends StatelessWidget {
                                     metrics.percentageConsumed,
                                   ),
                                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                                    color: AppColors.onSurfaceVariant,
+                                    color: AppColorPalette.of(context).onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -81,7 +82,7 @@ class BudgetStatusCard extends StatelessWidget {
                             Text(
                               _statusMessage(scenario),
                               style: AppTypography.textTheme.titleLarge?.copyWith(
-                                color: AppColors.onSurface,
+                                color: AppColorPalette.of(context).onSurface,
                                 fontWeight: FontWeight.w600,
                                 height: 1.3,
                               ),
@@ -99,7 +100,7 @@ class BudgetStatusCard extends StatelessWidget {
                     key: const ValueKey('budget-status-progress'),
                     value: metrics.percentageConsumed.clamp(0, 100) / 100,
                     minHeight: 12,
-                    backgroundColor: AppColors.surfaceContainerHigh,
+                    backgroundColor: AppColorPalette.of(context).surfaceContainerHigh,
                     valueColor: AlwaysStoppedAnimation(style.accent),
                   ),
                 ),
@@ -110,7 +111,7 @@ class BudgetStatusCard extends StatelessWidget {
                     Text(
                       l10n.budgetZeroAmount,
                       style: AppTypography.textTheme.labelSmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: AppColorPalette.of(context).onSurfaceVariant,
                       ),
                     ),
                     Flexible(
@@ -120,7 +121,7 @@ class BudgetStatusCard extends StatelessWidget {
                         ),
                         textAlign: TextAlign.center,
                         style: AppTypography.textTheme.labelSmall?.copyWith(
-                          color: AppColors.onSurface,
+                          color: AppColorPalette.of(context).onSurface,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -130,7 +131,7 @@ class BudgetStatusCard extends StatelessWidget {
                         _formatAmount(budgetCapEgp),
                       ),
                       style: AppTypography.textTheme.labelSmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: AppColorPalette.of(context).onSurfaceVariant,
                       ),
                     ),
                   ],

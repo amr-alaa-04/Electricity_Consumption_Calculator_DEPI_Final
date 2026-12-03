@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/widgets/navigation/app_bottom_navigation_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -17,6 +16,8 @@ import 'widgets/analytics_savings_teaser.dart';
 import 'widgets/analytics_tariff_status_card.dart';
 import 'widgets/analytics_title_period.dart';
 
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
+
 class AnalyticsScreen extends ConsumerWidget {
   const AnalyticsScreen({super.key});
 
@@ -27,7 +28,7 @@ class AnalyticsScreen extends ConsumerWidget {
 
     return Scaffold(
       key: const ValueKey('analytics-screen'),
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColorPalette.of(context).background,
       body: SafeArea(
         bottom: false,
         child: Center(
@@ -42,7 +43,7 @@ class AnalyticsScreen extends ConsumerWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const CircularProgressIndicator(),
+                          CircularProgressIndicator(),
                           const SizedBox(height: AppSpacing.small),
                           Text(l10n.loading),
                         ],
@@ -58,7 +59,7 @@ class AnalyticsScreen extends ConsumerWidget {
                             onPressed: () => ref.invalidate(
                               analyticsDashboardDataProvider,
                             ),
-                            icon: const Icon(Icons.refresh),
+                            icon: Icon(Icons.refresh),
                             label: Text(l10n.retry),
                           ),
                         ],
@@ -161,25 +162,25 @@ class AnalyticsScreen extends ConsumerWidget {
             currentIndex: 2,
             destinations: [
               NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home),
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
                 label: l10n.homeNavHome,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.speed),
+                icon: Icon(Icons.speed),
                 label: l10n.homeNavReadings,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.analytics),
-                selectedIcon: const Icon(Icons.analytics),
+                icon: Icon(Icons.analytics),
+                selectedIcon: Icon(Icons.analytics),
                 label: l10n.homeNavAnalytics,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.kitchen_outlined),
+                icon: Icon(Icons.kitchen_outlined),
                 label: l10n.homeNavAppliances,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.settings_outlined),
+                icon: Icon(Icons.settings_outlined),
                 label: l10n.homeNavSettings,
               ),
             ],
@@ -188,6 +189,10 @@ class AnalyticsScreen extends ConsumerWidget {
                 context.go('/main-home');
               } else if (index == 1) {
                 context.go('/reading-history');
+              } else if (index == 3) {
+                context.go('/appliances');
+              } else if (index == 4) {
+                context.go('/settings');
               }
             },
           ),

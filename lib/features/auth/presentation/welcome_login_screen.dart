@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'widgets/welcome_login_form_card.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class WelcomeLoginScreen extends StatefulWidget {
   const WelcomeLoginScreen({super.key});
@@ -24,7 +25,7 @@ class _WelcomeLoginScreenState extends State<WelcomeLoginScreen> {
 
     return Scaffold(
       key: const ValueKey('welcome-login-screen'),
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColorPalette.of(context).background,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
@@ -44,7 +45,7 @@ class _WelcomeLoginScreenState extends State<WelcomeLoginScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _header(l10n),
+                      _header(context, l10n),
                       const SizedBox(height: AppSpacing.large),
                       WelcomeLoginFormCard(
                         l10n: l10n,
@@ -68,14 +69,14 @@ class _WelcomeLoginScreenState extends State<WelcomeLoginScreen> {
     );
   }
 
-  Widget _header(AppLocalizations l10n) => Column(
+  Widget _header(BuildContext context, AppLocalizations l10n) => Column(
     children: [
-      const AppIconTile(
+      AppIconTile(
         icon: Icons.bolt,
         size: 80,
         iconSize: 48,
-        backgroundColor: AppColors.surfaceContainerLowest,
-        iconColor: AppColors.primary,
+        backgroundColor: AppColorPalette.of(context).surfaceContainerLowest,
+        iconColor: AppColorPalette.of(context).primary,
         borderRadius: BorderRadius.all(AppShapeTokens.large),
       ),
       const SizedBox(height: AppSpacing.small),
@@ -83,7 +84,7 @@ class _WelcomeLoginScreenState extends State<WelcomeLoginScreen> {
         l10n.appTitle,
         textAlign: TextAlign.center,
         style: AppTypography.headlineLargeMobile.copyWith(
-          color: AppColors.primary,
+          color: AppColorPalette.of(context).primary,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -92,7 +93,7 @@ class _WelcomeLoginScreenState extends State<WelcomeLoginScreen> {
         l10n.welcomeSubtitle,
         textAlign: TextAlign.center,
         style: AppTypography.textTheme.bodyMedium?.copyWith(
-          color: AppColors.onSurfaceVariant,
+          color: AppColorPalette.of(context).onSurfaceVariant,
         ),
       ),
     ],
@@ -106,7 +107,7 @@ class _WelcomeLoginScreenState extends State<WelcomeLoginScreen> {
       Text(
         l10n.welcomeNoAccount,
         style: AppTypography.textTheme.bodyMedium?.copyWith(
-          color: AppColors.onSurfaceVariant,
+          color: AppColorPalette.of(context).onSurfaceVariant,
         ),
       ),
       TextButton(
@@ -115,7 +116,9 @@ class _WelcomeLoginScreenState extends State<WelcomeLoginScreen> {
         style: TextButton.styleFrom(
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.micro),
-          foregroundColor: AppColors.secondary,
+          foregroundColor: Theme.of(context).brightness == Brightness.dark
+              ? AppColorPalette.of(context).buttonOutlinedForeground
+              : AppColorPalette.of(context).secondary,
           textStyle: AppTypography.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w700,
           ),
@@ -131,20 +134,20 @@ class _WelcomeLoginScreenState extends State<WelcomeLoginScreen> {
       vertical: AppSpacing.small,
     ),
     decoration: BoxDecoration(
-      color: AppColors.surfaceContainer.withValues(alpha: 0.6),
+      color: AppColorPalette.of(context).surfaceContainer.withValues(alpha: 0.6),
       borderRadius: const BorderRadius.all(AppShapeTokens.medium),
-      border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.2)),
+      border: Border.all(color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.2)),
     ),
     child: Row(
       children: [
-        const Icon(Icons.verified_user_outlined, size: 18, color: AppColors.secondary),
+        Icon(Icons.verified_user_outlined, size: 18, color: AppColorPalette.of(context).secondary),
         const SizedBox(width: AppSpacing.small),
         Expanded(
           child: Text(
             l10n.welcomePrivacy,
             textAlign: TextAlign.center,
             style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: AppColorPalette.of(context).onSurfaceVariant,
             ),
           ),
         ),

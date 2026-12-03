@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/bill_breakdown_summary.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class BillSummaryHero extends StatelessWidget {
   const BillSummaryHero({required this.l10n, required this.summary, super.key});
@@ -19,7 +20,7 @@ class BillSummaryHero extends StatelessWidget {
     child: AppSurfaceCard(
       key: const ValueKey('bill-summary-hero'),
       padding: EdgeInsets.zero,
-      backgroundColor: AppColors.primaryContainer,
+      backgroundColor: AppColorPalette.of(context).primaryContainer,
       borderWidth: 0,
       borderRadius: const BorderRadius.all(AppShapeTokens.medium),
       elevation: 3,
@@ -43,11 +44,11 @@ class BillSummaryHero extends StatelessWidget {
               children: [
                 _buildTierAndPeriod(context),
                 const SizedBox(height: AppSpacing.medium),
-                _buildEstimatedTotal(),
+                _buildEstimatedTotal(context),
                 const SizedBox(height: AppSpacing.medium),
-                Divider(color: AppColors.surfaceVariant.withValues(alpha: 0.2)),
+                Divider(color: AppColorPalette.of(context).surfaceVariant.withValues(alpha: 0.2)),
                 const SizedBox(height: AppSpacing.small),
-                _buildMetrics(),
+                _buildMetrics(context),
               ],
             ),
           ),
@@ -70,12 +71,12 @@ class BillSummaryHero extends StatelessWidget {
         endDate,
         summary.billingPeriodDays,
       );
-      final activeTier = _activeTierBadge();
+      final activeTier = _activeTierBadge(context);
       final period = Text(
         billingPeriod,
         textAlign: TextAlign.end,
         style: AppTypography.textTheme.bodySmall?.copyWith(
-          color: AppColors.onPrimaryContainer,
+          color: AppColorPalette.of(context).onPrimaryContainer,
         ),
       );
 
@@ -100,24 +101,24 @@ class BillSummaryHero extends StatelessWidget {
     },
   );
 
-  Widget _activeTierBadge() => Container(
+  Widget _activeTierBadge(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(
       horizontal: AppSpacing.small + AppSpacing.micro / 2,
       vertical: AppSpacing.micro,
     ),
-    decoration: const BoxDecoration(
-      color: AppColors.secondaryContainer,
+    decoration: BoxDecoration(
+      color: AppColorPalette.of(context).secondaryContainer,
       borderRadius: BorderRadius.all(AppShapeTokens.pill),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.electric_meter, color: AppColors.primary, size: 16),
+        Icon(Icons.electric_meter, color: AppColorPalette.of(context).primary, size: 16),
         const SizedBox(width: AppSpacing.micro),
         Text(
           l10n.billBreakdownActiveTierTemplate(summary.activeTierNumber),
           style: AppTypography.textTheme.labelMedium?.copyWith(
-            color: AppColors.primary,
+            color: AppColorPalette.of(context).primary,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -125,13 +126,13 @@ class BillSummaryHero extends StatelessWidget {
     ),
   );
 
-  Widget _buildEstimatedTotal() => Column(
+  Widget _buildEstimatedTotal(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
         l10n.billBreakdownEstimatedTotal,
         style: AppTypography.textTheme.bodySmall?.copyWith(
-          color: AppColors.surfaceContainerHigh,
+          color: AppColorPalette.of(context).surfaceContainerHigh,
         ),
       ),
       const SizedBox(height: AppSpacing.micro),
@@ -146,14 +147,14 @@ class BillSummaryHero extends StatelessWidget {
             Text(
               summary.estimatedTotalEgp.toStringAsFixed(2),
               style: AppTypography.currencyDisplayMobile.copyWith(
-                color: AppColors.surfaceContainerLowest,
+                color: AppColorPalette.of(context).surfaceContainerLowest,
               ),
             ),
             const SizedBox(width: AppSpacing.small),
             Text(
               l10n.homeCurrency,
               style: AppTypography.textTheme.headlineSmall?.copyWith(
-                color: AppColors.secondaryFixed,
+                color: AppColorPalette.of(context).secondaryFixed,
               ),
             ),
           ],
@@ -162,14 +163,16 @@ class BillSummaryHero extends StatelessWidget {
     ],
   );
 
-  Widget _buildMetrics() => LayoutBuilder(
+  Widget _buildMetrics(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final consumption = _metric(
+        context,
         l10n.billBreakdownConsumptionTotal,
         summary.usageKwh.toString(),
         l10n.homeEnergyUnit,
       );
       final model = _metric(
+        context,
         l10n.billBreakdownCalculationModel,
         l10n.billBreakdownTariffModel,
       );
@@ -196,13 +199,13 @@ class BillSummaryHero extends StatelessWidget {
     },
   );
 
-  Widget _metric(String label, String value, [String? unit]) => Container(
+  Widget _metric(BuildContext context, String label, String value, [String? unit]) => Container(
     constraints: const BoxConstraints(minHeight: 68),
     padding: const EdgeInsets.all(AppSpacing.small + AppSpacing.micro / 2),
     decoration: BoxDecoration(
-      color: AppColors.surfaceContainerLowest.withValues(alpha: 0.1),
+      color: AppColorPalette.of(context).surfaceContainerLowest.withValues(alpha: 0.1),
       border: Border.all(
-        color: AppColors.surfaceContainerLowest.withValues(alpha: 0.1),
+        color: AppColorPalette.of(context).surfaceContainerLowest.withValues(alpha: 0.1),
       ),
       borderRadius: const BorderRadius.all(AppShapeTokens.standard),
     ),
@@ -212,14 +215,14 @@ class BillSummaryHero extends StatelessWidget {
         Text(
           label,
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColors.surfaceContainerHigh,
+            color: AppColorPalette.of(context).surfaceContainerHigh,
           ),
         ),
         const SizedBox(height: AppSpacing.micro),
         Text(
           unit == null ? value : '$value $unit',
           style: AppTypography.textTheme.headlineSmall?.copyWith(
-            color: AppColors.surfaceContainerLowest,
+            color: AppColorPalette.of(context).surfaceContainerLowest,
             fontWeight: FontWeight.w700,
           ),
         ),

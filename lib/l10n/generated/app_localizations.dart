@@ -3048,6 +3048,282 @@ abstract class AppLocalizations {
   /// In en_US, this message translates to:
   /// **'Could not load appliances. Please try again later.'**
   String get appliancesLoadError;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Customize your account and app preferences'**
+  String get settingsSubtitle;
+
+  /// No description provided for @settingsNotificationsAction.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Notifications'**
+  String get settingsNotificationsAction;
+
+  /// No description provided for @settingsProfileVerified.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Verified personal account'**
+  String get settingsProfileVerified;
+
+  /// No description provided for @settingsEditProfile.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Edit profile'**
+  String get settingsEditProfile;
+
+  /// No description provided for @settingsDefaultMeterLabel.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Default meter'**
+  String get settingsDefaultMeterLabel;
+
+  /// No description provided for @settingsDefaultMeterName.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Main apartment meter'**
+  String get settingsDefaultMeterName;
+
+  /// No description provided for @settingsBillingSystemLabel.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Billing system'**
+  String get settingsBillingSystemLabel;
+
+  /// No description provided for @settingsBillingSystemValue.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Monthly deferred payment'**
+  String get settingsBillingSystemValue;
+
+  /// No description provided for @settingsAccountPreferencesTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Account and data preferences'**
+  String get settingsAccountPreferencesTitle;
+
+  /// No description provided for @settingsLinkedMeters.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Manage linked meters'**
+  String get settingsLinkedMeters;
+
+  /// No description provided for @settingsMeterSummary.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Main apartment meter - {meterNumber}'**
+  String settingsMeterSummary(String meterNumber);
+
+  /// No description provided for @settingsActiveMeter.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Active meter'**
+  String get settingsActiveMeter;
+
+  /// No description provided for @settingsTariffTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Electricity tariff and tiers'**
+  String get settingsTariffTitle;
+
+  /// No description provided for @settingsTariffSummary.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Official residential tariff {period}'**
+  String settingsTariffSummary(String period);
+
+  /// No description provided for @settingsTariffTier.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Tier {tier}'**
+  String settingsTariffTier(int tier);
+
+  /// No description provided for @settingsAppearanceLanguageTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Appearance and language'**
+  String get settingsAppearanceLanguageTitle;
+
+  /// No description provided for @settingsAppearanceMode.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Appearance mode'**
+  String get settingsAppearanceMode;
+
+  /// No description provided for @settingsLightModeActive.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Light mode is active'**
+  String get settingsLightModeActive;
+
+  /// No description provided for @settingsAppearanceLight.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Light'**
+  String get settingsAppearanceLight;
+
+  /// No description provided for @settingsAppearanceDark.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Dark'**
+  String get settingsAppearanceDark;
+
+  /// No description provided for @settingsAppearanceSystem.
+  ///
+  /// In en_US, this message translates to:
+  /// **'System'**
+  String get settingsAppearanceSystem;
+
+  /// No description provided for @settingsLanguageLabel.
+  ///
+  /// In en_US, this message translates to:
+  /// **'App language'**
+  String get settingsLanguageLabel;
+
+  /// No description provided for @settingsLanguageDescription.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Entire system interface'**
+  String get settingsLanguageDescription;
+
+  /// No description provided for @settingsLanguageArabicEgypt.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Arabic (Egypt)'**
+  String get settingsLanguageArabicEgypt;
+
+  /// No description provided for @settingsLanguageEnglishUs.
+  ///
+  /// In en_US, this message translates to:
+  /// **'English (United States)'**
+  String get settingsLanguageEnglishUs;
+
+  /// No description provided for @settingsCurrencyDigitsTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Currency and number format'**
+  String get settingsCurrencyDigitsTitle;
+
+  /// No description provided for @settingsCurrencyDigitsValue.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Egyptian pound (EGP) - Western Arabic digits'**
+  String get settingsCurrencyDigitsValue;
+
+  /// No description provided for @settingsNotificationsTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Notifications and smart alerts'**
+  String get settingsNotificationsTitle;
+
+  /// No description provided for @settingsBudgetAlertTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Budget overrun alerts'**
+  String get settingsBudgetAlertTitle;
+
+  /// No description provided for @settingsBudgetAlertDescription.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Notify at 80% and 100% of the set limit'**
+  String get settingsBudgetAlertDescription;
+
+  /// No description provided for @settingsReadingReminderTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Monthly meter reading reminder'**
+  String get settingsReadingReminderTitle;
+
+  /// No description provided for @settingsReadingReminderDescription.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Recurring reminder on the 15th of each Gregorian month'**
+  String get settingsReadingReminderDescription;
+
+  /// No description provided for @settingsTariffAlertsTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Tier and energy-saving alerts'**
+  String get settingsTariffAlertsTitle;
+
+  /// No description provided for @settingsTariffAlertsDescription.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Alert when approaching the next higher tier'**
+  String get settingsTariffAlertsDescription;
+
+  /// No description provided for @settingsAboutTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'About and legal support'**
+  String get settingsAboutTitle;
+
+  /// No description provided for @settingsDisclaimerTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Official disclaimer:'**
+  String get settingsDisclaimerTitle;
+
+  /// No description provided for @settingsDisclaimerBody.
+  ///
+  /// In en_US, this message translates to:
+  /// **'This app is an independent, indicative calculation tool to help consumers. It is not officially affiliated with the Egyptian Electricity Holding Company or the Electricity Utility (EgyptERA).'**
+  String get settingsDisclaimerBody;
+
+  /// No description provided for @settingsPrivacyTerms.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Privacy policy and terms of use'**
+  String get settingsPrivacyTerms;
+
+  /// No description provided for @settingsHelpSupport.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Help and technical support'**
+  String get settingsHelpSupport;
+
+  /// No description provided for @settingsHelpSupportDescription.
+  ///
+  /// In en_US, this message translates to:
+  /// **'FAQs and contact the support team'**
+  String get settingsHelpSupportDescription;
+
+  /// No description provided for @settingsLogout.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Log out'**
+  String get settingsLogout;
+
+  /// No description provided for @settingsDeleteAccount.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Permanently delete account and recorded data'**
+  String get settingsDeleteAccount;
+
+  /// No description provided for @settingsDarkModeActive.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Dark mode is active'**
+  String get settingsDarkModeActive;
+
+  /// No description provided for @settingsSystemModeActive.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Following device appearance'**
+  String get settingsSystemModeActive;
+
+  /// No description provided for @settingsLoadError.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Could not load Settings. Please try again later.'**
+  String get settingsLoadError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

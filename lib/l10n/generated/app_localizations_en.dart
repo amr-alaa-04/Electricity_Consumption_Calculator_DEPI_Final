@@ -1659,6 +1659,152 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appliancesLoadError => 'Could not load appliances. Please try again later.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSubtitle => 'Customize your account and app preferences';
+
+  @override
+  String get settingsNotificationsAction => 'Notifications';
+
+  @override
+  String get settingsProfileVerified => 'Verified personal account';
+
+  @override
+  String get settingsEditProfile => 'Edit profile';
+
+  @override
+  String get settingsDefaultMeterLabel => 'Default meter';
+
+  @override
+  String get settingsDefaultMeterName => 'Main apartment meter';
+
+  @override
+  String get settingsBillingSystemLabel => 'Billing system';
+
+  @override
+  String get settingsBillingSystemValue => 'Monthly deferred payment';
+
+  @override
+  String get settingsAccountPreferencesTitle => 'Account and data preferences';
+
+  @override
+  String get settingsLinkedMeters => 'Manage linked meters';
+
+  @override
+  String settingsMeterSummary(String meterNumber) {
+    return 'Main apartment meter - $meterNumber';
+  }
+
+  @override
+  String get settingsActiveMeter => 'Active meter';
+
+  @override
+  String get settingsTariffTitle => 'Electricity tariff and tiers';
+
+  @override
+  String settingsTariffSummary(String period) {
+    return 'Official residential tariff $period';
+  }
+
+  @override
+  String settingsTariffTier(int tier) {
+    return 'Tier $tier';
+  }
+
+  @override
+  String get settingsAppearanceLanguageTitle => 'Appearance and language';
+
+  @override
+  String get settingsAppearanceMode => 'Appearance mode';
+
+  @override
+  String get settingsLightModeActive => 'Light mode is active';
+
+  @override
+  String get settingsAppearanceLight => 'Light';
+
+  @override
+  String get settingsAppearanceDark => 'Dark';
+
+  @override
+  String get settingsAppearanceSystem => 'System';
+
+  @override
+  String get settingsLanguageLabel => 'App language';
+
+  @override
+  String get settingsLanguageDescription => 'Entire system interface';
+
+  @override
+  String get settingsLanguageArabicEgypt => 'Arabic (Egypt)';
+
+  @override
+  String get settingsLanguageEnglishUs => 'English (United States)';
+
+  @override
+  String get settingsCurrencyDigitsTitle => 'Currency and number format';
+
+  @override
+  String get settingsCurrencyDigitsValue => 'Egyptian pound (EGP) - Western Arabic digits';
+
+  @override
+  String get settingsNotificationsTitle => 'Notifications and smart alerts';
+
+  @override
+  String get settingsBudgetAlertTitle => 'Budget overrun alerts';
+
+  @override
+  String get settingsBudgetAlertDescription => 'Notify at 80% and 100% of the set limit';
+
+  @override
+  String get settingsReadingReminderTitle => 'Monthly meter reading reminder';
+
+  @override
+  String get settingsReadingReminderDescription =>
+      'Recurring reminder on the 15th of each Gregorian month';
+
+  @override
+  String get settingsTariffAlertsTitle => 'Tier and energy-saving alerts';
+
+  @override
+  String get settingsTariffAlertsDescription => 'Alert when approaching the next higher tier';
+
+  @override
+  String get settingsAboutTitle => 'About and legal support';
+
+  @override
+  String get settingsDisclaimerTitle => 'Official disclaimer:';
+
+  @override
+  String get settingsDisclaimerBody =>
+      'This app is an independent, indicative calculation tool to help consumers. It is not officially affiliated with the Egyptian Electricity Holding Company or the Electricity Utility (EgyptERA).';
+
+  @override
+  String get settingsPrivacyTerms => 'Privacy policy and terms of use';
+
+  @override
+  String get settingsHelpSupport => 'Help and technical support';
+
+  @override
+  String get settingsHelpSupportDescription => 'FAQs and contact the support team';
+
+  @override
+  String get settingsLogout => 'Log out';
+
+  @override
+  String get settingsDeleteAccount => 'Permanently delete account and recorded data';
+
+  @override
+  String get settingsDarkModeActive => 'Dark mode is active';
+
+  @override
+  String get settingsSystemModeActive => 'Following device appearance';
+
+  @override
+  String get settingsLoadError => 'Could not load Settings. Please try again later.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -3316,4 +3462,150 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
 
   @override
   String get appliancesLoadError => 'Could not load appliances. Please try again later.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSubtitle => 'Customize your account and app preferences';
+
+  @override
+  String get settingsNotificationsAction => 'Notifications';
+
+  @override
+  String get settingsProfileVerified => 'Verified personal account';
+
+  @override
+  String get settingsEditProfile => 'Edit profile';
+
+  @override
+  String get settingsDefaultMeterLabel => 'Default meter';
+
+  @override
+  String get settingsDefaultMeterName => 'Main apartment meter';
+
+  @override
+  String get settingsBillingSystemLabel => 'Billing system';
+
+  @override
+  String get settingsBillingSystemValue => 'Monthly deferred payment';
+
+  @override
+  String get settingsAccountPreferencesTitle => 'Account and data preferences';
+
+  @override
+  String get settingsLinkedMeters => 'Manage linked meters';
+
+  @override
+  String settingsMeterSummary(String meterNumber) {
+    return 'Main apartment meter - $meterNumber';
+  }
+
+  @override
+  String get settingsActiveMeter => 'Active meter';
+
+  @override
+  String get settingsTariffTitle => 'Electricity tariff and tiers';
+
+  @override
+  String settingsTariffSummary(String period) {
+    return 'Official residential tariff $period';
+  }
+
+  @override
+  String settingsTariffTier(int tier) {
+    return 'Tier $tier';
+  }
+
+  @override
+  String get settingsAppearanceLanguageTitle => 'Appearance and language';
+
+  @override
+  String get settingsAppearanceMode => 'Appearance mode';
+
+  @override
+  String get settingsLightModeActive => 'Light mode is active';
+
+  @override
+  String get settingsAppearanceLight => 'Light';
+
+  @override
+  String get settingsAppearanceDark => 'Dark';
+
+  @override
+  String get settingsAppearanceSystem => 'System';
+
+  @override
+  String get settingsLanguageLabel => 'App language';
+
+  @override
+  String get settingsLanguageDescription => 'Entire system interface';
+
+  @override
+  String get settingsLanguageArabicEgypt => 'Arabic (Egypt)';
+
+  @override
+  String get settingsLanguageEnglishUs => 'English (United States)';
+
+  @override
+  String get settingsCurrencyDigitsTitle => 'Currency and number format';
+
+  @override
+  String get settingsCurrencyDigitsValue => 'Egyptian pound (EGP) - Western Arabic digits';
+
+  @override
+  String get settingsNotificationsTitle => 'Notifications and smart alerts';
+
+  @override
+  String get settingsBudgetAlertTitle => 'Budget overrun alerts';
+
+  @override
+  String get settingsBudgetAlertDescription => 'Notify at 80% and 100% of the set limit';
+
+  @override
+  String get settingsReadingReminderTitle => 'Monthly meter reading reminder';
+
+  @override
+  String get settingsReadingReminderDescription =>
+      'Recurring reminder on the 15th of each Gregorian month';
+
+  @override
+  String get settingsTariffAlertsTitle => 'Tier and energy-saving alerts';
+
+  @override
+  String get settingsTariffAlertsDescription => 'Alert when approaching the next higher tier';
+
+  @override
+  String get settingsAboutTitle => 'About and legal support';
+
+  @override
+  String get settingsDisclaimerTitle => 'Official disclaimer:';
+
+  @override
+  String get settingsDisclaimerBody =>
+      'This app is an independent, indicative calculation tool to help consumers. It is not officially affiliated with the Egyptian Electricity Holding Company or the Electricity Utility (EgyptERA).';
+
+  @override
+  String get settingsPrivacyTerms => 'Privacy policy and terms of use';
+
+  @override
+  String get settingsHelpSupport => 'Help and technical support';
+
+  @override
+  String get settingsHelpSupportDescription => 'FAQs and contact the support team';
+
+  @override
+  String get settingsLogout => 'Log out';
+
+  @override
+  String get settingsDeleteAccount => 'Permanently delete account and recorded data';
+
+  @override
+  String get settingsDarkModeActive => 'Dark mode is active';
+
+  @override
+  String get settingsSystemModeActive => 'Following device appearance';
+
+  @override
+  String get settingsLoadError => 'Could not load Settings. Please try again later.';
 }

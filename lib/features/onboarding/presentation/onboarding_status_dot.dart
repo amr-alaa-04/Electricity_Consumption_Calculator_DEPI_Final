@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class OnboardingStatusDot extends StatelessWidget {
   const OnboardingStatusDot({super.key});
@@ -9,8 +9,8 @@ class OnboardingStatusDot extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 10,
     height: 10,
-    decoration: const BoxDecoration(
-      color: AppColors.primaryContainer,
+    decoration: BoxDecoration(
+      color: AppColorPalette.of(context).primaryContainer,
       shape: BoxShape.circle,
     ),
   );

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_icon_button.dart';
@@ -8,6 +7,8 @@ import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/reading_record.dart';
 import 'reading_history_entry_details.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ReadingHistoryEntryCard extends StatefulWidget {
   const ReadingHistoryEntryCard({
@@ -44,7 +45,10 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (widget.isLatest)
-              const SizedBox(height: 4, child: ColoredBox(color: AppColors.secondary)),
+              SizedBox(
+                height: 4,
+                child: ColoredBox(color: AppColorPalette.of(context).secondary),
+              ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.medium),
               child: Column(
@@ -98,7 +102,7 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
             Text(
               date,
               style: AppTypography.textTheme.titleMedium?.copyWith(
-                color: AppColors.primary,
+                color: AppColorPalette.of(context).primary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -108,14 +112,14 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
                   horizontal: AppSpacing.small,
                   vertical: AppSpacing.micro,
                 ),
-                decoration: const BoxDecoration(
-                  color: AppColors.secondaryFixed,
+                decoration: BoxDecoration(
+                  color: AppColorPalette.of(context).secondaryFixed,
                   borderRadius: BorderRadius.all(AppShapeTokens.pill),
                 ),
                 child: Text(
                   widget.l10n.readingHistoryLatestBadge,
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColors.onSecondaryFixed,
+                    color: AppColorPalette.of(context).onSecondaryFixed,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -126,7 +130,7 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
         Text(
           widget.l10n.readingHistoryCycleTemplate(record.billingCycle),
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColors.onSurfaceVariant,
+            color: AppColorPalette.of(context).onSurfaceVariant,
           ),
         ),
       ],
@@ -170,8 +174,8 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.small),
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+      decoration: BoxDecoration(
+        color: AppColorPalette.of(context).surfaceContainerLow,
         borderRadius: BorderRadius.all(AppShapeTokens.medium),
       ),
       child: Row(
@@ -182,7 +186,7 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
               label: l10n.readingHistoryCurrentReadingLabel,
               value: _formatNumber(record.currentReading),
               unit: l10n.homeEnergyUnit,
-              color: AppColors.primary,
+              color: AppColorPalette.of(context).primary,
             ),
           ),
           const SizedBox(width: AppSpacing.small),
@@ -191,7 +195,7 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
               label: consumptionLabel,
               value: '+${_formatNumber(record.consumptionDifference)}',
               unit: l10n.homeEnergyUnit,
-              color: AppColors.secondary,
+              color: AppColorPalette.of(context).secondary,
             ),
           ),
         ],
@@ -220,17 +224,17 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
           spacing: AppSpacing.micro,
           runSpacing: AppSpacing.micro,
           children: [
-            const Icon(Icons.payments_outlined, color: AppColors.secondary, size: 20),
+            Icon(Icons.payments_outlined, color: AppColorPalette.of(context).secondary, size: 20),
             Text(
               widget.l10n.readingHistoryEstimatedCostLabel,
               style: AppTypography.textTheme.labelSmall?.copyWith(
-                color: AppColors.onSurfaceVariant,
+                color: AppColorPalette.of(context).onSurfaceVariant,
               ),
             ),
             Text(
               '${record.estimatedBillCostEgp.toStringAsFixed(2)} ${widget.l10n.homeCurrency}',
               style: AppTypography.textTheme.titleSmall?.copyWith(
-                color: AppColors.onSurface,
+                color: AppColorPalette.of(context).onSurface,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -241,8 +245,8 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
             horizontal: AppSpacing.small,
             vertical: AppSpacing.micro,
           ),
-          decoration: const BoxDecoration(
-            color: AppColors.surfaceContainer,
+          decoration: BoxDecoration(
+            color: AppColorPalette.of(context).surfaceContainer,
             borderRadius: BorderRadius.all(AppShapeTokens.small),
           ),
           child: Row(
@@ -251,13 +255,15 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
               Icon(
                 Icons.electric_meter,
                 size: 16,
-                color: record.tariffTier == 4 ? AppColors.warning : AppColors.secondary,
+                color: record.tariffTier == 4
+                    ? AppColorPalette.of(context).warning
+                    : AppColorPalette.of(context).secondary,
               ),
               const SizedBox(width: AppSpacing.micro),
               Text(
                 tierLabel,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.onSurface,
+                  color: AppColorPalette.of(context).onSurface,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -274,7 +280,7 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
         child: TextButton.icon(
           key: const ValueKey('reading-history-details'),
           onPressed: () => setState(() => _detailsExpanded = !_detailsExpanded),
-          icon: const Icon(Icons.info_outline, size: 18),
+          icon: Icon(Icons.info_outline, size: 18),
           label: Text(
             _detailsExpanded
                 ? widget.l10n.readingHistoryHideDetails
@@ -282,7 +288,9 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
           ),
           style: TextButton.styleFrom(
             alignment: AlignmentDirectional.centerStart,
-            foregroundColor: AppColors.primary,
+            foregroundColor: Theme.of(context).brightness == Brightness.dark
+                ? AppColorPalette.of(context).buttonOutlinedForeground
+                : AppColorPalette.of(context).primary,
             padding: EdgeInsets.zero,
             minimumSize: const Size(0, 44),
             textStyle: AppTypography.textTheme.labelMedium?.copyWith(
@@ -293,17 +301,17 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
       ),
       AppIconButton(
         key: const ValueKey('reading-history-edit'),
-        icon: const Icon(Icons.edit_outlined),
+        icon: Icon(Icons.edit_outlined),
         tooltip: widget.l10n.readingHistoryEditReading,
-        foregroundColor: AppColors.onSurfaceVariant,
+        foregroundColor: AppColorPalette.of(context).onSurfaceVariant,
         iconSize: 20,
         onPressed: widget.onEditPressed,
       ),
       AppIconButton(
         key: const ValueKey('reading-history-delete'),
-        icon: const Icon(Icons.delete_outline),
+        icon: Icon(Icons.delete_outline),
         tooltip: widget.l10n.readingHistoryDeleteReading,
-        foregroundColor: AppColors.error,
+        foregroundColor: AppColorPalette.of(context).error,
         iconSize: 20,
         onPressed: widget.onDeletePressed,
       ),
@@ -323,22 +331,22 @@ class _MethodBadge extends StatelessWidget {
       ReadingInputMethod.cameraOcr => (
         l10n.readingHistoryMethodOcr,
         Icons.document_scanner,
-        AppColors.primary,
+        AppColorPalette.of(context).primary,
       ),
       ReadingInputMethod.manual => (
         l10n.readingHistoryMethodManual,
         Icons.edit_note,
-        AppColors.onSurfaceVariant,
+        AppColorPalette.of(context).onSurfaceVariant,
       ),
       ReadingInputMethod.voice => (
         l10n.readingHistoryMethodVoice,
         Icons.mic,
-        AppColors.primary,
+        AppColorPalette.of(context).primary,
       ),
       ReadingInputMethod.simulator => (
         l10n.readingHistoryMethodSimulator,
         Icons.science_outlined,
-        AppColors.primary,
+        AppColorPalette.of(context).primary,
       ),
     };
 
@@ -347,8 +355,8 @@ class _MethodBadge extends StatelessWidget {
         horizontal: AppSpacing.small,
         vertical: AppSpacing.micro,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceContainerHigh,
+      decoration: BoxDecoration(
+        color: AppColorPalette.of(context).surfaceContainerHigh,
         borderRadius: BorderRadius.all(AppShapeTokens.pill),
       ),
       child: Row(
@@ -395,7 +403,7 @@ class _MetricValue extends StatelessWidget {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: AppTypography.textTheme.labelSmall?.copyWith(
-          color: AppColors.onSurfaceVariant,
+          color: AppColorPalette.of(context).onSurfaceVariant,
         ),
       ),
       const SizedBox(height: AppSpacing.micro),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
@@ -8,6 +7,8 @@ import '../../../../core/widgets/inputs/app_password_field.dart';
 import '../../../../core/widgets/inputs/app_text_field.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class WelcomeLoginFormCard extends StatelessWidget {
   const WelcomeLoginFormCard({
@@ -37,7 +38,7 @@ class WelcomeLoginFormCard extends StatelessWidget {
           key: const ValueKey('welcome-login-title'),
           l10n.welcomeLoginTitle,
           style: AppTypography.textTheme.headlineMedium?.copyWith(
-            color: AppColors.primary,
+            color: AppColorPalette.of(context).primary,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -45,11 +46,11 @@ class WelcomeLoginFormCard extends StatelessWidget {
         Text(
           l10n.welcomeLoginGreeting,
           style: AppTypography.textTheme.bodySmall?.copyWith(
-            color: AppColors.onSurfaceVariant,
+            color: AppColorPalette.of(context).onSurfaceVariant,
           ),
         ),
         const SizedBox(height: AppSpacing.medium),
-        _fieldLabel(l10n.welcomeIdentifierLabel),
+        _fieldLabel(context, l10n.welcomeIdentifierLabel),
         AppTextField(
           key: const ValueKey('welcome-identifier'),
           hintText: l10n.welcomeIdentifierHint,
@@ -57,16 +58,16 @@ class WelcomeLoginFormCard extends StatelessWidget {
           textInputAction: TextInputAction.next,
           textDirection: TextDirection.ltr,
           autocorrect: false,
-          prefixIcon: const Icon(Icons.mail_outline),
+          prefixIcon: Icon(Icons.mail_outline),
         ),
         const SizedBox(height: AppSpacing.medium),
-        _fieldLabel(l10n.welcomePasswordLabel),
+        _fieldLabel(context, l10n.welcomePasswordLabel),
         AppPasswordField(
           key: const ValueKey('welcome-password'),
           hintText: l10n.welcomePasswordHint,
         ),
         const SizedBox(height: AppSpacing.small),
-        _rememberAndForgot(),
+        _rememberAndForgot(context),
         const SizedBox(height: AppSpacing.small),
         AppButton(
           key: const ValueKey('welcome-login-button'),
@@ -76,12 +77,12 @@ class WelcomeLoginFormCard extends StatelessWidget {
               ? null
               : Transform.flip(
                   flipX: Directionality.of(context) == TextDirection.rtl,
-                  child: const Icon(Icons.arrow_forward, size: 20),
+                  child: Icon(Icons.arrow_forward, size: 20),
                 ),
           style: FilledButton.styleFrom(
             minimumSize: const Size(0, 52),
-            backgroundColor: AppColors.primaryContainer,
-            foregroundColor: AppColors.onPrimary,
+            backgroundColor: AppColorPalette.of(context).primaryContainer,
+            foregroundColor: AppColorPalette.of(context).onPrimary,
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(AppShapeTokens.large),
             ),
@@ -94,20 +95,18 @@ class WelcomeLoginFormCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.medium),
-        _divider(),
+        _divider(context),
         const SizedBox(height: AppSpacing.medium),
         AppButton(
           key: const ValueKey('welcome-guest-button'),
           variant: AppButtonVariant.outlined,
           expand: true,
           onPressed: onGuestPressed,
-          leadingIcon: MediaQuery.sizeOf(context).width < 360
-              ? null
-              : const Icon(Icons.bolt, size: 20),
+          leadingIcon: MediaQuery.sizeOf(context).width < 360 ? null : Icon(Icons.bolt, size: 20),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, 50),
-            foregroundColor: AppColors.primaryContainer,
-            side: const BorderSide(color: AppColors.secondary),
+            foregroundColor: AppColorPalette.of(context).primaryContainer,
+            side: BorderSide(color: AppColorPalette.of(context).secondary),
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(AppShapeTokens.large),
             ),
@@ -128,18 +127,18 @@ class WelcomeLoginFormCard extends StatelessWidget {
     ),
   );
 
-  Widget _fieldLabel(String text) => Padding(
+  Widget _fieldLabel(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.micro),
     child: Text(
       text,
       style: AppTypography.textTheme.labelMedium?.copyWith(
-        color: AppColors.onSurface,
+        color: AppColorPalette.of(context).onSurface,
         fontWeight: FontWeight.w600,
       ),
     ),
   );
 
-  Widget _rememberAndForgot() => LayoutBuilder(
+  Widget _rememberAndForgot(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final rememberControl = InkWell(
         onTap: () => onRememberMeChanged(!rememberMe),
@@ -151,13 +150,13 @@ class WelcomeLoginFormCard extends StatelessWidget {
               key: const ValueKey('welcome-remember-checkbox'),
               value: rememberMe,
               onChanged: (value) => onRememberMeChanged(value ?? false),
-              activeColor: AppColors.primaryContainer,
+              activeColor: AppColorPalette.of(context).primaryContainer,
               visualDensity: VisualDensity.compact,
             ),
             Text(
               l10n.welcomeRememberMe,
               style: AppTypography.textTheme.labelMedium?.copyWith(
-                color: AppColors.onSurface,
+                color: AppColorPalette.of(context).onSurface,
               ),
             ),
           ],
@@ -169,7 +168,9 @@ class WelcomeLoginFormCard extends StatelessWidget {
         style: TextButton.styleFrom(
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.micro),
-          foregroundColor: AppColors.secondary,
+          foregroundColor: Theme.of(context).brightness == Brightness.dark
+              ? AppColorPalette.of(context).buttonOutlinedForeground
+              : AppColorPalette.of(context).secondary,
           textStyle: AppTypography.textTheme.labelMedium,
         ),
         child: Text(l10n.welcomeForgotPassword, textAlign: TextAlign.end),
@@ -195,7 +196,7 @@ class WelcomeLoginFormCard extends StatelessWidget {
     },
   );
 
-  Widget _divider() => Row(
+  Widget _divider(BuildContext context) => Row(
     children: [
       const Expanded(child: Divider(height: 1)),
       Padding(
@@ -203,7 +204,7 @@ class WelcomeLoginFormCard extends StatelessWidget {
         child: Text(
           l10n.welcomeContinueDivider,
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColors.onSurfaceVariant,
+            color: AppColorPalette.of(context).onSurfaceVariant,
           ),
         ),
       ),

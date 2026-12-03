@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
 import '../../theme/app_shape_tokens.dart';
 import '../../theme/app_typography.dart';
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 /// Bottom navigation styled for the app's five primary destinations.
 ///
@@ -13,9 +13,9 @@ class AppBottomNavigationBar extends StatelessWidget {
     required this.currentIndex,
     required this.onDestinationSelected,
     this.backgroundColor,
-    this.selectedItemBackgroundColor = AppColors.secondaryContainer,
-    this.selectedItemForegroundColor = AppColors.primary,
-    this.unselectedItemForegroundColor = AppColors.onSurfaceVariant,
+    this.selectedItemBackgroundColor,
+    this.selectedItemForegroundColor,
+    this.unselectedItemForegroundColor,
     this.borderColor,
     this.shadowColor,
     this.selectedItemBorderRadius = const BorderRadius.all(
@@ -45,9 +45,9 @@ class AppBottomNavigationBar extends StatelessWidget {
   final ValueChanged<int> onDestinationSelected;
 
   final Color? backgroundColor;
-  final Color selectedItemBackgroundColor;
-  final Color selectedItemForegroundColor;
-  final Color unselectedItemForegroundColor;
+  final Color? selectedItemBackgroundColor;
+  final Color? selectedItemForegroundColor;
+  final Color? unselectedItemForegroundColor;
   final Color? borderColor;
   final Color? shadowColor;
   final BorderRadius selectedItemBorderRadius;
@@ -60,9 +60,12 @@ class AppBottomNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveBackgroundColor =
-        backgroundColor ?? AppColors.surfaceContainerLowest.withValues(alpha: 0.95);
-    final effectiveBorderColor = borderColor ?? AppColors.outlineVariant.withValues(alpha: 0.3);
-    final effectiveShadowColor = shadowColor ?? AppColors.onSurface.withValues(alpha: 0.06);
+        backgroundColor ??
+        AppColorPalette.of(context).surfaceContainerLowest.withValues(alpha: 0.95);
+    final effectiveBorderColor =
+        borderColor ?? AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3);
+    final effectiveShadowColor =
+        shadowColor ?? AppColorPalette.of(context).onSurface.withValues(alpha: 0.06);
     final effectiveLabelStyle = labelStyle ?? AppTypography.textTheme.labelSmall!;
 
     final navigation = SizedBox(
@@ -74,9 +77,12 @@ class AppBottomNavigationBar extends StatelessWidget {
               child: _NavigationItem(
                 destination: destinations[index],
                 selected: index == currentIndex,
-                selectedBackgroundColor: selectedItemBackgroundColor,
-                selectedForegroundColor: selectedItemForegroundColor,
-                unselectedForegroundColor: unselectedItemForegroundColor,
+                selectedBackgroundColor:
+                    selectedItemBackgroundColor ?? AppColorPalette.of(context).secondaryContainer,
+                selectedForegroundColor:
+                    selectedItemForegroundColor ?? AppColorPalette.of(context).primary,
+                unselectedForegroundColor:
+                    unselectedItemForegroundColor ?? AppColorPalette.of(context).onSurfaceVariant,
                 borderRadius: selectedItemBorderRadius,
                 iconSize: iconSize,
                 labelStyle: effectiveLabelStyle,

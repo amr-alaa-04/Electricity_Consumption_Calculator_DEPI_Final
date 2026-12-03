@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_icon_button.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class AnalyticsHeader extends StatelessWidget {
   const AnalyticsHeader({required this.l10n, super.key});
@@ -14,15 +15,15 @@ class AnalyticsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: AppColors.surface.withValues(alpha: 0.9),
+      color: AppColorPalette.of(context).surface.withValues(alpha: 0.9),
       border: Border(
         bottom: BorderSide(
-          color: AppColors.outlineVariant.withValues(alpha: 0.3),
+          color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3),
         ),
       ),
       boxShadow: [
         BoxShadow(
-          color: AppColors.onSurface.withValues(alpha: 0.04),
+          color: AppColorPalette.of(context).onSurface.withValues(alpha: 0.04),
           blurRadius: 4,
           offset: const Offset(0, 1),
         ),
@@ -48,14 +49,14 @@ class AnalyticsHeader extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.textTheme.titleLarge?.copyWith(
-                          color: AppColors.primary,
+                          color: AppColorPalette.of(context).primary,
                         ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.small),
-                    const Icon(
+                    Icon(
                       Icons.bolt,
-                      color: AppColors.primary,
+                      color: AppColorPalette.of(context).primary,
                       size: 22,
                     ),
                   ],
@@ -63,10 +64,10 @@ class AnalyticsHeader extends StatelessWidget {
               ),
               AppIconButton(
                 key: const ValueKey('analytics-notifications'),
-                icon: const Icon(Icons.notifications_none),
+                icon: Icon(Icons.notifications_none),
                 tooltip: l10n.homeNotifications,
                 onPressed: () {},
-                foregroundColor: AppColors.onSurfaceVariant,
+                foregroundColor: AppColorPalette.of(context).onSurfaceVariant,
                 iconSize: 22,
               ),
             ],

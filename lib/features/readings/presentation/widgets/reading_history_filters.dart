@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 enum ReadingHistoryFilterKind { all, meter, period }
 
@@ -39,7 +40,7 @@ class ReadingHistoryFilters extends StatelessWidget {
             child: Text(
               l10n.readingHistoryFilterTitle,
               style: AppTypography.textTheme.labelMedium?.copyWith(
-                color: AppColors.onSurfaceVariant,
+                color: AppColorPalette.of(context).onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -47,10 +48,12 @@ class ReadingHistoryFilters extends StatelessWidget {
           TextButton.icon(
             key: const ValueKey('reading-history-customize'),
             onPressed: onCustomizePressed,
-            icon: const Icon(Icons.tune, size: 18),
+            icon: Icon(Icons.tune, size: 18),
             label: Text(l10n.readingHistoryCustomize),
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.secondary,
+              foregroundColor: Theme.of(context).brightness == Brightness.dark
+                  ? AppColorPalette.of(context).buttonOutlinedForeground
+                  : AppColorPalette.of(context).secondary,
               textStyle: AppTypography.textTheme.labelSmall?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -120,10 +123,12 @@ class _HistoryFilterChip extends StatelessWidget {
     selected: selected,
     showCheckmark: false,
     onSelected: (_) => onSelected(),
-    backgroundColor: AppColors.surfaceContainerLowest,
-    selectedColor: AppColors.secondaryContainer,
+    backgroundColor: AppColorPalette.of(context).surfaceContainerLowest,
+    selectedColor: AppColorPalette.of(context).secondaryContainer,
     side: BorderSide(
-      color: selected ? AppColors.secondaryContainer : AppColors.outlineVariant,
+      color: selected
+          ? AppColorPalette.of(context).secondaryContainer
+          : AppColorPalette.of(context).outlineVariant,
     ),
     shape: const StadiumBorder(),
     padding: const EdgeInsets.symmetric(
@@ -131,20 +136,22 @@ class _HistoryFilterChip extends StatelessWidget {
       vertical: AppSpacing.micro,
     ),
     labelStyle: AppTypography.textTheme.labelMedium?.copyWith(
-      color: selected ? AppColors.primary : AppColors.onSurfaceVariant,
+      color: selected
+          ? AppColorPalette.of(context).primary
+          : AppColorPalette.of(context).onSurfaceVariant,
       fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
     ),
     label: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (icon != null) ...[
-          Icon(icon, size: 16, color: AppColors.secondary),
+          Icon(icon, size: 16, color: AppColorPalette.of(context).secondary),
           const SizedBox(width: AppSpacing.micro),
         ],
         Text(label),
         if (trailingIcon != null) ...[
           const SizedBox(width: AppSpacing.micro),
-          Icon(trailingIcon, size: 16, color: AppColors.onSurfaceVariant),
+          Icon(trailingIcon, size: 16, color: AppColorPalette.of(context).onSurfaceVariant),
         ],
       ],
     ),

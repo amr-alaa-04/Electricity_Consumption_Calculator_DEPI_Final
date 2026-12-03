@@ -1648,6 +1648,151 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appliancesLoadError => 'تعذر تحميل الأجهزة. حاول مرة أخرى لاحقاً.';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get settingsSubtitle => 'تخصيص الحساب وتفضيلات التطبيق';
+
+  @override
+  String get settingsNotificationsAction => 'الإشعارات';
+
+  @override
+  String get settingsProfileVerified => 'حساب شخصي موثق';
+
+  @override
+  String get settingsEditProfile => 'تعديل الملف الشخصي';
+
+  @override
+  String get settingsDefaultMeterLabel => 'العداد الافتراضي';
+
+  @override
+  String get settingsDefaultMeterName => 'عداد الشقة الرئيسي';
+
+  @override
+  String get settingsBillingSystemLabel => 'نظام الفاتورة';
+
+  @override
+  String get settingsBillingSystemValue => 'دفع شهري مؤجل';
+
+  @override
+  String get settingsAccountPreferencesTitle => 'تفضيلات الحساب والبيانات';
+
+  @override
+  String get settingsLinkedMeters => 'إدارة العدادات المرتبطة';
+
+  @override
+  String settingsMeterSummary(String meterNumber) {
+    return 'عداد الشقة الرئيسي - $meterNumber';
+  }
+
+  @override
+  String get settingsActiveMeter => 'عداد نشط';
+
+  @override
+  String get settingsTariffTitle => 'تعريفة وشرائح الكهرباء';
+
+  @override
+  String settingsTariffSummary(String period) {
+    return 'التعريفة المنزلية الرسمية $period';
+  }
+
+  @override
+  String settingsTariffTier(int tier) {
+    return 'الشريحة $tier';
+  }
+
+  @override
+  String get settingsAppearanceLanguageTitle => 'المظهر واللغة';
+
+  @override
+  String get settingsAppearanceMode => 'وضع المظهر';
+
+  @override
+  String get settingsLightModeActive => 'الوضع الفاتح نشط';
+
+  @override
+  String get settingsAppearanceLight => 'فاتح';
+
+  @override
+  String get settingsAppearanceDark => 'داكن';
+
+  @override
+  String get settingsAppearanceSystem => 'تلقائي';
+
+  @override
+  String get settingsLanguageLabel => 'لغة التطبيق';
+
+  @override
+  String get settingsLanguageDescription => 'واجهة النظام كاملة';
+
+  @override
+  String get settingsLanguageArabicEgypt => 'العربية (مصر)';
+
+  @override
+  String get settingsLanguageEnglishUs => 'الإنجليزية (الولايات المتحدة)';
+
+  @override
+  String get settingsCurrencyDigitsTitle => 'تنسيق العملة والأرقام';
+
+  @override
+  String get settingsCurrencyDigitsValue => 'الجنيه المصري (ج.م) - أرقام عربية غربية';
+
+  @override
+  String get settingsNotificationsTitle => 'الإشعارات والتنبيهات الذكية';
+
+  @override
+  String get settingsBudgetAlertTitle => 'تنبيهات تجاوز الميزانية';
+
+  @override
+  String get settingsBudgetAlertDescription => 'إشعار عند بلوغ 80% و 100% من الحد المحدد';
+
+  @override
+  String get settingsReadingReminderTitle => 'تذكير تسجيل القراءة الشهرية';
+
+  @override
+  String get settingsReadingReminderDescription => 'تنبيه دوري يوم 15 من كل شهر ميلادي';
+
+  @override
+  String get settingsTariffAlertsTitle => 'إشعارات الشرائح والترشيد';
+
+  @override
+  String get settingsTariffAlertsDescription => 'تنبيه عند اقتراب القفز لشريحة أعلى';
+
+  @override
+  String get settingsAboutTitle => 'عن التطبيق والدعم القانوني';
+
+  @override
+  String get settingsDisclaimerTitle => 'إخلاء مسؤولية رسمي:';
+
+  @override
+  String get settingsDisclaimerBody =>
+      'هذا التطبيق أداة حسابية استرشادية مستقلة لمساعدة المستهلك، ولا يتبع رسمياً الشركة القابضة لكهرباء مصر أو مرفق الكهرباء (جهاز تنظيم مرفق الكهرباء وحماية المستهلك).';
+
+  @override
+  String get settingsPrivacyTerms => 'سياسة الخصوصية وشروط الاستخدام';
+
+  @override
+  String get settingsHelpSupport => 'المساعدة والدعم الفني';
+
+  @override
+  String get settingsHelpSupportDescription => 'الأسئلة الشائعة، التواصل مع فريق العمل';
+
+  @override
+  String get settingsLogout => 'تسجيل الخروج';
+
+  @override
+  String get settingsDeleteAccount => 'حذف الحساب والبيانات المسجلة نهائياً';
+
+  @override
+  String get settingsDarkModeActive => 'الوضع الداكن نشط';
+
+  @override
+  String get settingsSystemModeActive => 'يتبع مظهر الجهاز';
+
+  @override
+  String get settingsLoadError => 'تعذر تحميل بيانات الإعدادات. حاول مرة أخرى لاحقاً.';
 }
 
 /// The translations for Arabic, as used in Egypt (`ar_EG`).
@@ -3294,4 +3439,149 @@ class AppLocalizationsArEg extends AppLocalizationsAr {
 
   @override
   String get appliancesLoadError => 'تعذر تحميل الأجهزة. حاول مرة أخرى لاحقاً.';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get settingsSubtitle => 'تخصيص الحساب وتفضيلات التطبيق';
+
+  @override
+  String get settingsNotificationsAction => 'الإشعارات';
+
+  @override
+  String get settingsProfileVerified => 'حساب شخصي موثق';
+
+  @override
+  String get settingsEditProfile => 'تعديل الملف الشخصي';
+
+  @override
+  String get settingsDefaultMeterLabel => 'العداد الافتراضي';
+
+  @override
+  String get settingsDefaultMeterName => 'عداد الشقة الرئيسي';
+
+  @override
+  String get settingsBillingSystemLabel => 'نظام الفاتورة';
+
+  @override
+  String get settingsBillingSystemValue => 'دفع شهري مؤجل';
+
+  @override
+  String get settingsAccountPreferencesTitle => 'تفضيلات الحساب والبيانات';
+
+  @override
+  String get settingsLinkedMeters => 'إدارة العدادات المرتبطة';
+
+  @override
+  String settingsMeterSummary(String meterNumber) {
+    return 'عداد الشقة الرئيسي - $meterNumber';
+  }
+
+  @override
+  String get settingsActiveMeter => 'عداد نشط';
+
+  @override
+  String get settingsTariffTitle => 'تعريفة وشرائح الكهرباء';
+
+  @override
+  String settingsTariffSummary(String period) {
+    return 'التعريفة المنزلية الرسمية $period';
+  }
+
+  @override
+  String settingsTariffTier(int tier) {
+    return 'الشريحة $tier';
+  }
+
+  @override
+  String get settingsAppearanceLanguageTitle => 'المظهر واللغة';
+
+  @override
+  String get settingsAppearanceMode => 'وضع المظهر';
+
+  @override
+  String get settingsLightModeActive => 'الوضع الفاتح نشط';
+
+  @override
+  String get settingsAppearanceLight => 'فاتح';
+
+  @override
+  String get settingsAppearanceDark => 'داكن';
+
+  @override
+  String get settingsAppearanceSystem => 'تلقائي';
+
+  @override
+  String get settingsLanguageLabel => 'لغة التطبيق';
+
+  @override
+  String get settingsLanguageDescription => 'واجهة النظام كاملة';
+
+  @override
+  String get settingsLanguageArabicEgypt => 'العربية (مصر)';
+
+  @override
+  String get settingsLanguageEnglishUs => 'الإنجليزية (الولايات المتحدة)';
+
+  @override
+  String get settingsCurrencyDigitsTitle => 'تنسيق العملة والأرقام';
+
+  @override
+  String get settingsCurrencyDigitsValue => 'الجنيه المصري (ج.م) - أرقام عربية غربية';
+
+  @override
+  String get settingsNotificationsTitle => 'الإشعارات والتنبيهات الذكية';
+
+  @override
+  String get settingsBudgetAlertTitle => 'تنبيهات تجاوز الميزانية';
+
+  @override
+  String get settingsBudgetAlertDescription => 'إشعار عند بلوغ 80% و 100% من الحد المحدد';
+
+  @override
+  String get settingsReadingReminderTitle => 'تذكير تسجيل القراءة الشهرية';
+
+  @override
+  String get settingsReadingReminderDescription => 'تنبيه دوري يوم 15 من كل شهر ميلادي';
+
+  @override
+  String get settingsTariffAlertsTitle => 'إشعارات الشرائح والترشيد';
+
+  @override
+  String get settingsTariffAlertsDescription => 'تنبيه عند اقتراب القفز لشريحة أعلى';
+
+  @override
+  String get settingsAboutTitle => 'عن التطبيق والدعم القانوني';
+
+  @override
+  String get settingsDisclaimerTitle => 'إخلاء مسؤولية رسمي:';
+
+  @override
+  String get settingsDisclaimerBody =>
+      'هذا التطبيق أداة حسابية استرشادية مستقلة لمساعدة المستهلك، ولا يتبع رسمياً الشركة القابضة لكهرباء مصر أو مرفق الكهرباء (جهاز تنظيم مرفق الكهرباء وحماية المستهلك).';
+
+  @override
+  String get settingsPrivacyTerms => 'سياسة الخصوصية وشروط الاستخدام';
+
+  @override
+  String get settingsHelpSupport => 'المساعدة والدعم الفني';
+
+  @override
+  String get settingsHelpSupportDescription => 'الأسئلة الشائعة، التواصل مع فريق العمل';
+
+  @override
+  String get settingsLogout => 'تسجيل الخروج';
+
+  @override
+  String get settingsDeleteAccount => 'حذف الحساب والبيانات المسجلة نهائياً';
+
+  @override
+  String get settingsDarkModeActive => 'الوضع الداكن نشط';
+
+  @override
+  String get settingsSystemModeActive => 'بيتبع مظهر الجهاز';
+
+  @override
+  String get settingsLoadError => 'تعذر تحميل بيانات الإعدادات. حاول مرة أخرى لاحقاً.';
 }

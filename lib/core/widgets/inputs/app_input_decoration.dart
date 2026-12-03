@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
 import '../../theme/app_shape_tokens.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 /// Shared field decoration so wrappers keep identical dimensions and states.
 abstract final class AppInputDecoration {
@@ -23,7 +24,7 @@ abstract final class AppInputDecoration {
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: AppColors.surfaceContainerLowest,
+      fillColor: AppColorPalette.of(context).surfaceContainerLowest,
       isDense: false,
       constraints: const BoxConstraints(minHeight: 52),
       contentPadding: const EdgeInsets.symmetric(
@@ -31,23 +32,29 @@ abstract final class AppInputDecoration {
         vertical: AppSpacing.small,
       ),
       hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-        color: AppColors.outlineVariant,
+        color: AppColorPalette.of(context).outlineVariant,
       ),
       border: OutlineInputBorder(
         borderRadius: borderRadius,
-        borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+        borderSide: BorderSide(
+          color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.6),
+        ),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: borderRadius,
-        borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+        borderSide: BorderSide(
+          color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.6),
+        ),
       ),
       disabledBorder: OutlineInputBorder(
         borderRadius: borderRadius,
-        borderSide: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.3)),
+        borderSide: BorderSide(
+          color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3),
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: borderRadius,
-        borderSide: BorderSide(color: AppColors.secondary, width: 2),
+        borderSide: BorderSide(color: AppColorPalette.of(context).secondary, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: borderRadius,

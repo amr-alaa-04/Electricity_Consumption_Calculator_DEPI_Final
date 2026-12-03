@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
 import '../../theme/app_shape_tokens.dart';
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 /// Tinted icon container used to identify actions and content categories.
 class AppIconTile extends StatelessWidget {
@@ -10,7 +10,7 @@ class AppIconTile extends StatelessWidget {
     this.size = 40,
     this.iconSize = 20,
     this.backgroundColor,
-    this.iconColor = AppColors.secondary,
+    this.iconColor,
     this.borderRadius = const BorderRadius.all(AppShapeTokens.medium),
     this.onTap,
     this.semanticLabel,
@@ -22,7 +22,7 @@ class AppIconTile extends StatelessWidget {
   final double size;
   final double iconSize;
   final Color? backgroundColor;
-  final Color iconColor;
+  final Color? iconColor;
   final BorderRadius borderRadius;
   final VoidCallback? onTap;
   final String? semanticLabel;
@@ -30,7 +30,7 @@ class AppIconTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveBackgroundColor =
-        backgroundColor ?? AppColors.secondaryContainer.withValues(alpha: 0.4);
+        backgroundColor ?? AppColorPalette.of(context).secondaryContainer.withValues(alpha: 0.4);
 
     return Semantics(
       label: semanticLabel,
@@ -44,7 +44,11 @@ class AppIconTile extends StatelessWidget {
           child: SizedBox.square(
             dimension: size,
             child: Center(
-              child: Icon(icon, size: iconSize, color: iconColor),
+              child: Icon(
+                icon,
+                size: iconSize,
+                color: iconColor ?? AppColorPalette.of(context).secondary,
+              ),
             ),
           ),
         ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/navigation/app_bottom_navigation_bar.dart';
@@ -17,6 +16,8 @@ import 'widgets/bill_breakdown_header.dart';
 import 'widgets/bill_tariff_tier_card.dart';
 import 'widgets/bill_fees_breakdown.dart';
 import 'widgets/bill_breakdown_actions.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class BillBreakdownScreen extends StatelessWidget {
   const BillBreakdownScreen({
@@ -38,7 +39,7 @@ class BillBreakdownScreen extends StatelessWidget {
 
     return Scaffold(
       key: const ValueKey('bill-breakdown-screen'),
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColorPalette.of(context).background,
       body: SafeArea(
         bottom: false,
         child: Center(
@@ -69,7 +70,7 @@ class BillBreakdownScreen extends StatelessWidget {
                         const SizedBox(height: AppSpacing.medium),
                         BillSavingInsight(l10n: l10n, data: savingInsight),
                         const SizedBox(height: AppSpacing.large),
-                        _buildTariffBreakdown(l10n),
+                        _buildTariffBreakdown(context, l10n),
                         const SizedBox(height: AppSpacing.medium),
                         BillFeesBreakdown(
                           l10n: l10n,
@@ -108,24 +109,24 @@ class BillBreakdownScreen extends StatelessWidget {
             currentIndex: 2,
             destinations: [
               NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home),
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
                 label: l10n.homeNavHome,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.speed),
+                icon: Icon(Icons.speed),
                 label: l10n.homeNavReadings,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.analytics),
+                icon: Icon(Icons.analytics),
                 label: l10n.homeNavAnalytics,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.kitchen_outlined),
+                icon: Icon(Icons.kitchen_outlined),
                 label: l10n.homeNavAppliances,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.settings_outlined),
+                icon: Icon(Icons.settings_outlined),
                 label: l10n.homeNavSettings,
               ),
             ],
@@ -136,6 +137,10 @@ class BillBreakdownScreen extends StatelessWidget {
                 context.go('/reading-history');
               } else if (index == 2) {
                 context.go('/analytics');
+              } else if (index == 3) {
+                context.go('/appliances');
+              } else if (index == 4) {
+                context.go('/settings');
               }
             },
           ),
@@ -144,14 +149,14 @@ class BillBreakdownScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTariffBreakdown(AppLocalizations l10n) => Column(
+  Widget _buildTariffBreakdown(BuildContext context, AppLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.micro),
         child: Row(
           children: [
-            const Icon(Icons.stacked_line_chart, color: AppColors.secondary),
+            Icon(Icons.stacked_line_chart, color: AppColorPalette.of(context).secondary),
             const SizedBox(width: AppSpacing.small - AppSpacing.micro),
             Expanded(
               child: Text(
@@ -159,14 +164,14 @@ class BillBreakdownScreen extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.textTheme.headlineMedium?.copyWith(
-                  color: AppColors.primary,
+                  color: AppColorPalette.of(context).primary,
                 ),
               ),
             ),
             const SizedBox(width: AppSpacing.small),
             DecoratedBox(
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainer,
+                color: AppColorPalette.of(context).surfaceContainer,
                 borderRadius: const BorderRadius.all(AppShapeTokens.pill),
               ),
               child: Padding(
@@ -177,7 +182,7 @@ class BillBreakdownScreen extends StatelessWidget {
                 child: Text(
                   l10n.billBreakdownTariffSimulationLabel,
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColors.onSurfaceVariant,
+                    color: AppColorPalette.of(context).onSurfaceVariant,
                   ),
                 ),
               ),

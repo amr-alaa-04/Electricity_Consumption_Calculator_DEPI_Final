@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../data/home_dashboard_demo_data.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class HomeTrendCard extends StatefulWidget {
   const HomeTrendCard({required this.l10n, super.key});
@@ -37,12 +38,14 @@ class _HomeTrendCardState extends State<HomeTrendCard> {
                   Text(
                     l10n.homeConsumptionRate,
                     style: AppTypography.textTheme.headlineSmall?.copyWith(
-                      color: AppColors.primary,
+                      color: AppColorPalette.of(context).primary,
                     ),
                   ),
                   Text(
                     l10n.homeLastSevenDays,
-                    style: AppTypography.textTheme.bodySmall?.copyWith(color: AppColors.outline),
+                    style: AppTypography.textTheme.bodySmall?.copyWith(
+                      color: AppColorPalette.of(context).outline,
+                    ),
                   ),
                 ],
               );
@@ -76,7 +79,7 @@ class _HomeTrendCardState extends State<HomeTrendCard> {
   Widget _trendFilters(AppLocalizations l10n) => Container(
     padding: const EdgeInsets.all(AppSpacing.micro),
     decoration: BoxDecoration(
-      color: AppColors.surfaceContainerHigh,
+      color: AppColorPalette.of(context).surfaceContainerHigh,
       borderRadius: const BorderRadius.all(AppShapeTokens.medium),
     ),
     child: Row(
@@ -97,8 +100,12 @@ class _HomeTrendCardState extends State<HomeTrendCard> {
       style: TextButton.styleFrom(
         minimumSize: const Size(0, 38),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.micro),
-        foregroundColor: selected ? AppColors.primary : AppColors.onSurfaceVariant,
-        backgroundColor: selected ? AppColors.surfaceContainerLowest : Colors.transparent,
+        foregroundColor: selected
+            ? AppColorPalette.of(context).primary
+            : AppColorPalette.of(context).onSurfaceVariant,
+        backgroundColor: selected
+            ? AppColorPalette.of(context).surfaceContainerLowest
+            : Colors.transparent,
         textStyle: AppTypography.textTheme.labelSmall?.copyWith(
           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
         ),
@@ -141,8 +148,8 @@ class _HomeTrendCardState extends State<HomeTrendCard> {
                           points[index].value,
                           style: AppTypography.textTheme.labelSmall?.copyWith(
                             color: index == points.length - 1
-                                ? AppColors.primary
-                                : AppColors.outline,
+                                ? AppColorPalette.of(context).primary
+                                : AppColorPalette.of(context).outline,
                             fontWeight: index == points.length - 1 ? FontWeight.w700 : null,
                           ),
                         ),
@@ -156,8 +163,10 @@ class _HomeTrendCardState extends State<HomeTrendCard> {
                           height: points[index].barHeight,
                           decoration: BoxDecoration(
                             color: index == points.length - 1
-                                ? AppColors.primary
-                                : AppColors.secondaryFixedDim.withValues(alpha: 0.75),
+                                ? AppColorPalette.of(context).primary
+                                : AppColorPalette.of(
+                                    context,
+                                  ).secondaryFixedDim.withValues(alpha: 0.75),
                             borderRadius: const BorderRadius.vertical(
                               top: AppShapeTokens.standard,
                             ),
@@ -174,8 +183,8 @@ class _HomeTrendCardState extends State<HomeTrendCard> {
                           maxLines: 1,
                           style: AppTypography.textTheme.labelSmall?.copyWith(
                             color: index == points.length - 1
-                                ? AppColors.primary
-                                : AppColors.onSurfaceVariant,
+                                ? AppColorPalette.of(context).primary
+                                : AppColorPalette.of(context).onSurfaceVariant,
                             fontWeight: index == points.length - 1 ? FontWeight.w700 : null,
                           ),
                         ),

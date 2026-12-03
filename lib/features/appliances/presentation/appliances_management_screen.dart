@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
@@ -16,6 +15,8 @@ import 'widgets/appliance_category_filters.dart';
 import 'widgets/appliance_dashboard_summary_card.dart';
 import 'widgets/appliance_form_bottom_sheet.dart';
 import 'widgets/appliances_management_header.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class AppliancesManagementScreen extends ConsumerStatefulWidget {
   const AppliancesManagementScreen({super.key});
@@ -44,7 +45,7 @@ class _AppliancesManagementScreenState extends ConsumerState<AppliancesManagemen
 
     return Scaffold(
       key: const ValueKey('appliances-management-screen'),
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColorPalette.of(context).background,
       body: SafeArea(
         bottom: false,
         child: Center(
@@ -69,7 +70,7 @@ class _AppliancesManagementScreenState extends ConsumerState<AppliancesManagemen
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const CircularProgressIndicator(),
+                          CircularProgressIndicator(),
                           const SizedBox(height: AppSpacing.small),
                           Text(l10n.loading),
                         ],
@@ -83,7 +84,7 @@ class _AppliancesManagementScreenState extends ConsumerState<AppliancesManagemen
                           const SizedBox(height: AppSpacing.small),
                           TextButton.icon(
                             onPressed: () => ref.invalidate(appliancesProvider),
-                            icon: const Icon(Icons.refresh),
+                            icon: Icon(Icons.refresh),
                             label: Text(l10n.retry),
                           ),
                         ],
@@ -110,26 +111,26 @@ class _AppliancesManagementScreenState extends ConsumerState<AppliancesManagemen
             currentIndex: 3,
             destinations: [
               NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home),
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
                 label: l10n.homeNavHome,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.speed),
+                icon: Icon(Icons.speed),
                 label: l10n.homeNavReadings,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.analytics_outlined),
-                selectedIcon: const Icon(Icons.analytics),
+                icon: Icon(Icons.analytics_outlined),
+                selectedIcon: Icon(Icons.analytics),
                 label: l10n.homeNavAnalytics,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.kitchen_outlined),
-                selectedIcon: const Icon(Icons.kitchen),
+                icon: Icon(Icons.kitchen_outlined),
+                selectedIcon: Icon(Icons.kitchen),
                 label: l10n.homeNavAppliances,
               ),
               NavigationDestination(
-                icon: const Icon(Icons.settings_outlined),
+                icon: Icon(Icons.settings_outlined),
                 label: l10n.homeNavSettings,
               ),
             ],
@@ -137,6 +138,8 @@ class _AppliancesManagementScreenState extends ConsumerState<AppliancesManagemen
               if (index == 0) context.go('/main-home');
               if (index == 1) context.go('/reading-history');
               if (index == 2) context.go('/analytics');
+              if (index == 3) context.go('/appliances');
+              if (index == 4) context.go('/settings');
             },
           ),
         ),
@@ -208,11 +211,11 @@ class _AppliancesContent extends StatelessWidget {
                 key: const ValueKey('appliances-add-cta'),
                 onPressed: onAddPressed,
                 expand: true,
-                leadingIcon: const Icon(Icons.add_circle_outline),
+                leadingIcon: Icon(Icons.add_circle_outline),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.onPrimary,
+                  backgroundColor: AppColorPalette.of(context).primary,
+                  foregroundColor: AppColorPalette.of(context).onPrimary,
                   shape: const RoundedRectangleBorder(
                     borderRadius: BorderRadius.all(AppShapeTokens.large),
                   ),
@@ -246,7 +249,7 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.electrical_services_outlined, size: 40),
+          Icon(Icons.electrical_services_outlined, size: 40),
           const SizedBox(height: AppSpacing.small),
           Text(
             l10n.appliancesEmptyTitle,

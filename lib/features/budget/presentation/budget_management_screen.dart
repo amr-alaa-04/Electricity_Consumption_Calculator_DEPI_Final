@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../budget_providers.dart';
@@ -15,6 +14,8 @@ import 'widgets/budget_settings_section.dart';
 import 'widgets/budget_spending_note.dart';
 import 'widgets/budget_status_card.dart';
 import 'widgets/budget_household_savings_tip_card.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class BudgetManagementScreen extends ConsumerStatefulWidget {
   const BudgetManagementScreen({super.key});
@@ -36,13 +37,13 @@ class _BudgetManagementScreenState extends ConsumerState<BudgetManagementScreen>
 
     return Scaffold(
       key: const ValueKey('budget-management-screen'),
-      backgroundColor: AppColors.surfaceContainerLow,
+      backgroundColor: AppColorPalette.of(context).surfaceContainerLow,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
             child: ColoredBox(
-              color: AppColors.surfaceContainerLowest,
+              color: AppColorPalette.of(context).surfaceContainerLowest,
               child: budget.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (_, _) => Center(child: Text(l10n.budgetLoadError)),

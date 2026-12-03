@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
@@ -11,6 +10,8 @@ import 'inline_icon_label.dart';
 import 'onboarding_scanner_corners.dart';
 import 'onboarding_status_dot.dart';
 import 'onboarding_step_indicator.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class OnboardingTrackElectricityScreen extends StatelessWidget {
   const OnboardingTrackElectricityScreen({super.key});
@@ -22,7 +23,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColorPalette.of(context).background,
       body: SafeArea(
         child: Column(
           children: [
@@ -47,7 +48,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                           l10n.onboardingTrackTitle,
                           textAlign: TextAlign.start,
                           style: AppTypography.headlineLargeMobile.copyWith(
-                            color: AppColors.primary,
+                            color: AppColorPalette.of(context).primary,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.small),
@@ -55,12 +56,12 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                           l10n.onboardingTrackDescription,
                           textAlign: TextAlign.start,
                           style: AppTypography.textTheme.bodyMedium?.copyWith(
-                            color: AppColors.onSurfaceVariant,
+                            color: AppColorPalette.of(context).onSurfaceVariant,
                             height: 1.55,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.medium),
-                        _buildFeatureCards(l10n),
+                        _buildFeatureCards(context, l10n),
                       ],
                     ),
                   ),
@@ -91,15 +92,15 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerHighest,
+                  color: AppColorPalette.of(context).surfaceContainerHighest,
                   borderRadius: const BorderRadius.all(AppShapeTokens.medium),
                   border: Border.all(
-                    color: AppColors.outlineVariant.withValues(alpha: 0.3),
+                    color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3),
                   ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.bolt,
-                  color: AppColors.primaryContainer,
+                  color: AppColorPalette.of(context).primaryContainer,
                   size: 21,
                 ),
               ),
@@ -110,7 +111,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.textTheme.headlineSmall?.copyWith(
-                    color: AppColors.primary,
+                    color: AppColorPalette.of(context).primary,
                   ),
                 ),
               ),
@@ -122,7 +123,10 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.medium,
                   ),
-                  foregroundColor: AppColors.primary,
+                  foregroundColor: AppColorPalette.of(context).primary,
+                  disabledForegroundColor: Theme.of(context).brightness == Brightness.dark
+                      ? AppColorPalette.of(context).buttonDisabledForeground
+                      : null,
                   shape: const RoundedRectangleBorder(
                     borderRadius: BorderRadius.all(AppShapeTokens.pill),
                   ),
@@ -135,7 +139,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                   children: [
                     Text(l10n.onboardingSkip),
                     const SizedBox(width: AppSpacing.micro),
-                    const Icon(Icons.chevron_right, size: 18),
+                    Icon(Icons.chevron_right, size: 18),
                   ],
                 ),
               ),
@@ -155,7 +159,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: AppTypography.textTheme.labelMedium?.copyWith(
-        color: AppColors.onSurfaceVariant,
+        color: AppColorPalette.of(context).onSurfaceVariant,
       ),
     );
     final meterReading = FittedBox(
@@ -171,14 +175,14 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
             Text(
               OnboardingDemoData.meterReading,
               style: AppTypography.currencyDisplayMobile.copyWith(
-                color: AppColors.primary,
+                color: AppColorPalette.of(context).primary,
               ),
             ),
             const SizedBox(width: AppSpacing.micro),
             Text(
               'kWh',
               style: AppTypography.textTheme.labelSmall?.copyWith(
-                color: AppColors.onSurfaceVariant,
+                color: AppColorPalette.of(context).onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -190,14 +194,14 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.medium),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: AppColorPalette.of(context).surfaceContainerLowest,
         borderRadius: const BorderRadius.all(AppShapeTokens.large),
         border: Border.all(
-          color: AppColors.outlineVariant.withValues(alpha: 0.3),
+          color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3),
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.08),
+            color: AppColorPalette.of(context).primary.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -218,7 +222,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.textTheme.labelSmall?.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          color: AppColorPalette.of(context).onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -232,23 +236,23 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                   vertical: AppSpacing.micro,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
+                  color: AppColorPalette.of(context).surfaceContainerLow,
                   borderRadius: const BorderRadius.all(AppShapeTokens.pill),
-                  border: Border.all(color: AppColors.primaryFixed),
+                  border: Border.all(color: AppColorPalette.of(context).primaryFixed),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.verified,
-                      color: AppColors.secondary,
+                      color: AppColorPalette.of(context).secondary,
                       size: 16,
                     ),
                     const SizedBox(width: AppSpacing.micro),
                     Text(
                       l10n.onboardingAccuracy,
                       style: AppTypography.textTheme.labelSmall?.copyWith(
-                        color: AppColors.secondary,
+                        color: AppColorPalette.of(context).secondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -257,17 +261,17 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
               ),
             ],
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpacing.small),
-            child: Divider(height: 1, color: AppColors.outlineVariant),
+            child: Divider(height: 1, color: AppColorPalette.of(context).outlineVariant),
           ),
           Container(
             padding: const EdgeInsets.all(AppSpacing.medium),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow.withValues(alpha: 0.7),
+              color: AppColorPalette.of(context).surfaceContainerLow.withValues(alpha: 0.7),
               borderRadius: const BorderRadius.all(AppShapeTokens.medium),
               border: Border.all(
-                color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.6),
               ),
             ),
             child: Stack(
@@ -281,12 +285,12 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                         vertical: AppSpacing.medium,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLowest,
+                        color: AppColorPalette.of(context).surfaceContainerLowest,
                         borderRadius: const BorderRadius.all(
                           AppShapeTokens.standard,
                         ),
                         border: Border.all(
-                          color: AppColors.outlineVariant.withValues(
+                          color: AppColorPalette.of(context).outlineVariant.withValues(
                             alpha: 0.4,
                           ),
                         ),
@@ -299,9 +303,9 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.speed,
-                                      color: AppColors.primary,
+                                      color: AppColorPalette.of(context).primary,
                                       size: 22,
                                     ),
                                     const SizedBox(width: AppSpacing.small),
@@ -319,9 +323,9 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
 
                           return Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.speed,
-                                color: AppColors.primary,
+                                color: AppColorPalette.of(context).primary,
                                 size: 22,
                               ),
                               const SizedBox(width: AppSpacing.small),
@@ -340,14 +344,14 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                           child: InlineIconLabel(
                             icon: Icons.photo_camera_outlined,
                             label: l10n.onboardingAutoRecognition,
-                            color: AppColors.onSurfaceVariant,
+                            color: AppColorPalette.of(context).onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.small),
                         InlineIconLabel(
                           icon: Icons.check_circle,
                           label: l10n.onboardingCaptured,
-                          color: AppColors.secondary,
+                          color: AppColorPalette.of(context).secondary,
                         ),
                       ],
                     ),
@@ -361,16 +365,16 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                     child: Container(
                       height: 2,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           colors: [
                             Colors.transparent,
-                            AppColors.secondary,
+                            AppColorPalette.of(context).secondary,
                             Colors.transparent,
                           ],
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.secondary.withValues(alpha: 0.5),
+                            color: AppColorPalette.of(context).secondary.withValues(alpha: 0.5),
                             blurRadius: 8,
                           ),
                         ],
@@ -384,8 +388,8 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.small),
           Container(
             padding: const EdgeInsets.all(AppSpacing.small),
-            decoration: const BoxDecoration(
-              color: AppColors.primaryContainer,
+            decoration: BoxDecoration(
+              color: AppColorPalette.of(context).primaryContainer,
               borderRadius: BorderRadius.all(AppShapeTokens.medium),
             ),
             child: Row(
@@ -394,16 +398,16 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLowest.withValues(
+                    color: AppColorPalette.of(context).surfaceContainerLowest.withValues(
                       alpha: 0.15,
                     ),
                     borderRadius: const BorderRadius.all(
                       AppShapeTokens.standard,
                     ),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.equalizer,
-                    color: AppColors.secondaryContainer,
+                    color: AppColorPalette.of(context).secondaryContainer,
                     size: 19,
                   ),
                 ),
@@ -415,17 +419,17 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                       Text(
                         l10n.onboardingTierInstant,
                         style: AppTypography.textTheme.labelSmall?.copyWith(
-                          color: AppColors.onPrimaryContainer,
+                          color: AppColorPalette.of(context).onPrimaryContainer,
                         ),
                       ),
                       Text(
-                      l10n.onboardingTierExampleTemplate(
-                        OnboardingDemoData.exampleTierLimitKwh,
-                      ),
+                        l10n.onboardingTierExampleTemplate(
+                          OnboardingDemoData.exampleTierLimitKwh,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.textTheme.labelMedium?.copyWith(
-                          color: AppColors.onPrimary,
+                          color: AppColorPalette.of(context).onPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -435,16 +439,16 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.textTheme.labelSmall?.copyWith(
-                          color: AppColors.onPrimaryContainer,
+                          color: AppColorPalette.of(context).onPrimaryContainer,
                         ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: AppSpacing.small),
-                const Icon(
+                Icon(
                   Icons.trending_up,
-                  color: AppColors.secondaryContainer,
+                  color: AppColorPalette.of(context).secondaryContainer,
                   size: 22,
                 ),
               ],
@@ -455,7 +459,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildFeatureCards(AppLocalizations l10n) {
+  Widget _buildFeatureCards(BuildContext context, AppLocalizations l10n) {
     final features = [
       (
         Icons.document_scanner_outlined,
@@ -481,14 +485,14 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: AppSpacing.small),
             padding: const EdgeInsets.all(AppSpacing.small),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLowest,
+              color: AppColorPalette.of(context).surfaceContainerLowest,
               borderRadius: const BorderRadius.all(AppShapeTokens.medium),
               border: Border.all(
-                color: AppColors.outlineVariant.withValues(alpha: 0.3),
+                color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3),
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.04),
+                  color: AppColorPalette.of(context).primary.withValues(alpha: 0.04),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -500,14 +504,14 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: AppColors.secondaryContainer.withValues(
+                    color: AppColorPalette.of(context).secondaryContainer.withValues(
                       alpha: 0.4,
                     ),
                     borderRadius: const BorderRadius.all(
                       AppShapeTokens.standard,
                     ),
                   ),
-                  child: Icon(icon, color: AppColors.secondary, size: 22),
+                  child: Icon(icon, color: AppColorPalette.of(context).secondary, size: 22),
                 ),
                 const SizedBox(width: AppSpacing.small),
                 Expanded(
@@ -517,7 +521,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                       Text(
                         title,
                         style: AppTypography.textTheme.labelMedium?.copyWith(
-                          color: AppColors.onSurface,
+                          color: AppColorPalette.of(context).onSurface,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -525,7 +529,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                       Text(
                         description,
                         style: AppTypography.textTheme.labelSmall?.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          color: AppColorPalette.of(context).onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -559,7 +563,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                     child: Text(
                       l10n.onboardingStepCount(1, 4),
                       style: AppTypography.textTheme.labelSmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: AppColorPalette.of(context).onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -578,7 +582,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                       l10n.onboardingAccuracyLabel,
                       textAlign: TextAlign.end,
                       style: AppTypography.textTheme.labelSmall?.copyWith(
-                        color: AppColors.secondary,
+                        color: AppColorPalette.of(context).secondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -590,19 +594,19 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                 key: const ValueKey('onboarding-next'),
                 expand: true,
                 onPressed: () => context.go('/onboarding/calculate-your-bill'),
-                trailingIcon: const Icon(Icons.arrow_forward, size: 22),
+                trailingIcon: Icon(Icons.arrow_forward, size: 22),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 64),
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.medium,
                   ),
-                  backgroundColor: AppColors.primaryContainer,
-                  foregroundColor: AppColors.onPrimary,
+                  backgroundColor: AppColorPalette.of(context).primaryContainer,
+                  foregroundColor: AppColorPalette.of(context).onPrimary,
                   shape: const RoundedRectangleBorder(
                     borderRadius: BorderRadius.all(AppShapeTokens.large),
                   ),
                   elevation: 4,
-                  shadowColor: AppColors.primary.withValues(alpha: 0.18),
+                  shadowColor: AppColorPalette.of(context).primary.withValues(alpha: 0.18),
                   textStyle: AppTypography.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),

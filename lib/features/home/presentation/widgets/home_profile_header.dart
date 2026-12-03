@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class HomeProfileHeader extends StatelessWidget {
   const HomeProfileHeader({required this.l10n, super.key});
@@ -20,14 +21,17 @@ class HomeProfileHeader extends StatelessWidget {
             height: 48,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.surfaceContainer,
-              border: Border.all(color: AppColors.secondary.withValues(alpha: 0.35), width: 2),
+              color: AppColorPalette.of(context).surfaceContainer,
+              border: Border.all(
+                color: AppColorPalette.of(context).secondary.withValues(alpha: 0.35),
+                width: 2,
+              ),
             ),
             child: Center(
               child: Text(
                 l10n.homeAvatarInitials,
                 style: AppTypography.textTheme.labelLarge?.copyWith(
-                  color: AppColors.primary,
+                  color: AppColorPalette.of(context).primary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -46,12 +50,12 @@ class HomeProfileHeader extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.textTheme.headlineSmall?.copyWith(
-                          color: AppColors.onSurface,
+                          color: AppColorPalette.of(context).onSurface,
                         ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.micro),
-                    const Icon(Icons.verified, color: AppColors.secondary, size: 16),
+                    Icon(Icons.verified, color: AppColorPalette.of(context).secondary, size: 16),
                   ],
                 ),
                 Text(
@@ -59,7 +63,7 @@ class HomeProfileHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.textTheme.labelMedium?.copyWith(
-                    color: AppColors.outline,
+                    color: AppColorPalette.of(context).outline,
                   ),
                 ),
               ],
@@ -69,8 +73,10 @@ class HomeProfileHeader extends StatelessWidget {
       );
       final meterBadge = DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainer,
-          border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.3)),
+          color: AppColorPalette.of(context).surfaceContainer,
+          border: Border.all(
+            color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3),
+          ),
           borderRadius: const BorderRadius.all(AppShapeTokens.pill),
         ),
         child: Padding(
@@ -81,12 +87,12 @@ class HomeProfileHeader extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.speed, color: AppColors.secondary, size: 16),
+              Icon(Icons.speed, color: AppColorPalette.of(context).secondary, size: 16),
               const SizedBox(width: AppSpacing.micro),
               Text(
                 l10n.homeSmartMeter,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.secondary,
+                  color: AppColorPalette.of(context).secondary,
                 ),
               ),
             ],

@@ -1,13 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../services/reading_speech_service.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 enum _VoiceLanguage { arabic, english }
 
@@ -201,7 +202,7 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.mic_none, color: AppColors.primary, size: 24),
+              Icon(Icons.mic_none, color: AppColorPalette.of(context).primary, size: 24),
               const SizedBox(width: AppSpacing.small),
               Expanded(
                 child: Column(
@@ -210,14 +211,14 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
                     Text(
                       l10n.readingsVoiceTitle,
                       style: AppTypography.textTheme.titleLarge?.copyWith(
-                        color: AppColors.primary,
+                        color: AppColorPalette.of(context).primary,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.micro),
                     Text(
                       l10n.readingsVoicePrompt,
                       style: AppTypography.textTheme.bodySmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: AppColorPalette.of(context).onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -262,7 +263,7 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
                 child: Text(
                   l10n.readingsVoiceListening,
                   style: AppTypography.textTheme.bodySmall?.copyWith(
-                    color: AppColors.primary,
+                    color: AppColorPalette.of(context).primary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -307,11 +308,11 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
 
   Widget _buildInitializingState() => Row(
     children: [
-      const SizedBox.square(
+      SizedBox.square(
         dimension: 20,
         child: CircularProgressIndicator(
           strokeWidth: 2,
-          color: AppColors.primary,
+          color: AppColorPalette.of(context).primary,
         ),
       ),
       const SizedBox(width: AppSpacing.small),
@@ -319,7 +320,7 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
         child: Text(
           widget.l10n.readingsVoiceInitializing,
           style: AppTypography.textTheme.bodyMedium?.copyWith(
-            color: AppColors.onSurfaceVariant,
+            color: AppColorPalette.of(context).onSurfaceVariant,
           ),
         ),
       ),
@@ -360,7 +361,9 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
   }) => Container(
     padding: const EdgeInsets.all(AppSpacing.small),
     decoration: BoxDecoration(
-      color: isError ? AppColors.errorContainer : AppColors.surfaceContainerLow,
+      color: isError
+          ? AppColorPalette.of(context).errorContainer
+          : AppColorPalette.of(context).surfaceContainerLow,
       borderRadius: const BorderRadius.all(AppShapeTokens.medium),
     ),
     child: Row(
@@ -369,14 +372,18 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
         Icon(
           icon,
           size: 18,
-          color: isError ? AppColors.error : AppColors.secondary,
+          color: isError
+              ? AppColorPalette.of(context).error
+              : AppColorPalette.of(context).secondary,
         ),
         const SizedBox(width: AppSpacing.small),
         Expanded(
           child: Text(
             message,
             style: AppTypography.textTheme.bodySmall?.copyWith(
-              color: isError ? AppColors.error : AppColors.onSurfaceVariant,
+              color: isError
+                  ? AppColorPalette.of(context).error
+                  : AppColorPalette.of(context).onSurfaceVariant,
             ),
           ),
         ),
@@ -404,16 +411,17 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
         minimumSize: const WidgetStatePropertyAll(Size.fromHeight(44)),
         textStyle: WidgetStatePropertyAll(AppTypography.textTheme.labelMedium),
         foregroundColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? AppColors.onPrimary : AppColors.primary,
+          (states) => states.contains(WidgetState.selected)
+              ? AppColorPalette.of(context).onPrimary
+              : AppColorPalette.of(context).primary,
         ),
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? AppColors.primary
-              : AppColors.surfaceContainerLowest,
+              ? AppColorPalette.of(context).primary
+              : AppColorPalette.of(context).surfaceContainerLowest,
         ),
         side: WidgetStatePropertyAll(
-          BorderSide(color: AppColors.secondary.withValues(alpha: 0.35)),
+          BorderSide(color: AppColorPalette.of(context).secondary.withValues(alpha: 0.35)),
         ),
         shape: const WidgetStatePropertyAll(
           RoundedRectangleBorder(
@@ -431,7 +439,7 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
       widget.l10n.readingsVoiceActiveLanguage(language, localeId),
       textAlign: TextAlign.start,
       style: AppTypography.textTheme.labelMedium?.copyWith(
-        color: AppColors.onSurfaceVariant,
+        color: AppColorPalette.of(context).onSurfaceVariant,
       ),
     ),
   );
@@ -442,7 +450,7 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
       Text(
         widget.l10n.readingsVoiceRecognizedText,
         style: AppTypography.textTheme.labelLarge?.copyWith(
-          color: AppColors.primary,
+          color: AppColorPalette.of(context).primary,
         ),
       ),
       const SizedBox(height: AppSpacing.micro),
@@ -454,14 +462,16 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
           width: double.infinity,
           padding: const EdgeInsets.all(AppSpacing.small),
           decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLow,
+            color: AppColorPalette.of(context).surfaceContainerLow,
             borderRadius: const BorderRadius.all(AppShapeTokens.medium),
           ),
           alignment: AlignmentDirectional.centerStart,
           child: Text(
             _recognizedText.isEmpty ? widget.l10n.readingsVoiceWaitingForText : _recognizedText,
             style: AppTypography.textTheme.bodyMedium?.copyWith(
-              color: _recognizedText.isEmpty ? AppColors.onSurfaceVariant : AppColors.onSurface,
+              color: _recognizedText.isEmpty
+                  ? AppColorPalette.of(context).onSurfaceVariant
+                  : AppColorPalette.of(context).onSurface,
             ),
           ),
         ),

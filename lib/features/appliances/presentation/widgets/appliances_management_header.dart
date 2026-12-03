@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
 import '../../../../core/widgets/buttons/app_icon_button.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class AppliancesManagementHeader extends StatelessWidget {
   const AppliancesManagementHeader({
@@ -28,10 +29,10 @@ class AppliancesManagementHeader extends StatelessWidget {
     child: Row(
       children: [
         AppIconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: Icon(Icons.arrow_back),
           tooltip: l10n.appliancesBack,
           onPressed: onBackPressed,
-          foregroundColor: AppColors.primary,
+          foregroundColor: AppColorPalette.of(context).primary,
         ),
         const SizedBox(width: AppSpacing.small),
         Expanded(
@@ -43,7 +44,7 @@ class AppliancesManagementHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.textTheme.headlineSmall?.copyWith(
-                  color: AppColors.primary,
+                  color: AppColorPalette.of(context).primary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -52,7 +53,7 @@ class AppliancesManagementHeader extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: AppColorPalette.of(context).onSurfaceVariant,
                 ),
               ),
             ],
@@ -62,12 +63,12 @@ class AppliancesManagementHeader extends StatelessWidget {
         AppButton(
           key: const ValueKey('appliances-header-add'),
           onPressed: onAddPressed,
-          leadingIcon: const Icon(Icons.add, size: 18),
+          leadingIcon: Icon(Icons.add, size: 18),
           style: FilledButton.styleFrom(
             minimumSize: const Size(0, 40),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small),
-            backgroundColor: AppColors.primaryContainer,
-            foregroundColor: AppColors.onPrimary,
+            backgroundColor: AppColorPalette.of(context).primaryContainer,
+            foregroundColor: AppColorPalette.of(context).onPrimary,
             elevation: 1,
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(AppShapeTokens.pill),

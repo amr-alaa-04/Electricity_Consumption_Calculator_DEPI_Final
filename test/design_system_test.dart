@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_colors.dart';
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 import 'package:electricity_consumption_calculator/core/theme/app_shape_tokens.dart';
 import 'package:electricity_consumption_calculator/core/theme/app_theme.dart';
 import 'package:electricity_consumption_calculator/core/theme/app_typography.dart';
@@ -11,6 +12,41 @@ import 'package:electricity_consumption_calculator/features/onboarding/presentat
 import 'package:electricity_consumption_calculator/main.dart';
 
 void main() {
+  test('dark theme uses the approved semantic palette consistently', () {
+    final palette = AppColorPalette.dark;
+    final scheme = AppTheme.dark.colorScheme;
+
+    expect(palette.background, const Color(0xFF17231E));
+    expect(palette.surfaceContainerLow, const Color(0xFF1F2D27));
+    expect(palette.surface, const Color(0xFF263831));
+    expect(palette.surfaceContainerHigh, const Color(0xFF30453D));
+    expect(palette.primary, const Color(0xFF92D4BA));
+    expect(palette.secondary, const Color(0xFF7ED7B8));
+    expect(palette.onSurface, const Color(0xFFE5F5EB));
+    expect(palette.onSurfaceVariant, const Color(0xFFB2C7BE));
+    expect(palette.outline, const Color(0xFF52635B));
+    expect(palette.success, const Color(0xFF62C58F));
+    expect(palette.warning, const Color(0xFFF2B84B));
+    expect(palette.error, const Color(0xFFFF8A80));
+    expect(palette.primaryFixed, const Color(0xFF92D4BA));
+    expect(palette.primaryFixedDim, const Color(0xFF92D4BA));
+    expect(palette.onPrimaryFixed, const Color(0xFF17231E));
+    expect(palette.onPrimaryFixedVariant, const Color(0xFF1F2D27));
+    expect(palette.secondaryFixed, const Color(0xFF7ED7B8));
+    expect(palette.secondaryFixedDim, const Color(0xFF7ED7B8));
+    expect(palette.onSecondaryFixed, const Color(0xFF17231E));
+    expect(palette.onSecondaryFixedVariant, const Color(0xFF1F2D27));
+    expect(palette.tertiaryFixed, const Color(0xFF30453D));
+    expect(palette.tertiaryFixedDim, const Color(0xFF263831));
+    expect(palette.onTertiaryFixed, const Color(0xFFE5F5EB));
+    expect(palette.onTertiaryFixedVariant, const Color(0xFFB2C7BE));
+    expect(scheme.primary, palette.primary);
+    expect(scheme.secondary, palette.secondary);
+    expect(scheme.surface, palette.surface);
+    expect(scheme.onSurface, palette.onSurface);
+    expect(AppTheme.light.scaffoldBackgroundColor, AppColors.background);
+  });
+
   test('design colors map explicitly to the Material 3 color scheme', () {
     final scheme = AppTheme.light.colorScheme;
 

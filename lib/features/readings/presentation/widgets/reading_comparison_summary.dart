@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ReadingComparisonSummary extends StatelessWidget {
   const ReadingComparisonSummary({
@@ -28,8 +29,10 @@ class ReadingComparisonSummary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.small),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow.withValues(alpha: 0.7),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.25)),
+        color: AppColorPalette.of(context).surfaceContainerLow.withValues(alpha: 0.7),
+        border: Border.all(
+          color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.25),
+        ),
         borderRadius: const BorderRadius.all(AppShapeTokens.medium),
       ),
       child: Column(
@@ -43,16 +46,16 @@ class ReadingComparisonSummary extends StatelessWidget {
               Text(
                 l10n.readingsPreviousReadingTemplate(previousDate),
                 style: AppTypography.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: AppColorPalette.of(context).onSurfaceVariant,
                 ),
               ),
               Text(
                 '$previousReading ${l10n.homeEnergyUnit}',
                 textDirection: TextDirection.ltr,
                 style: AppTypography.textTheme.titleLarge?.copyWith(
-                  color: AppColors.primary,
+                  color: AppColorPalette.of(context).primary,
                   fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                  fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
             ],
@@ -61,7 +64,7 @@ class ReadingComparisonSummary extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.small),
             child: Divider(
               height: 1,
-              color: AppColors.outlineVariant.withValues(alpha: 0.2),
+              color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.2),
             ),
           ),
           Wrap(
@@ -73,7 +76,7 @@ class ReadingComparisonSummary extends StatelessWidget {
               Text(
                 l10n.readingsConsumptionDifference,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: AppColorPalette.of(context).onSurfaceVariant,
                 ),
               ),
               Wrap(
@@ -81,20 +84,20 @@ class ReadingComparisonSummary extends StatelessWidget {
                 spacing: AppSpacing.micro,
                 runSpacing: AppSpacing.micro,
                 children: [
-                  const Icon(Icons.trending_up, size: 16, color: AppColors.secondary),
+                  Icon(Icons.trending_up, size: 16, color: AppColorPalette.of(context).secondary),
                   Text(
                     '$consumptionDifference ${l10n.homeEnergyUnit}',
                     textDirection: TextDirection.ltr,
                     style: AppTypography.textTheme.labelLarge?.copyWith(
-                      color: AppColors.secondary,
+                      color: AppColorPalette.of(context).secondary,
                       fontWeight: FontWeight.w700,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
                   Text(
                     l10n.readingsTierTemplate(consumptionTier),
                     style: AppTypography.textTheme.bodySmall?.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                      color: AppColorPalette.of(context).onSurfaceVariant,
                     ),
                   ),
                 ],

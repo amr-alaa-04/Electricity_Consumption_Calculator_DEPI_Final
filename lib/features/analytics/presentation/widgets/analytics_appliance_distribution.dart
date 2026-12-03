@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
@@ -10,6 +9,8 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/appliance_breakdown.dart';
 import '../../domain/entities/appliance_consumption.dart';
 import 'analytics_appliance_style.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class AnalyticsApplianceDistribution extends StatelessWidget {
   const AnalyticsApplianceDistribution({
@@ -40,7 +41,7 @@ class AnalyticsApplianceDistribution extends StatelessWidget {
                   Text(
                     l10n.analyticsApplianceDistributionTitle,
                     style: AppTypography.textTheme.headlineSmall?.copyWith(
-                      color: AppColors.primary,
+                      color: AppColorPalette.of(context).primary,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.micro),
@@ -49,7 +50,7 @@ class AnalyticsApplianceDistribution extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.textTheme.bodySmall?.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                      color: AppColorPalette.of(context).onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -58,7 +59,7 @@ class AnalyticsApplianceDistribution extends StatelessWidget {
             const SizedBox(width: AppSpacing.small),
             DecoratedBox(
               decoration: BoxDecoration(
-                color: AppColors.secondaryContainer.withValues(alpha: 0.6),
+                color: AppColorPalette.of(context).secondaryContainer.withValues(alpha: 0.6),
                 borderRadius: const BorderRadius.all(AppShapeTokens.pill),
               ),
               child: Padding(
@@ -71,7 +72,7 @@ class AnalyticsApplianceDistribution extends StatelessWidget {
                     breakdown.appliances.length,
                   ),
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColors.secondary,
+                    color: AppColorPalette.of(context).secondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -105,9 +106,11 @@ class _DistributionSummary extends StatelessWidget {
         appliances: breakdown.appliances,
       );
       final decoration = BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: AppColorPalette.of(context).surfaceContainerLow,
         borderRadius: const BorderRadius.all(AppShapeTokens.medium),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.2)),
+        border: Border.all(
+          color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.2),
+        ),
       );
 
       if (constraints.maxWidth < 280) {
@@ -160,7 +163,14 @@ class _DonutSummary extends StatelessWidget {
             CustomPaint(
               key: const ValueKey('analytics-appliance-donut'),
               size: const Size.square(112),
-              painter: _ApplianceDonutPainter(breakdown.appliances),
+              painter: _ApplianceDonutPainter(
+                breakdown.appliances,
+                AppColorPalette.of(context).surfaceContainerHigh,
+                [
+                  for (final appliance in breakdown.appliances)
+                    AnalyticsApplianceStyle.chartColor(context, appliance.type),
+                ],
+              ),
             ),
             Column(
               mainAxisSize: MainAxisSize.min,
@@ -168,16 +178,16 @@ class _DonutSummary extends StatelessWidget {
                 Text(
                   _formatWholeNumber(breakdown.totalMonthlyConsumptionKwh),
                   style: AppTypography.textTheme.headlineMedium?.copyWith(
-                    color: AppColors.primary,
+                    color: AppColorPalette.of(context).primary,
                     fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                    fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
                 Text(
                   l10n.analyticsMonthlyKwhUnit,
                   textAlign: TextAlign.center,
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColors.onSurfaceVariant,
+                    color: AppColorPalette.of(context).onSurfaceVariant,
                     fontSize: 9,
                   ),
                 ),
@@ -220,7 +230,7 @@ class _QuickLegendRow extends StatelessWidget {
         width: 10,
         height: 10,
         decoration: BoxDecoration(
-          color: AnalyticsApplianceStyle.chartColor(appliance.type),
+          color: AnalyticsApplianceStyle.chartColor(context, appliance.type),
           shape: BoxShape.circle,
         ),
       ),
@@ -231,7 +241,7 @@ class _QuickLegendRow extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTypography.textTheme.bodySmall?.copyWith(
-            color: AppColors.onSurface,
+            color: AppColorPalette.of(context).onSurface,
           ),
         ),
       ),
@@ -241,9 +251,9 @@ class _QuickLegendRow extends StatelessWidget {
           _formatWholeNumber(appliance.sharePercent),
         ),
         style: AppTypography.textTheme.labelMedium?.copyWith(
-          color: AppColors.primary,
+          color: AppColorPalette.of(context).primary,
           fontWeight: FontWeight.w700,
-          fontFeatures: const [FontFeature.tabularFigures()],
+          fontFeatures: [FontFeature.tabularFigures()],
         ),
       ),
     ],
@@ -251,9 +261,11 @@ class _QuickLegendRow extends StatelessWidget {
 }
 
 class _ApplianceDonutPainter extends CustomPainter {
-  const _ApplianceDonutPainter(this.appliances);
+  const _ApplianceDonutPainter(this.appliances, this.trackColor, this.colors);
 
   final List<ApplianceConsumption> appliances;
+  final Color trackColor;
+  final List<Color> colors;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -268,14 +280,15 @@ class _ApplianceDonutPainter extends CustomPainter {
       math.pi * 2,
       false,
       Paint()
-        ..color = AppColors.surfaceContainerHigh
+        ..color = trackColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth,
     );
 
     var startAngle = -math.pi / 2;
     const gap = 0.025;
-    for (final appliance in appliances) {
+    for (var index = 0; index < appliances.length; index++) {
+      final appliance = appliances[index];
       final sweepAngle = math.pi * 2 * appliance.sharePercent / 100;
       final visibleSweep = sweepAngle > gap ? sweepAngle - gap : 0.0;
       if (visibleSweep > 0) {
@@ -285,7 +298,7 @@ class _ApplianceDonutPainter extends CustomPainter {
           visibleSweep,
           false,
           Paint()
-            ..color = AnalyticsApplianceStyle.chartColor(appliance.type)
+            ..color = colors[index]
             ..style = PaintingStyle.stroke
             ..strokeCap = StrokeCap.round
             ..strokeWidth = strokeWidth,

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class HomeQuickActions extends StatelessWidget {
   const HomeQuickActions({
@@ -28,13 +29,17 @@ class HomeQuickActions extends StatelessWidget {
             Expanded(
               child: Text(
                 l10n.homeQuickActions,
-                style: AppTypography.textTheme.titleLarge?.copyWith(color: AppColors.primary),
+                style: AppTypography.textTheme.titleLarge?.copyWith(
+                  color: AppColorPalette.of(context).primary,
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.small),
             Text(
               l10n.homeMore,
-              style: AppTypography.textTheme.labelSmall?.copyWith(color: AppColors.secondary),
+              style: AppTypography.textTheme.labelSmall?.copyWith(
+                color: AppColorPalette.of(context).secondary,
+              ),
             ),
           ],
         ),
@@ -91,8 +96,8 @@ class _QuickAction extends StatelessWidget {
             icon: icon,
             size: 48,
             iconSize: 24,
-            backgroundColor: AppColors.surfaceContainer,
-            iconColor: AppColors.primary,
+            backgroundColor: AppColorPalette.of(context).surfaceContainer,
+            iconColor: AppColorPalette.of(context).primary,
             borderRadius: const BorderRadius.all(AppShapeTokens.large),
           ),
           const SizedBox(height: AppSpacing.small - AppSpacing.micro),
@@ -101,7 +106,9 @@ class _QuickAction extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: AppTypography.textTheme.labelSmall?.copyWith(color: AppColors.onSurface),
+            style: AppTypography.textTheme.labelSmall?.copyWith(
+              color: AppColorPalette.of(context).onSurface,
+            ),
           ),
         ],
       ),

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/budget_spending_metrics.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class BudgetMetricsCard extends StatelessWidget {
   const BudgetMetricsCard({
@@ -27,7 +28,7 @@ class BudgetMetricsCard extends StatelessWidget {
   Widget build(BuildContext context) => AppSurfaceCard(
     key: const ValueKey('budget-metrics-card'),
     padding: const EdgeInsets.all(AppSpacing.small),
-    backgroundColor: AppColors.surfaceContainerLow,
+    backgroundColor: AppColorPalette.of(context).surfaceContainerLow,
     borderRadius: const BorderRadius.all(AppShapeTokens.medium),
     elevation: 0,
     child: Row(
@@ -37,7 +38,7 @@ class BudgetMetricsCard extends StatelessWidget {
             label: l10n.budgetMetricCap,
             amount: budgetCapEgp,
             currency: l10n.budgetCurrencyUnit,
-            valueColor: AppColors.onSurface,
+            valueColor: AppColorPalette.of(context).onSurface,
           ),
         ),
         const SizedBox(width: AppSpacing.small),
@@ -49,7 +50,7 @@ class BudgetMetricsCard extends StatelessWidget {
               l10n.budgetCurrencyUnit,
               metrics.percentageConsumed,
             ),
-            valueColor: AppColors.primary,
+            valueColor: AppColorPalette.of(context).primary,
           ),
         ),
         const SizedBox(width: AppSpacing.small),
@@ -58,7 +59,9 @@ class BudgetMetricsCard extends StatelessWidget {
             label: isOverBudget ? l10n.budgetMetricOverrun : l10n.budgetMetricAvailable,
             amount: availableAmountEgp,
             currency: l10n.budgetCurrencyUnit,
-            valueColor: isOverBudget ? AppColors.error : AppColors.secondary,
+            valueColor: isOverBudget
+                ? AppColorPalette.of(context).error
+                : AppColorPalette.of(context).secondary,
           ),
         ),
       ],
@@ -81,8 +84,8 @@ class _MetricTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: AppColors.surfaceContainerLowest,
+    decoration: BoxDecoration(
+      color: AppColorPalette.of(context).surfaceContainerLowest,
       borderRadius: BorderRadius.all(AppShapeTokens.standard),
     ),
     child: Padding(
@@ -99,7 +102,7 @@ class _MetricTile extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: AppColorPalette.of(context).onSurfaceVariant,
             ),
           ),
           const SizedBox(height: AppSpacing.micro),
@@ -110,7 +113,7 @@ class _MetricTile extends StatelessWidget {
               style: AppTypography.textTheme.titleLarge?.copyWith(
                 color: valueColor,
                 fontWeight: FontWeight.w600,
-                fontFeatures: const [FontFeature.tabularFigures()],
+                fontFeatures: [FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -120,7 +123,7 @@ class _MetricTile extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: AppColors.outline,
+              color: AppColorPalette.of(context).outline,
             ),
           ),
         ],

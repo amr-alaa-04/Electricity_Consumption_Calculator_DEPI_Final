@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/analytics_summary.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class AnalyticsTariffStatusCard extends StatelessWidget {
   const AnalyticsTariffStatusCard({
@@ -26,15 +27,15 @@ class AnalyticsTariffStatusCard extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: AppColors.secondaryContainer.withValues(alpha: 0.16),
+              color: AppColorPalette.of(context).secondaryContainer.withValues(alpha: 0.16),
               shape: BoxShape.circle,
               border: Border.all(
-                color: AppColors.secondaryFixedDim.withValues(alpha: 0.3),
+                color: AppColorPalette.of(context).secondaryFixedDim.withValues(alpha: 0.3),
               ),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.electric_meter_outlined,
-              color: AppColors.secondaryFixed,
+              color: AppColorPalette.of(context).secondaryFixed,
               size: 20,
             ),
           ),
@@ -51,12 +52,12 @@ class AnalyticsTariffStatusCard extends StatelessWidget {
                     Text(
                       l10n.analyticsCurrentTier,
                       style: AppTypography.textTheme.labelSmall?.copyWith(
-                        color: AppColors.onPrimaryContainer,
+                        color: AppColorPalette.of(context).onPrimaryContainer,
                       ),
                     ),
                     DecoratedBox(
-                      decoration: const BoxDecoration(
-                        color: AppColors.secondaryContainer,
+                      decoration: BoxDecoration(
+                        color: AppColorPalette.of(context).secondaryContainer,
                         borderRadius: BorderRadius.all(AppShapeTokens.pill),
                       ),
                       child: Padding(
@@ -69,7 +70,7 @@ class AnalyticsTariffStatusCard extends StatelessWidget {
                             summary.tariffTierNumber,
                           ),
                           style: AppTypography.textTheme.labelSmall?.copyWith(
-                            color: AppColors.primary,
+                            color: AppColorPalette.of(context).primary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -83,7 +84,7 @@ class AnalyticsTariffStatusCard extends StatelessWidget {
                   maxLines: compact ? 3 : 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.textTheme.bodySmall?.copyWith(
-                    color: AppColors.onPrimary.withValues(alpha: 0.9),
+                    color: AppColorPalette.of(context).onPrimary.withValues(alpha: 0.9),
                   ),
                 ),
               ],
@@ -98,7 +99,7 @@ class AnalyticsTariffStatusCard extends StatelessWidget {
           Text(
             l10n.analyticsEstimatedBalance,
             style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: AppColors.onPrimaryContainer,
+              color: AppColorPalette.of(context).onPrimaryContainer,
             ),
           ),
           const SizedBox(height: AppSpacing.micro),
@@ -109,16 +110,16 @@ class AnalyticsTariffStatusCard extends StatelessWidget {
                 TextSpan(
                   text: ' ${l10n.analyticsCurrencyUnit}',
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColors.onPrimary,
+                    color: AppColorPalette.of(context).onPrimary,
                   ),
                 ),
               ],
             ),
             textAlign: TextAlign.end,
             style: AppTypography.textTheme.titleLarge?.copyWith(
-              color: AppColors.onPrimary,
+              color: AppColorPalette.of(context).onPrimary,
               fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
+              fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -128,10 +129,10 @@ class AnalyticsTariffStatusCard extends StatelessWidget {
         borderRadius: const BorderRadius.all(AppShapeTokens.medium),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.primary,
+            color: AppColorPalette.of(context).primary,
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.12),
+                color: AppColorPalette.of(context).primary.withValues(alpha: 0.12),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),

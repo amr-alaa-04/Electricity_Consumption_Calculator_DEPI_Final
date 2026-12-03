@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/home_dashboard_demo_data.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class HomeAppliancesCard extends StatelessWidget {
   const HomeAppliancesCard({required this.l10n, super.key});
@@ -23,22 +24,27 @@ class HomeAppliancesCard extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.pie_chart_outline, color: AppColors.secondary, size: 22),
+            Icon(Icons.pie_chart_outline, color: AppColorPalette.of(context).secondary, size: 22),
             const SizedBox(width: AppSpacing.small),
             Expanded(
               child: Text(
                 l10n.homeTopAppliances,
-                style: AppTypography.textTheme.headlineSmall?.copyWith(color: AppColors.primary),
+                style: AppTypography.textTheme.headlineSmall?.copyWith(
+                  color: AppColorPalette.of(context).primary,
+                ),
               ),
             ),
             Text(
               l10n.homeDetails,
-              style: AppTypography.textTheme.labelSmall?.copyWith(color: AppColors.secondary),
+              style: AppTypography.textTheme.labelSmall?.copyWith(
+                color: AppColorPalette.of(context).secondary,
+              ),
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.small),
         _applianceRow(
+          context,
           icon: Icons.ac_unit,
           name: l10n.homeAirConditioner,
           usage: l10n.homeAirConditionerUsage,
@@ -46,6 +52,7 @@ class HomeAppliancesCard extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.small),
         _applianceRow(
+          context,
           icon: Icons.kitchen_outlined,
           name: l10n.homeRefrigerator,
           usage: l10n.homeRefrigeratorUsage,
@@ -53,6 +60,7 @@ class HomeAppliancesCard extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.small),
         _applianceRow(
+          context,
           icon: Icons.water_drop_outlined,
           name: l10n.homeWaterHeater,
           usage: l10n.homeWaterHeaterUsage,
@@ -62,7 +70,8 @@ class HomeAppliancesCard extends StatelessWidget {
     ),
   );
 
-  Widget _applianceRow({
+  Widget _applianceRow(
+    BuildContext context, {
     required IconData icon,
     required String name,
     required String usage,
@@ -70,7 +79,7 @@ class HomeAppliancesCard extends StatelessWidget {
   }) => Container(
     padding: const EdgeInsets.all(AppSpacing.small),
     decoration: BoxDecoration(
-      color: AppColors.surfaceContainer.withValues(alpha: 0.6),
+      color: AppColorPalette.of(context).surfaceContainer.withValues(alpha: 0.6),
       borderRadius: const BorderRadius.all(AppShapeTokens.medium),
     ),
     child: Row(
@@ -79,8 +88,8 @@ class HomeAppliancesCard extends StatelessWidget {
           icon: icon,
           size: 40,
           iconSize: 22,
-          backgroundColor: AppColors.surfaceContainerLowest,
-          iconColor: AppColors.primary,
+          backgroundColor: AppColorPalette.of(context).surfaceContainerLowest,
+          iconColor: AppColorPalette.of(context).primary,
           borderRadius: const BorderRadius.all(AppShapeTokens.medium),
         ),
         const SizedBox(width: AppSpacing.small),
@@ -92,13 +101,17 @@ class HomeAppliancesCard extends StatelessWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.textTheme.labelLarge?.copyWith(color: AppColors.onSurface),
+                style: AppTypography.textTheme.labelLarge?.copyWith(
+                  color: AppColorPalette.of(context).onSurface,
+                ),
               ),
               Text(
                 usage,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.textTheme.bodySmall?.copyWith(color: AppColors.outline),
+                style: AppTypography.textTheme.bodySmall?.copyWith(
+                  color: AppColorPalette.of(context).outline,
+                ),
               ),
             ],
           ),
@@ -110,14 +123,16 @@ class HomeAppliancesCard extends StatelessWidget {
             Text(
               metric.share,
               style: AppTypography.textTheme.titleLarge?.copyWith(
-                color: AppColors.primary,
+                color: AppColorPalette.of(context).primary,
                 fontWeight: FontWeight.w700,
               ),
             ),
             Text(
               '${metric.energyKwh} ${l10n.homeEnergyUnit}',
               textAlign: TextAlign.end,
-              style: AppTypography.textTheme.labelSmall?.copyWith(color: AppColors.outline),
+              style: AppTypography.textTheme.labelSmall?.copyWith(
+                color: AppColorPalette.of(context).outline,
+              ),
             ),
           ],
         ),

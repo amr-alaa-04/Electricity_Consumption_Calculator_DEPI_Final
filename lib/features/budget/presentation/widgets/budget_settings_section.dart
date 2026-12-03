@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
@@ -8,6 +7,8 @@ import '../../../../core/widgets/buttons/app_icon_button.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/budget_settings.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class BudgetSettingsSection extends StatelessWidget {
   const BudgetSettingsSection({
@@ -41,13 +42,13 @@ class BudgetSettingsSection extends StatelessWidget {
         builder: (context, constraints) {
           final heading = Row(
             children: [
-              const Icon(Icons.tune, color: AppColors.primary, size: 22),
+              Icon(Icons.tune, color: AppColorPalette.of(context).primary, size: 22),
               const SizedBox(width: AppSpacing.small),
               Expanded(
                 child: Text(
                   l10n.budgetSettingsTitle,
                   style: AppTypography.textTheme.titleLarge?.copyWith(
-                    color: AppColors.onSurface,
+                    color: AppColorPalette.of(context).onSurface,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -62,13 +63,13 @@ class BudgetSettingsSection extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.tune, color: AppColors.primary, size: 22),
+                  Icon(Icons.tune, color: AppColorPalette.of(context).primary, size: 22),
                   const SizedBox(width: AppSpacing.small),
                   Expanded(
                     child: Text(
                       l10n.budgetSettingsTitle,
                       style: AppTypography.textTheme.titleLarge?.copyWith(
-                        color: AppColors.onSurface,
+                        color: AppColorPalette.of(context).onSurface,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -97,13 +98,13 @@ class BudgetSettingsSection extends StatelessWidget {
             const SizedBox(height: AppSpacing.medium),
             _buildBillingCycleOptions(context),
             const SizedBox(height: AppSpacing.medium),
-            _buildAlertSettings(),
+            _buildAlertSettings(context),
             const SizedBox(height: AppSpacing.medium),
             AppButton(
               key: const ValueKey('budget-settings-save'),
               onPressed: onSavePressed,
               expand: true,
-              leadingIcon: const Icon(Icons.check_circle_outline, size: 20),
+              leadingIcon: Icon(Icons.check_circle_outline, size: 20),
               child: Flexible(
                 child: Text(
                   l10n.budgetSettingsSaveButton,
@@ -125,7 +126,7 @@ class BudgetSettingsSection extends StatelessWidget {
           final label = Text(
             l10n.budgetMonthlyCapLabel,
             style: AppTypography.textTheme.labelLarge?.copyWith(
-              color: AppColors.onSurface,
+              color: AppColorPalette.of(context).onSurface,
               fontWeight: FontWeight.w600,
             ),
           );
@@ -133,7 +134,7 @@ class BudgetSettingsSection extends StatelessWidget {
             l10n.budgetMaximumSpendingHint,
             textAlign: TextAlign.end,
             style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: AppColorPalette.of(context).onSurfaceVariant,
             ),
           );
           if (constraints.maxWidth < 360) {
@@ -160,10 +161,10 @@ class BudgetSettingsSection extends StatelessWidget {
         children: [
           AppIconButton(
             key: const ValueKey('budget-cap-decrement'),
-            icon: const Icon(Icons.remove),
+            icon: Icon(Icons.remove),
             tooltip: l10n.budgetDecreaseCap,
-            backgroundColor: AppColors.surfaceContainerHigh,
-            foregroundColor: AppColors.primary,
+            backgroundColor: AppColorPalette.of(context).surfaceContainerHigh,
+            foregroundColor: AppColorPalette.of(context).primary,
             onPressed: selectedCapEgp <= settings.minimumCapEgp
                 ? null
                 : () => onCapChanged(
@@ -178,8 +179,8 @@ class BudgetSettingsSection extends StatelessWidget {
               height: 48,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
-                border: Border.all(color: AppColors.outline),
+                color: AppColorPalette.of(context).surfaceContainerLowest,
+                border: Border.all(color: AppColorPalette.of(context).outline),
                 borderRadius: const BorderRadius.all(AppShapeTokens.medium),
               ),
               child: Row(
@@ -190,16 +191,16 @@ class BudgetSettingsSection extends StatelessWidget {
                       key: const ValueKey('budget-settings-current-cap'),
                       textAlign: TextAlign.center,
                       style: AppTypography.textTheme.titleLarge?.copyWith(
-                        color: AppColors.onSurface,
+                        color: AppColorPalette.of(context).onSurface,
                         fontWeight: FontWeight.w500,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
                   Text(
                     l10n.budgetCurrencyUnit,
                     style: AppTypography.textTheme.labelMedium?.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                      color: AppColorPalette.of(context).onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -209,10 +210,10 @@ class BudgetSettingsSection extends StatelessWidget {
           const SizedBox(width: AppSpacing.small),
           AppIconButton(
             key: const ValueKey('budget-cap-increment'),
-            icon: const Icon(Icons.add),
+            icon: Icon(Icons.add),
             tooltip: l10n.budgetIncreaseCap,
-            backgroundColor: AppColors.surfaceContainerHigh,
-            foregroundColor: AppColors.primary,
+            backgroundColor: AppColorPalette.of(context).surfaceContainerHigh,
+            foregroundColor: AppColorPalette.of(context).primary,
             onPressed: selectedCapEgp >= settings.maximumCapEgp
                 ? null
                 : () => onCapChanged(
@@ -247,7 +248,7 @@ class BudgetSettingsSection extends StatelessWidget {
       Text(
         l10n.budgetCycleStartLabel,
         style: AppTypography.textTheme.labelLarge?.copyWith(
-          color: AppColors.onSurface,
+          color: AppColorPalette.of(context).onSurface,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -277,38 +278,47 @@ class BudgetSettingsSection extends StatelessWidget {
     ],
   );
 
-  Widget _buildAlertSettings() => Column(
+  Widget _buildAlertSettings(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
         l10n.budgetAlertPreferencesTitle,
         style: AppTypography.textTheme.labelLarge?.copyWith(
-          color: AppColors.onSurface,
+          color: AppColorPalette.of(context).onSurface,
           fontWeight: FontWeight.w600,
         ),
       ),
       const SizedBox(height: AppSpacing.small),
       _alertTile(
+        context: context,
         threshold: BudgetAlertThreshold.preventive80,
         title: l10n.budgetAlertPreventiveTitle,
         description: l10n.budgetAlertPreventiveDescription,
         icon: Icons.notifications_active_outlined,
-        activeColor: const Color(0xFFD97706),
-        backgroundColor: const Color(0x33FEF3C7),
+        activeColor: Theme.of(context).brightness == Brightness.dark
+            ? AppColorPalette.of(context).warning
+            : const Color(0xFFD97706),
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? AppColorPalette.of(context).warningContainer
+            : const Color(0x33FEF3C7),
       ),
       const SizedBox(height: AppSpacing.small),
       _alertTile(
+        context: context,
         threshold: BudgetAlertThreshold.breach100,
         title: l10n.budgetAlertBreachTitle,
         description: l10n.budgetAlertBreachDescription,
         icon: Icons.error_outline,
-        activeColor: AppColors.error,
-        backgroundColor: const Color(0x33FEE2E2),
+        activeColor: AppColorPalette.of(context).error,
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? AppColorPalette.of(context).errorContainerLow
+            : const Color(0x33FEE2E2),
       ),
     ],
   );
 
   Widget _alertTile({
+    required BuildContext context,
     required BudgetAlertThreshold threshold,
     required String title,
     required String description,
@@ -333,14 +343,14 @@ class BudgetSettingsSection extends StatelessWidget {
       title: Text(
         title,
         style: AppTypography.textTheme.labelLarge?.copyWith(
-          color: AppColors.onSurface,
+          color: AppColorPalette.of(context).onSurface,
           fontWeight: FontWeight.w600,
         ),
       ),
       subtitle: Text(
         description,
         style: AppTypography.textTheme.bodySmall?.copyWith(
-          color: AppColors.onSurfaceVariant,
+          color: AppColorPalette.of(context).onSurfaceVariant,
         ),
       ),
     ),
@@ -365,7 +375,9 @@ class _BudgetCapPreset extends StatelessWidget {
     button: true,
     selected: selected,
     child: Material(
-      color: selected ? AppColors.secondaryContainer : AppColors.surfaceContainer,
+      color: selected
+          ? AppColorPalette.of(context).secondaryContainer
+          : AppColorPalette.of(context).surfaceContainer,
       borderRadius: const BorderRadius.all(AppShapeTokens.pill),
       child: InkWell(
         key: ValueKey('budget-cap-preset-${amount.toStringAsFixed(0)}'),
@@ -379,7 +391,9 @@ class _BudgetCapPreset extends StatelessWidget {
           child: Text(
             label,
             style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: selected ? AppColors.onSecondaryContainer : AppColors.onSurface,
+              color: selected
+                  ? AppColorPalette.of(context).onSecondaryContainer
+                  : AppColorPalette.of(context).onSurface,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             ),
           ),
@@ -396,8 +410,8 @@ class _ActiveCycleBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: AppColors.surfaceContainer,
+    decoration: BoxDecoration(
+      color: AppColorPalette.of(context).surfaceContainer,
       borderRadius: BorderRadius.all(AppShapeTokens.pill),
     ),
     child: Padding(
@@ -408,7 +422,7 @@ class _ActiveCycleBadge extends StatelessWidget {
       child: Text(
         label,
         style: AppTypography.textTheme.labelSmall?.copyWith(
-          color: AppColors.onSurfaceVariant,
+          color: AppColorPalette.of(context).onSurfaceVariant,
         ),
       ),
     ),
@@ -433,7 +447,7 @@ class _BillingCycleOption extends StatelessWidget {
     button: true,
     selected: selected,
     child: Material(
-      color: AppColors.surfaceContainerLow,
+      color: AppColorPalette.of(context).surfaceContainerLow,
       borderRadius: const BorderRadius.all(AppShapeTokens.medium),
       child: InkWell(
         key: ValueKey('budget-cycle-day-$day'),
@@ -445,7 +459,9 @@ class _BillingCycleOption extends StatelessWidget {
             children: [
               Icon(
                 selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: selected ? AppColors.primary : AppColors.outline,
+                color: selected
+                    ? AppColorPalette.of(context).primary
+                    : AppColorPalette.of(context).outline,
                 size: 20,
               ),
               const SizedBox(width: AppSpacing.small),
@@ -456,7 +472,7 @@ class _BillingCycleOption extends StatelessWidget {
                     Text(
                       l10n.budgetCycleDayTitle(day),
                       style: AppTypography.textTheme.labelLarge?.copyWith(
-                        color: AppColors.onSurface,
+                        color: AppColorPalette.of(context).onSurface,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -465,7 +481,7 @@ class _BillingCycleOption extends StatelessWidget {
                           ? l10n.budgetCycleDayFirstDescription
                           : l10n.budgetCycleDayFifteenthDescription,
                       style: AppTypography.textTheme.bodySmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: AppColorPalette.of(context).onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -474,7 +490,7 @@ class _BillingCycleOption extends StatelessWidget {
               const SizedBox(width: AppSpacing.micro),
               Icon(
                 day == 1 ? Icons.calendar_today : Icons.event_repeat,
-                color: AppColors.secondary,
+                color: AppColorPalette.of(context).secondary,
                 size: 20,
               ),
             ],

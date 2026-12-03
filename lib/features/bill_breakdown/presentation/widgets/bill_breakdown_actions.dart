@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 /// Screen-specific actions shown after the bill breakdown.
 class BillBreakdownActions extends StatelessWidget {
@@ -32,8 +33,8 @@ class BillBreakdownActions extends StatelessWidget {
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, 48),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
-            foregroundColor: AppColors.primary,
-            side: const BorderSide(color: AppColors.secondary),
+            foregroundColor: AppColorPalette.of(context).primary,
+            side: BorderSide(color: AppColorPalette.of(context).secondary),
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(AppShapeTokens.medium),
             ),
@@ -41,7 +42,7 @@ class BillBreakdownActions extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          leadingIcon: const Icon(Icons.edit, size: 20),
+          leadingIcon: Icon(Icons.edit, size: 20),
           child: Flexible(
             child: Text(
               l10n.billBreakdownEditReading,
@@ -58,10 +59,10 @@ class BillBreakdownActions extends StatelessWidget {
           style: FilledButton.styleFrom(
             minimumSize: const Size(0, 48),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
-            backgroundColor: AppColors.primaryContainer,
-            foregroundColor: AppColors.onPrimary,
+            backgroundColor: AppColorPalette.of(context).primaryContainer,
+            foregroundColor: AppColorPalette.of(context).onPrimary,
             elevation: 4,
-            shadowColor: AppColors.primary.withValues(alpha: 0.2),
+            shadowColor: AppColorPalette.of(context).primary.withValues(alpha: 0.2),
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(AppShapeTokens.medium),
             ),
@@ -69,7 +70,7 @@ class BillBreakdownActions extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          leadingIcon: const Icon(Icons.bookmark, size: 20),
+          leadingIcon: Icon(Icons.bookmark, size: 20),
           child: Flexible(
             child: Text(
               l10n.billBreakdownSaveToHistory,

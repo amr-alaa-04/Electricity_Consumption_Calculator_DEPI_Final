@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ReadingScannerViewfinder extends StatefulWidget {
   const ReadingScannerViewfinder({
@@ -69,8 +70,8 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
   @override
   Widget build(BuildContext context) => AppSurfaceCard(
     padding: EdgeInsets.zero,
-    backgroundColor: AppColors.inverseSurface,
-    borderColor: AppColors.primary.withValues(alpha: 0.2),
+    backgroundColor: AppColorPalette.of(context).inverseSurface,
+    borderColor: AppColorPalette.of(context).primary.withValues(alpha: 0.2),
     borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
     elevation: 2,
     child: ClipRRect(
@@ -80,7 +81,7 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
         children: [
           SizedBox(height: 224, child: _viewfinder()),
           Container(
-            color: AppColors.primaryContainer.withValues(alpha: 0.9),
+            color: AppColorPalette.of(context).primaryContainer.withValues(alpha: 0.9),
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.medium,
               vertical: AppSpacing.small + AppSpacing.micro,
@@ -90,18 +91,18 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
                 Container(
                   width: 24,
                   height: 24,
-                  decoration: const BoxDecoration(
-                    color: AppColors.secondaryFixed,
+                  decoration: BoxDecoration(
+                    color: AppColorPalette.of(context).secondaryFixed,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.check, size: 16, color: AppColors.primary),
+                  child: Icon(Icons.check, size: 16, color: AppColorPalette.of(context).primary),
                 ),
                 const SizedBox(width: AppSpacing.small),
                 Expanded(
                   child: Text(
                     widget.l10n.readingsOcrSuccess(widget.accuracyPercent),
                     style: AppTypography.textTheme.labelMedium?.copyWith(
-                      color: AppColors.onPrimary,
+                      color: AppColorPalette.of(context).onPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -110,7 +111,7 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
                 Text(
                   widget.l10n.readingsOcrVersion(widget.ocrVersion),
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColors.secondaryFixed,
+                    color: AppColorPalette.of(context).secondaryFixed,
                     fontFamily: AppTypography.latinFontFamily,
                   ),
                 ),
@@ -126,12 +127,16 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
     builder: (context, constraints) => Stack(
       fit: StackFit.expand,
       children: [
-        const DecoratedBox(
+        DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [AppColors.tertiary, AppColors.inverseSurface, AppColors.primary],
+              colors: [
+                AppColorPalette.of(context).tertiary,
+                AppColorPalette.of(context).inverseSurface,
+                AppColorPalette.of(context).primary,
+              ],
             ),
           ),
         ),
@@ -141,9 +146,9 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppColors.inverseSurface.withValues(alpha: 0.7),
+                AppColorPalette.of(context).inverseSurface.withValues(alpha: 0.7),
                 Colors.transparent,
-                AppColors.inverseSurface.withValues(alpha: 0.85),
+                AppColorPalette.of(context).inverseSurface.withValues(alpha: 0.85),
               ],
             ),
           ),
@@ -156,7 +161,9 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   border: Border.all(
-                    color: AppColors.secondaryFixed.withValues(alpha: _bracketOpacity.value),
+                    color: AppColorPalette.of(
+                      context,
+                    ).secondaryFixed.withValues(alpha: _bracketOpacity.value),
                     width: 2,
                   ),
                   borderRadius: const BorderRadius.all(AppShapeTokens.large),
@@ -198,12 +205,16 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
             child: Container(
               height: 2,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Colors.transparent, AppColors.secondaryFixed, Colors.transparent],
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    AppColorPalette.of(context).secondaryFixed,
+                    Colors.transparent,
+                  ],
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.secondaryFixed.withValues(alpha: 0.65),
+                    color: AppColorPalette.of(context).secondaryFixed.withValues(alpha: 0.65),
                     blurRadius: 12,
                   ),
                 ],
@@ -228,12 +239,12 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
 
   Widget _detectedReading() => DecoratedBox(
     decoration: BoxDecoration(
-      color: AppColors.inverseSurface.withValues(alpha: 0.88),
-      border: Border.all(color: AppColors.secondary.withValues(alpha: 0.4)),
+      color: AppColorPalette.of(context).inverseSurface.withValues(alpha: 0.88),
+      border: Border.all(color: AppColorPalette.of(context).secondary.withValues(alpha: 0.4)),
       borderRadius: const BorderRadius.all(AppShapeTokens.medium),
       boxShadow: [
         BoxShadow(
-          color: AppColors.onSurface.withValues(alpha: 0.3),
+          color: AppColorPalette.of(context).onSurface.withValues(alpha: 0.3),
           blurRadius: 12,
         ),
       ],
@@ -252,8 +263,8 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
               Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: AppColors.secondaryFixed,
+                decoration: BoxDecoration(
+                  color: AppColorPalette.of(context).secondaryFixed,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -261,7 +272,7 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
               Text(
                 widget.l10n.readingsDetectedMeterScreen,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.secondaryFixed,
+                  color: AppColorPalette.of(context).secondaryFixed,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -280,12 +291,12 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
                     DecoratedBox(
                       decoration: BoxDecoration(
                         color: index < 2
-                            ? AppColors.primary.withValues(alpha: 0.5)
-                            : AppColors.primaryContainer,
+                            ? AppColorPalette.of(context).primary.withValues(alpha: 0.5)
+                            : AppColorPalette.of(context).primaryContainer,
                         border: Border.all(
                           color: index < 2
-                              ? AppColors.secondary.withValues(alpha: 0.2)
-                              : AppColors.secondaryFixed,
+                              ? AppColorPalette.of(context).secondary.withValues(alpha: 0.2)
+                              : AppColorPalette.of(context).secondaryFixed,
                         ),
                         borderRadius: const BorderRadius.all(AppShapeTokens.standard),
                       ),
@@ -297,7 +308,7 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
                         child: Text(
                           widget.readingDigits[index],
                           style: AppTypography.textTheme.headlineLarge?.copyWith(
-                            color: AppColors.secondaryFixed,
+                            color: AppColorPalette.of(context).secondaryFixed,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -308,7 +319,7 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
                   Text(
                     widget.readingFraction,
                     style: AppTypography.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.secondaryFixedDim,
+                      color: AppColorPalette.of(context).secondaryFixedDim,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -324,13 +335,14 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
   Widget _flashButton() => AppButton(
     variant: AppButtonVariant.outlined,
     onPressed: widget.onFlashPressed,
-    leadingIcon: const Icon(Icons.flash_on, size: 16),
+    leadingIcon: Icon(Icons.flash_on, size: 16),
+    preserveCustomBackground: true,
     style: OutlinedButton.styleFrom(
       minimumSize: const Size(0, 34),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small + AppSpacing.micro),
-      foregroundColor: AppColors.surfaceVariant,
-      backgroundColor: AppColors.inverseSurface.withValues(alpha: 0.8),
-      side: BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.3)),
+      foregroundColor: AppColorPalette.of(context).surfaceVariant,
+      backgroundColor: AppColorPalette.of(context).inverseSurface.withValues(alpha: 0.8),
+      side: BorderSide(color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3)),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(AppShapeTokens.pill),
       ),
@@ -341,12 +353,12 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
 
   Widget _retakeButton() => AppButton(
     onPressed: widget.onRetakePressed,
-    leadingIcon: const Icon(Icons.refresh, size: 16),
+    leadingIcon: Icon(Icons.refresh, size: 16),
     style: FilledButton.styleFrom(
       minimumSize: const Size(0, 34),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small + AppSpacing.micro),
-      backgroundColor: AppColors.secondary,
-      foregroundColor: AppColors.onSecondary,
+      backgroundColor: AppColorPalette.of(context).secondary,
+      foregroundColor: AppColorPalette.of(context).onSecondary,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(AppShapeTokens.pill),
       ),
@@ -362,17 +374,29 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
       decoration: BoxDecoration(
         border: Border(
           top: top
-              ? BorderSide(color: AppColors.secondaryFixed.withValues(alpha: opacity), width: 2)
+              ? BorderSide(
+                  color: AppColorPalette.of(context).secondaryFixed.withValues(alpha: opacity),
+                  width: 2,
+                )
               : BorderSide.none,
           bottom: top
               ? BorderSide.none
-              : BorderSide(color: AppColors.secondaryFixed.withValues(alpha: opacity), width: 2),
+              : BorderSide(
+                  color: AppColorPalette.of(context).secondaryFixed.withValues(alpha: opacity),
+                  width: 2,
+                ),
           right: right
-              ? BorderSide(color: AppColors.secondaryFixed.withValues(alpha: opacity), width: 2)
+              ? BorderSide(
+                  color: AppColorPalette.of(context).secondaryFixed.withValues(alpha: opacity),
+                  width: 2,
+                )
               : BorderSide.none,
           left: right
               ? BorderSide.none
-              : BorderSide(color: AppColors.secondaryFixed.withValues(alpha: opacity), width: 2),
+              : BorderSide(
+                  color: AppColorPalette.of(context).secondaryFixed.withValues(alpha: opacity),
+                  width: 2,
+                ),
         ),
       ),
     ),

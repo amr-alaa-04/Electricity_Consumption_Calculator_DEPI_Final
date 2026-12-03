@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/inputs/app_text_field.dart';
@@ -8,6 +7,8 @@ import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import 'reading_comparison_summary.dart';
 import 'reading_date_time_field.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ReadingConfirmationCard extends StatefulWidget {
   const ReadingConfirmationCard({
@@ -117,13 +118,15 @@ class _ReadingConfirmationCardState extends State<ReadingConfirmationCard> {
       Text(
         l10n.readingsCurrentReading,
         style: AppTypography.textTheme.labelLarge?.copyWith(
-          color: AppColors.primary,
+          color: AppColorPalette.of(context).primary,
           fontWeight: FontWeight.w700,
         ),
       ),
       Text(
         l10n.readingsEditableManually,
-        style: AppTypography.textTheme.labelSmall?.copyWith(color: AppColors.secondary),
+        style: AppTypography.textTheme.labelSmall?.copyWith(
+          color: AppColorPalette.of(context).secondary,
+        ),
       ),
     ],
   );
@@ -135,13 +138,13 @@ class _ReadingConfirmationCardState extends State<ReadingConfirmationCard> {
     textDirection: TextDirection.ltr,
     textAlign: TextAlign.end,
     style: AppTypography.textTheme.headlineLarge?.copyWith(
-      color: AppColors.primary,
+      color: AppColorPalette.of(context).primary,
       fontWeight: FontWeight.w700,
-      fontFeatures: const [FontFeature.tabularFigures()],
+      fontFeatures: [FontFeature.tabularFigures()],
     ),
     decoration: InputDecoration(
       filled: true,
-      fillColor: AppColors.surfaceContainerLow,
+      fillColor: AppColorPalette.of(context).surfaceContainerLow,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.medium,
         vertical: AppSpacing.small + AppSpacing.micro,
@@ -156,16 +159,18 @@ class _ReadingConfirmationCardState extends State<ReadingConfirmationCard> {
         ),
         child: _unitBadge(l10n),
       ),
-      border: _readingInputBorder(AppColors.secondary.withValues(alpha: 0.3)),
-      enabledBorder: _readingInputBorder(AppColors.secondary.withValues(alpha: 0.3)),
-      focusedBorder: _readingInputBorder(AppColors.secondary, width: 2),
+      border: _readingInputBorder(AppColorPalette.of(context).secondary.withValues(alpha: 0.3)),
+      enabledBorder: _readingInputBorder(
+        AppColorPalette.of(context).secondary.withValues(alpha: 0.3),
+      ),
+      focusedBorder: _readingInputBorder(AppColorPalette.of(context).secondary, width: 2),
     ),
   );
 
   Widget _unitBadge(AppLocalizations l10n) => DecoratedBox(
     decoration: BoxDecoration(
-      color: AppColors.surfaceContainerHigh,
-      border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.3)),
+      color: AppColorPalette.of(context).surfaceContainerHigh,
+      border: Border.all(color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3)),
       borderRadius: const BorderRadius.all(AppShapeTokens.medium),
     ),
     child: Padding(
@@ -179,7 +184,7 @@ class _ReadingConfirmationCardState extends State<ReadingConfirmationCard> {
           Text(
             l10n.homeEnergyUnit,
             style: AppTypography.textTheme.labelLarge?.copyWith(
-              color: AppColors.primary,
+              color: AppColorPalette.of(context).primary,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -187,7 +192,7 @@ class _ReadingConfirmationCardState extends State<ReadingConfirmationCard> {
           Text(
             l10n.readingsEnergyUnitParenthetical,
             style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: AppColorPalette.of(context).onSurfaceVariant,
             ),
           ),
         ],
@@ -203,19 +208,19 @@ class _ReadingConfirmationCardState extends State<ReadingConfirmationCard> {
   Widget _verificationBadge(AppLocalizations l10n) => Container(
     padding: const EdgeInsets.all(AppSpacing.small + AppSpacing.micro),
     decoration: BoxDecoration(
-      color: AppColors.secondaryContainer.withValues(alpha: 0.4),
-      border: Border.all(color: AppColors.secondaryFixed),
+      color: AppColorPalette.of(context).secondaryContainer.withValues(alpha: 0.4),
+      border: Border.all(color: AppColorPalette.of(context).secondaryFixed),
       borderRadius: const BorderRadius.all(AppShapeTokens.medium),
     ),
     child: Row(
       children: [
-        const Icon(Icons.verified, size: 20, color: AppColors.secondary),
+        Icon(Icons.verified, size: 20, color: AppColorPalette.of(context).secondary),
         const SizedBox(width: AppSpacing.small),
         Expanded(
           child: Text(
             l10n.readingsVerificationStatus,
             style: AppTypography.textTheme.labelMedium?.copyWith(
-              color: AppColors.primary,
+              color: AppColorPalette.of(context).primary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -232,7 +237,7 @@ class _ReadingConfirmationCardState extends State<ReadingConfirmationCard> {
         child: Text(
           l10n.readingsNotesLabel,
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColors.onSurfaceVariant,
+            color: AppColorPalette.of(context).onSurfaceVariant,
           ),
         ),
       ),
@@ -241,7 +246,7 @@ class _ReadingConfirmationCardState extends State<ReadingConfirmationCard> {
         controller: _notesController,
         hintText: l10n.readingsNotesHint,
         textInputAction: TextInputAction.done,
-        suffixIcon: const Icon(Icons.sticky_note_2_outlined),
+        suffixIcon: Icon(Icons.sticky_note_2_outlined),
       ),
     ],
   );

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/reading_history_overview.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ReadingHistoryOverviewCard extends StatelessWidget {
   const ReadingHistoryOverviewCard({
@@ -36,8 +37,8 @@ class ReadingHistoryOverviewCard extends StatelessWidget {
                     icon: Icons.insights,
                     size: 36,
                     iconSize: 21,
-                    backgroundColor: AppColors.secondaryContainer,
-                    iconColor: AppColors.primary,
+                    backgroundColor: AppColorPalette.of(context).secondaryContainer,
+                    iconColor: AppColorPalette.of(context).primary,
                     borderRadius: const BorderRadius.all(AppShapeTokens.pill),
                     semanticLabel: l10n.readingHistoryActivityTitle,
                   ),
@@ -49,7 +50,7 @@ class ReadingHistoryOverviewCard extends StatelessWidget {
                         Text(
                           l10n.readingHistoryActivityTitle,
                           style: AppTypography.textTheme.labelSmall?.copyWith(
-                            color: AppColors.onSurfaceVariant,
+                            color: AppColorPalette.of(context).onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.micro),
@@ -58,7 +59,7 @@ class ReadingHistoryOverviewCard extends StatelessWidget {
                             overview.totalReadingCount,
                           ),
                           style: AppTypography.textTheme.titleMedium?.copyWith(
-                            color: AppColors.onSurface,
+                            color: AppColorPalette.of(context).onSurface,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -76,15 +77,15 @@ class ReadingHistoryOverviewCard extends StatelessWidget {
                     horizontal: AppSpacing.small,
                     vertical: AppSpacing.micro,
                   ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.secondaryFixed,
+                  decoration: BoxDecoration(
+                    color: AppColorPalette.of(context).secondaryFixed,
                     borderRadius: BorderRadius.all(AppShapeTokens.pill),
                   ),
                   child: Text(
                     l10n.readingHistoryUpdatedAutomatically,
                     textAlign: TextAlign.center,
                     style: AppTypography.textTheme.labelSmall?.copyWith(
-                      color: AppColors.onSecondaryFixed,
+                      color: AppColorPalette.of(context).onSecondaryFixed,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -96,15 +97,15 @@ class ReadingHistoryOverviewCard extends StatelessWidget {
         const SizedBox(height: AppSpacing.small),
         Container(
           padding: const EdgeInsets.all(AppSpacing.small),
-          decoration: const BoxDecoration(
-            color: AppColors.surfaceContainerLow,
+          decoration: BoxDecoration(
+            color: AppColorPalette.of(context).surfaceContainerLow,
             borderRadius: BorderRadius.all(AppShapeTokens.medium),
           ),
           child: Row(
             children: [
               Icon(
                 Icons.event_available_outlined,
-                color: AppColors.secondary,
+                color: AppColorPalette.of(context).secondary,
                 size: 22,
                 semanticLabel: l10n.readingHistoryNextRecommendedReading,
               ),
@@ -116,7 +117,7 @@ class ReadingHistoryOverviewCard extends StatelessWidget {
                     Text(
                       l10n.readingHistoryNextRecommendedReading,
                       style: AppTypography.textTheme.labelMedium?.copyWith(
-                        color: AppColors.onSurface,
+                        color: AppColorPalette.of(context).onSurface,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -126,7 +127,7 @@ class ReadingHistoryOverviewCard extends StatelessWidget {
                         overview.daysRemaining,
                       ),
                       style: AppTypography.textTheme.labelSmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: AppColorPalette.of(context).onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -158,8 +159,8 @@ class _RecommendedDatePill extends StatelessWidget {
       horizontal: AppSpacing.small,
       vertical: AppSpacing.small,
     ),
-    decoration: const BoxDecoration(
-      color: AppColors.primary,
+    decoration: BoxDecoration(
+      color: AppColorPalette.of(context).primary,
       borderRadius: BorderRadius.all(AppShapeTokens.medium),
     ),
     child: Column(
@@ -167,14 +168,14 @@ class _RecommendedDatePill extends StatelessWidget {
         Text(
           '${date.day}',
           style: AppTypography.textTheme.titleMedium?.copyWith(
-            color: AppColors.onPrimary,
+            color: AppColorPalette.of(context).onPrimary,
             fontWeight: FontWeight.w700,
           ),
         ),
         Text(
           _monthName(date.month),
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColors.primaryFixedDim,
+            color: AppColorPalette.of(context).primaryFixedDim,
           ),
           textAlign: TextAlign.center,
         ),

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'widgets/create_account_form_card.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class CreateAccountScreen extends StatelessWidget {
   const CreateAccountScreen({super.key});
@@ -17,7 +18,7 @@ class CreateAccountScreen extends StatelessWidget {
 
     return Scaffold(
       key: const ValueKey('create-account-screen'),
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColorPalette.of(context).background,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
@@ -37,7 +38,7 @@ class CreateAccountScreen extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _brandHeader(l10n),
+                      _brandHeader(context, l10n),
                       const SizedBox(height: AppSpacing.large),
                       CreateAccountFormCard(l10n: l10n),
                       const SizedBox(height: AppSpacing.medium),
@@ -53,14 +54,14 @@ class CreateAccountScreen extends StatelessWidget {
     );
   }
 
-  Widget _brandHeader(AppLocalizations l10n) => Column(
+  Widget _brandHeader(BuildContext context, AppLocalizations l10n) => Column(
     children: [
-      const AppIconTile(
+      AppIconTile(
         icon: Icons.bolt,
         size: 72,
         iconSize: 42,
-        backgroundColor: AppColors.surfaceContainerLowest,
-        iconColor: AppColors.primary,
+        backgroundColor: AppColorPalette.of(context).surfaceContainerLowest,
+        iconColor: AppColorPalette.of(context).primary,
         borderRadius: BorderRadius.all(AppShapeTokens.large),
       ),
       const SizedBox(height: AppSpacing.small),
@@ -68,7 +69,7 @@ class CreateAccountScreen extends StatelessWidget {
         l10n.appTitle,
         textAlign: TextAlign.center,
         style: AppTypography.headlineLargeMobile.copyWith(
-          color: AppColors.primary,
+          color: AppColorPalette.of(context).primary,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -77,7 +78,7 @@ class CreateAccountScreen extends StatelessWidget {
         l10n.welcomeSubtitle,
         textAlign: TextAlign.center,
         style: AppTypography.textTheme.bodyMedium?.copyWith(
-          color: AppColors.onSurfaceVariant,
+          color: AppColorPalette.of(context).onSurfaceVariant,
         ),
       ),
     ],
@@ -88,7 +89,9 @@ class CreateAccountScreen extends StatelessWidget {
     onPressed: () => context.go('/welcome-login'),
     style: TextButton.styleFrom(
       minimumSize: const Size(0, 44),
-      foregroundColor: AppColors.secondary,
+      foregroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColorPalette.of(context).buttonOutlinedForeground
+          : AppColorPalette.of(context).secondary,
       textStyle: AppTypography.textTheme.labelLarge?.copyWith(
         fontWeight: FontWeight.w700,
       ),

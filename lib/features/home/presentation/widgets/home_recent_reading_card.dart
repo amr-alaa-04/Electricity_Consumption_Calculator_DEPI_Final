@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../data/home_dashboard_demo_data.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class HomeRecentReadingCard extends StatelessWidget {
   const HomeRecentReadingCard({required this.l10n, super.key});
@@ -27,8 +28,10 @@ class HomeRecentReadingCard extends StatelessWidget {
               icon: Icons.push_pin_outlined,
               size: 40,
               iconSize: 20,
-              backgroundColor: AppColors.secondaryContainer.withValues(alpha: 0.4),
-              iconColor: AppColors.secondary,
+              backgroundColor: AppColorPalette.of(
+                context,
+              ).secondaryContainer.withValues(alpha: 0.4),
+              iconColor: AppColorPalette.of(context).secondary,
               borderRadius: const BorderRadius.all(AppShapeTokens.medium),
             ),
             const SizedBox(width: AppSpacing.small),
@@ -41,7 +44,7 @@ class HomeRecentReadingCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.textTheme.labelSmall?.copyWith(
-                      color: AppColors.outline,
+                      color: AppColorPalette.of(context).outline,
                     ),
                   ),
                   Text(
@@ -49,7 +52,7 @@ class HomeRecentReadingCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.textTheme.headlineSmall?.copyWith(
-                      color: AppColors.primary,
+                      color: AppColorPalette.of(context).primary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -60,7 +63,7 @@ class HomeRecentReadingCard extends StatelessWidget {
         );
         final date = DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.surfaceContainer,
+            color: AppColorPalette.of(context).surfaceContainer,
             borderRadius: const BorderRadius.all(AppShapeTokens.pill),
           ),
           child: Padding(
@@ -71,7 +74,7 @@ class HomeRecentReadingCard extends StatelessWidget {
             child: Text(
               l10n.homeReadingDate,
               style: AppTypography.textTheme.labelSmall?.copyWith(
-                color: AppColors.onSurfaceVariant,
+                color: AppColorPalette.of(context).onSurfaceVariant,
               ),
             ),
           ),

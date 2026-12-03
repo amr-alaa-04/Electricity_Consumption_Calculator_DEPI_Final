@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/auth/presentation/create_account_screen.dart';
 import '../features/auth/presentation/welcome_login_screen.dart';
 import '../features/analytics/presentation/analytics_screen.dart';
+import '../features/appliances/presentation/appliances_management_screen.dart';
 import '../features/bill_breakdown/data/bill_breakdown_demo_data.dart';
 import '../features/bill_breakdown/presentation/bill_breakdown_screen.dart';
 import '../features/budget/presentation/budget_management_screen.dart';
@@ -14,6 +15,7 @@ import '../features/onboarding/presentation/onboarding_calculate_your_bill_scree
 import '../features/onboarding/presentation/onboarding_track_electricity_screen.dart';
 import '../features/readings/presentation/reading_history_screen.dart';
 import '../features/readings/presentation/readings_screen.dart';
+import '../features/settings/presentation/settings_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -56,8 +58,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const AnalyticsScreen(),
       ),
       GoRoute(
+        path: '/appliances',
+        builder: (_, _) => const AppliancesManagementScreen(),
+      ),
+      GoRoute(
         path: '/budget',
         builder: (_, _) => const BudgetManagementScreen(),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (_, _) => const SettingsScreen(),
       ),
       GoRoute(
         path: '/bill-breakdown',
