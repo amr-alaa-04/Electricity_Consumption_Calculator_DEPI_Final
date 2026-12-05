@@ -1,9 +1,7 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/navigation/app_navigation.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
@@ -12,6 +10,9 @@ import '../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'onboarding_step_indicator.dart';
+import 'widgets/onboarding_tariff_preview.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class OnboardingCalculateYourBillScreen extends StatelessWidget {
   const OnboardingCalculateYourBillScreen({super.key});
@@ -24,18 +25,24 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
 
     return Scaffold(
       key: const ValueKey('onboarding-calculate-your-bill-screen'),
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColorPalette.of(context).background,
       body: Stack(
         children: [
-          const Positioned(
+          Positioned(
             top: -100,
             right: -100,
-            child: _AmbientGlow(size: 320, color: AppColors.primaryFixed),
+            child: OnboardingAmbientGlow(
+              size: 320,
+              color: AppColorPalette.of(context).primaryFixed,
+            ),
           ),
-          const Positioned(
+          Positioned(
             bottom: 80,
             left: -100,
-            child: _AmbientGlow(size: 260, color: AppColors.secondaryFixed),
+            child: OnboardingAmbientGlow(
+              size: 260,
+              color: AppColorPalette.of(context).secondaryFixed,
+            ),
           ),
           SafeArea(
             child: Column(
@@ -57,13 +64,13 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _buildTariffPreview(l10n),
+                            OnboardingTariffPreview(l10n: l10n),
                             const SizedBox(height: AppSpacing.large),
                             Text(
                               l10n.onboardingBillTitle,
                               textAlign: TextAlign.center,
                               style: AppTypography.headlineLargeMobile.copyWith(
-                                color: AppColors.onSurface,
+                                color: AppColorPalette.of(context).onSurface,
                               ),
                             ),
                             const SizedBox(height: AppSpacing.small),
@@ -71,12 +78,12 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
                               l10n.onboardingBillDescription,
                               textAlign: TextAlign.center,
                               style: AppTypography.textTheme.bodyMedium?.copyWith(
-                                color: AppColors.onSurfaceVariant,
+                                color: AppColorPalette.of(context).onSurfaceVariant,
                                 height: 1.55,
                               ),
                             ),
                             const SizedBox(height: AppSpacing.medium),
-                            _buildBenefits(l10n),
+                            _buildBenefits(context, l10n),
                           ],
                         ),
                       ),
@@ -107,10 +114,13 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
             children: [
               TextButton(
                 key: const ValueKey('onboarding-skip'),
-                onPressed: null,
+                onPressed: () => context.go('/welcome-login'),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 44),
-                  foregroundColor: AppColors.primary,
+                  foregroundColor: AppColorPalette.of(context).primary,
+                  disabledForegroundColor: Theme.of(context).brightness == Brightness.dark
+                      ? AppColorPalette.of(context).buttonDisabledForeground
+                      : null,
                   textStyle: AppTypography.textTheme.labelLarge,
                 ),
                 child: Text(l10n.onboardingSkip),
@@ -122,16 +132,16 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
                   vertical: AppSpacing.micro,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainer,
+                  color: AppColorPalette.of(context).surfaceContainer,
                   borderRadius: const BorderRadius.all(AppShapeTokens.pill),
                   border: Border.all(
-                    color: AppColors.outlineVariant.withValues(alpha: 0.3),
+                    color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Text(
                   l10n.onboardingStepCount(2, 4),
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColors.primary,
+                    color: AppColorPalette.of(context).primary,
                   ),
                 ),
               ),
@@ -139,16 +149,17 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
               AppIconButton(
                 key: const ValueKey('onboarding-previous-header'),
                 tooltip: l10n.onboardingPrevious,
-                onPressed: () => context.go(
+                onPressed: () => AppNavigation.popOrGo(
+                  context,
                   '/onboarding/track-your-electricity',
                 ),
-                foregroundColor: AppColors.onSurfaceVariant,
-                backgroundColor: AppColors.surfaceContainerHighest.withValues(
+                foregroundColor: AppColorPalette.of(context).onSurfaceVariant,
+                backgroundColor: AppColorPalette.of(context).surfaceContainerHighest.withValues(
                   alpha: 0.45,
                 ),
                 icon: Transform.flip(
                   flipX: Directionality.of(context) == TextDirection.rtl,
-                  child: const Icon(Icons.arrow_back),
+                  child: Icon(Icons.arrow_back),
                 ),
               ),
             ],
@@ -158,381 +169,7 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTariffPreview(AppLocalizations l10n) {
-    return Column(
-      children: [
-        Transform.translate(
-          offset: const Offset(0, 8),
-          child: Transform.scale(
-            scale: 0.95,
-            child: Opacity(
-              opacity: 0.82,
-              child: AppSurfaceCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.small,
-                  vertical: AppSpacing.small,
-                ),
-                backgroundColor: AppColors.surfaceContainerHigh,
-                borderRadius: const BorderRadius.all(AppShapeTokens.large),
-                child: Row(
-                  children: [
-                    const Icon(Icons.circle, size: 10, color: AppColors.outline),
-                    const SizedBox(width: AppSpacing.small),
-                    Expanded(
-                      child: Text(
-                        l10n.onboardingBillTierThree,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.textTheme.bodySmall?.copyWith(
-                          color: AppColors.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.small),
-                    Text(
-                      l10n.onboardingBillTierThreeRate,
-                      style: AppTypography.textTheme.bodySmall?.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        Transform.translate(
-          offset: const Offset(0, -2),
-          child: AppSurfaceCard(
-            padding: const EdgeInsets.all(AppSpacing.medium),
-            backgroundColor: AppColors.primaryContainer,
-            borderColor: AppColors.primaryFixed.withValues(alpha: 0.2),
-            borderRadius: const BorderRadius.all(AppShapeTokens.large),
-            elevation: 2,
-            child: Stack(
-              children: [
-                const Positioned(
-                  bottom: -55,
-                  right: -44,
-                  child: _AmbientGlow(
-                    size: 140,
-                    color: AppColors.surfaceBright,
-                    opacity: 0.1,
-                  ),
-                ),
-                Column(
-                  children: [
-                    _buildActiveTierHeader(l10n),
-                    const SizedBox(height: AppSpacing.medium),
-                    _buildMetrics(l10n),
-                    const SizedBox(height: AppSpacing.medium),
-                    _buildThreshold(l10n),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-        _buildTierChips(l10n),
-        const SizedBox(height: AppSpacing.medium),
-        Text(
-          l10n.onboardingBillIllustrativeDisclaimer,
-          textAlign: TextAlign.center,
-          style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColors.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActiveTierHeader(AppLocalizations l10n) {
-    return Row(
-      children: [
-        const AppIconTile(
-          icon: Icons.bolt,
-          size: 36,
-          iconSize: 23,
-          backgroundColor: Color(0x26FFFFFF),
-          iconColor: AppColors.secondaryFixed,
-          borderRadius: BorderRadius.all(AppShapeTokens.medium),
-        ),
-        const SizedBox(width: AppSpacing.small),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.onboardingBillTargetTier,
-                style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.onPrimaryContainer,
-                ),
-              ),
-              Text(
-                l10n.onboardingBillTierTwo,
-                style: AppTypography.textTheme.headlineSmall?.copyWith(
-                  color: AppColors.onPrimary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: AppSpacing.small),
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.small,
-            vertical: AppSpacing.micro,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.secondaryFixed.withValues(alpha: 0.2),
-            borderRadius: const BorderRadius.all(AppShapeTokens.pill),
-            border: Border.all(
-              color: AppColors.secondaryFixed.withValues(alpha: 0.3),
-            ),
-          ),
-          child: Text(
-            l10n.onboardingBillActive,
-            style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: AppColors.secondaryFixed,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMetrics(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.small),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest.withValues(alpha: 0.1),
-        borderRadius: const BorderRadius.all(AppShapeTokens.medium),
-        border: Border.all(
-          color: AppColors.surfaceContainerLowest.withValues(alpha: 0.1),
-        ),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final amount = _metric(
-            context,
-            l10n.onboardingBillEstimatedValue,
-            l10n.onboardingBillExampleAmount,
-            l10n.onboardingBillCurrency,
-            prominent: true,
-          );
-          final usage = _metric(
-            context,
-            l10n.onboardingBillEquivalentBalance,
-            l10n.onboardingBillExampleUsage,
-            l10n.onboardingBillUsageUnit,
-          );
-
-          if (constraints.maxWidth < 300) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                amount,
-                const SizedBox(height: AppSpacing.small),
-                usage,
-              ],
-            );
-          }
-
-          return Row(
-            children: [
-              Expanded(child: amount),
-              const SizedBox(width: AppSpacing.small),
-              Expanded(child: usage),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _metric(
-    BuildContext context,
-    String label,
-    String value,
-    String unit, {
-    bool prominent = false,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColors.onPrimaryContainer,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.micro),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Directionality(
-            textDirection: Directionality.of(context),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(
-                  value,
-                  style:
-                      (prominent
-                              ? AppTypography.currencyDisplayMobile
-                              : AppTypography.textTheme.headlineSmall!)
-                          .copyWith(
-                            color: AppColors.onPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                ),
-                const SizedBox(width: AppSpacing.micro),
-                Text(
-                  unit,
-                  style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColors.primaryFixed,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildThreshold(AppLocalizations l10n) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.onboardingBillSafetyIndicator,
-                style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.onPrimaryContainer,
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.small),
-            Flexible(
-              child: Text(
-                l10n.onboardingBillRemainingUsage,
-                textAlign: TextAlign.end,
-                style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColors.secondaryFixed,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.small),
-        ClipRRect(
-          borderRadius: const BorderRadius.all(AppShapeTokens.pill),
-          child: LinearProgressIndicator(
-            value: 0.82,
-            minHeight: 10,
-            backgroundColor: AppColors.surfaceContainerLowest.withValues(
-              alpha: 0.2,
-            ),
-            valueColor: const AlwaysStoppedAnimation(AppColors.secondaryFixed),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.micro),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: _thresholdLabel(l10n.onboardingBillThresholdStart),
-            ),
-            Expanded(
-              child: _thresholdLabel(
-                l10n.onboardingBillCapacityPercent,
-                color: AppColors.secondaryFixed,
-              ),
-            ),
-            Expanded(
-              child: _thresholdLabel(l10n.onboardingBillThresholdEnd),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _thresholdLabel(
-    String text, {
-    Color color = AppColors.onPrimaryContainer,
-  }) => Text(
-    text,
-    textAlign: TextAlign.center,
-    style: AppTypography.textTheme.labelSmall?.copyWith(color: color),
-  );
-
-  Widget _buildTierChips(AppLocalizations l10n) {
-    final tiers = [
-      (l10n.onboardingBillTierOneLabel, l10n.onboardingBillTierOneRate),
-      (l10n.onboardingBillTierTwoLabel, l10n.onboardingBillTierTwoRate),
-      (l10n.onboardingBillTierThreeLabel, l10n.onboardingBillTierThreeShortRate),
-      (l10n.onboardingBillTierFourLabel, l10n.onboardingBillTierFourRate),
-      (l10n.onboardingBillTierFiveLabel, l10n.onboardingBillTierFiveRate),
-    ];
-
-    return Row(
-      children: [
-        for (var index = 0; index < tiers.length; index++) ...[
-          if (index > 0) const SizedBox(width: AppSpacing.micro),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.micro,
-                vertical: AppSpacing.small,
-              ),
-              decoration: BoxDecoration(
-                color: index == 1
-                    ? AppColors.secondaryContainer.withValues(alpha: 0.5)
-                    : AppColors.surfaceContainerHighest.withValues(alpha: 0.7),
-                borderRadius: const BorderRadius.all(AppShapeTokens.standard),
-                border: Border.all(
-                  color: index == 1
-                      ? AppColors.secondary.withValues(alpha: 0.3)
-                      : AppColors.outlineVariant.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    tiers[index].$1,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.textTheme.labelSmall?.copyWith(
-                      color: index == 1 ? AppColors.primary : AppColors.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    tiers[index].$2,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.textTheme.labelSmall?.copyWith(
-                      color: index == 1 ? AppColors.secondary : AppColors.onSurfaceVariant,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildBenefits(AppLocalizations l10n) {
+  Widget _buildBenefits(BuildContext context, AppLocalizations l10n) {
     final benefits = [
       (
         Icons.receipt_long,
@@ -565,9 +202,11 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
                   size: 32,
                   iconSize: 20,
                   backgroundColor: icon == Icons.speed
-                      ? AppColors.secondaryContainer.withValues(alpha: 0.6)
-                      : AppColors.surfaceContainerLow,
-                  iconColor: icon == Icons.speed ? AppColors.primary : AppColors.secondary,
+                      ? AppColorPalette.of(context).secondaryContainer.withValues(alpha: 0.6)
+                      : AppColorPalette.of(context).surfaceContainerLow,
+                  iconColor: icon == Icons.speed
+                      ? AppColorPalette.of(context).primary
+                      : AppColorPalette.of(context).secondary,
                   borderRadius: const BorderRadius.all(AppShapeTokens.standard),
                 ),
                 const SizedBox(width: AppSpacing.small),
@@ -578,7 +217,7 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
                       Text(
                         title,
                         style: AppTypography.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.onSurface,
+                          color: AppColorPalette.of(context).onSurface,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -586,7 +225,7 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
                       Text(
                         description,
                         style: AppTypography.textTheme.bodySmall?.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          color: AppColorPalette.of(context).onSurfaceVariant,
                           height: 1.4,
                         ),
                       ),
@@ -625,7 +264,7 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
                       if (index > 0) const SizedBox(width: AppSpacing.small),
                       OnboardingStepIndicator(
                         active: index == 1,
-                        activeColor: AppColors.primary,
+                        activeColor: AppColorPalette.of(context).primary,
                       ),
                     ],
                   ],
@@ -635,15 +274,15 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
               AppButton(
                 key: const ValueKey('onboarding-next'),
                 expand: true,
-                onPressed: () => context.go('/onboarding/budget-energy-saving'),
+                onPressed: () => context.push('/onboarding/budget-energy-saving'),
                 trailingIcon: Transform.flip(
                   flipX: Directionality.of(context) == TextDirection.rtl,
-                  child: const Icon(Icons.arrow_forward, size: 20),
+                  child: Icon(Icons.arrow_forward, size: 20),
                 ),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 52),
-                  backgroundColor: AppColors.primaryContainer,
-                  foregroundColor: AppColors.onPrimary,
+                  backgroundColor: AppColorPalette.of(context).primaryContainer,
+                  foregroundColor: AppColorPalette.of(context).onPrimary,
                   shape: const RoundedRectangleBorder(
                     borderRadius: BorderRadius.all(AppShapeTokens.large),
                   ),
@@ -658,12 +297,13 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
                 key: const ValueKey('onboarding-previous'),
                 expand: true,
                 variant: AppButtonVariant.text,
-                onPressed: () => context.go(
+                onPressed: () => AppNavigation.popOrGo(
+                  context,
                   '/onboarding/track-your-electricity',
                 ),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(0, 44),
-                  foregroundColor: AppColors.primary,
+                  foregroundColor: AppColorPalette.of(context).primary,
                   textStyle: AppTypography.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -679,31 +319,4 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _AmbientGlow extends StatelessWidget {
-  const _AmbientGlow({
-    required this.size,
-    required this.color,
-    this.opacity = 0.16,
-  });
-
-  final double size;
-  final Color color;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: ImageFiltered(
-      imageFilter: ImageFilter.blur(sigmaX: 38, sigmaY: 38),
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: opacity),
-          shape: BoxShape.circle,
-        ),
-      ),
-    ),
-  );
 }

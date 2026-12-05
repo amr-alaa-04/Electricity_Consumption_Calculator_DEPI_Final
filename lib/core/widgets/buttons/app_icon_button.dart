@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
 import '../../theme/app_shape_tokens.dart';
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 /// Icon-only action button. A descriptive tooltip is required for semantics.
 class AppIconButton extends StatelessWidget {
@@ -10,7 +10,7 @@ class AppIconButton extends StatelessWidget {
     required this.tooltip,
     required this.onPressed,
     this.backgroundColor = Colors.transparent,
-    this.foregroundColor = AppColors.primaryContainer,
+    this.foregroundColor,
     this.iconSize = 24,
     super.key,
   });
@@ -19,7 +19,7 @@ class AppIconButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback? onPressed;
   final Color backgroundColor;
-  final Color foregroundColor;
+  final Color? foregroundColor;
   final double iconSize;
 
   @override
@@ -33,8 +33,12 @@ class AppIconButton extends StatelessWidget {
         minimumSize: const Size.square(44),
         padding: const EdgeInsets.all(10),
         backgroundColor: backgroundColor,
-        foregroundColor: foregroundColor,
-        disabledForegroundColor: AppColors.onSurface.withValues(alpha: 0.38),
+        foregroundColor:
+            foregroundColor ??
+            (Theme.of(context).brightness == Brightness.dark
+                ? AppColorPalette.of(context).primary
+                : AppColorPalette.of(context).primaryContainer),
+        disabledForegroundColor: AppColorPalette.of(context).onSurface.withValues(alpha: 0.38),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(AppShapeTokens.pill),
         ),

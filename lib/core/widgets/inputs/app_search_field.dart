@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
 import 'app_text_field.dart';
+
+import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 /// Search input with a standard leading search affordance.
 class AppSearchField extends StatelessWidget {
@@ -37,7 +38,7 @@ class AppSearchField extends StatelessWidget {
       textInputAction: TextInputAction.search,
       autocorrect: false,
       enabled: enabled,
-      prefixIcon: const Icon(Icons.search, color: AppColors.onSurfaceVariant),
+      prefixIcon: Icon(Icons.search, color: AppColorPalette.of(context).onSurfaceVariant),
     );
   }
 }
