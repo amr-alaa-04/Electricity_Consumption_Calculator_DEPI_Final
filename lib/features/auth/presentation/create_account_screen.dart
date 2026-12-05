@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-
+import '../../../core/navigation/app_navigation.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/surfaces/app_icon_tile.dart';
@@ -86,7 +85,7 @@ class CreateAccountScreen extends StatelessWidget {
 
   Widget _backToLogin(BuildContext context, AppLocalizations l10n) => TextButton(
     key: const ValueKey('create-account-back-to-login'),
-    onPressed: () => context.go('/welcome-login'),
+    onPressed: () => AppNavigation.popOrGo(context, '/welcome-login'),
     style: TextButton.styleFrom(
       minimumSize: const Size(0, 44),
       foregroundColor: Theme.of(context).brightness == Brightness.dark

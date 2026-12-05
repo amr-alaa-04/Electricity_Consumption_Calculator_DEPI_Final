@@ -117,7 +117,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
               ),
               TextButton(
                 key: const ValueKey('onboarding-skip'),
-                onPressed: null,
+                onPressed: () => context.go('/welcome-login'),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 48),
                   padding: const EdgeInsets.symmetric(
@@ -154,6 +154,8 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
     BuildContext context,
     AppLocalizations l10n,
   ) {
+    final palette = AppColorPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final meterLabel = Text(
       l10n.onboardingCurrentMeter,
       maxLines: 2,
@@ -389,7 +391,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.small),
             decoration: BoxDecoration(
-              color: AppColorPalette.of(context).primaryContainer,
+              color: palette.primaryContainer,
               borderRadius: BorderRadius.all(AppShapeTokens.medium),
             ),
             child: Row(
@@ -407,7 +409,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                   ),
                   child: Icon(
                     Icons.equalizer,
-                    color: AppColorPalette.of(context).secondaryContainer,
+                    color: isDark ? palette.primary : palette.secondaryContainer,
                     size: 19,
                   ),
                 ),
@@ -429,7 +431,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.textTheme.labelMedium?.copyWith(
-                          color: AppColorPalette.of(context).onPrimary,
+                          color: isDark ? palette.onPrimaryContainer : palette.onPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -448,7 +450,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
                 const SizedBox(width: AppSpacing.small),
                 Icon(
                   Icons.trending_up,
-                  color: AppColorPalette.of(context).secondaryContainer,
+                  color: isDark ? palette.primary : palette.secondaryContainer,
                   size: 22,
                 ),
               ],
@@ -593,7 +595,7 @@ class OnboardingTrackElectricityScreen extends StatelessWidget {
               AppButton(
                 key: const ValueKey('onboarding-next'),
                 expand: true,
-                onPressed: () => context.go('/onboarding/calculate-your-bill'),
+                onPressed: () => context.push('/onboarding/calculate-your-bill'),
                 trailingIcon: Icon(Icons.arrow_forward, size: 22),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 64),

@@ -29,7 +29,10 @@ class AppliancesManagementHeader extends StatelessWidget {
     child: Row(
       children: [
         AppIconButton(
-          icon: Icon(Icons.arrow_back),
+          icon: Transform.flip(
+            flipX: Directionality.of(context) == TextDirection.rtl,
+            child: const Icon(Icons.arrow_back),
+          ),
           tooltip: l10n.appliancesBack,
           onPressed: onBackPressed,
           foregroundColor: AppColorPalette.of(context).primary,

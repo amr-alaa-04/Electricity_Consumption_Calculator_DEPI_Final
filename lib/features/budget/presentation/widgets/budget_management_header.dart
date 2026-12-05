@@ -8,13 +8,28 @@ import '../../../../l10n/generated/app_localizations.dart';
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class BudgetManagementHeader extends StatelessWidget {
-  const BudgetManagementHeader({required this.l10n, super.key});
+  const BudgetManagementHeader({
+    required this.l10n,
+    required this.onBackPressed,
+    super.key,
+  });
 
   final AppLocalizations l10n;
+  final VoidCallback onBackPressed;
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
+      AppIconButton(
+        key: const ValueKey('budget-management-back'),
+        icon: Transform.flip(
+          flipX: Directionality.of(context) == TextDirection.rtl,
+          child: const Icon(Icons.arrow_back),
+        ),
+        tooltip: l10n.commonBack,
+        onPressed: onBackPressed,
+      ),
+      const SizedBox(width: AppSpacing.micro),
       Container(
         width: 40,
         height: 40,
@@ -31,7 +46,9 @@ class BudgetManagementHeader extends StatelessWidget {
         ),
         child: Icon(
           Icons.account_balance_wallet,
-          color: AppColorPalette.of(context).onPrimary,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColorPalette.of(context).onPrimaryContainer
+              : AppColorPalette.of(context).onPrimary,
           size: 22,
         ),
       ),

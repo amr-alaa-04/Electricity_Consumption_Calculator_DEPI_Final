@@ -21,7 +21,10 @@ class OnboardingStepIndicator extends StatelessWidget {
     height: 8,
     decoration: BoxDecoration(
       color: active
-          ? activeColor ?? AppColorPalette.of(context).primaryContainer
+          ? activeColor ??
+                (Theme.of(context).brightness == Brightness.dark
+                    ? AppColorPalette.of(context).primary
+                    : AppColorPalette.of(context).primaryContainer)
           : AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.5),
       borderRadius: const BorderRadius.all(AppShapeTokens.pill),
     ),

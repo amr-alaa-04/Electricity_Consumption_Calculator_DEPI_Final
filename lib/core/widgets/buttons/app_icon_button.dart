@@ -33,7 +33,11 @@ class AppIconButton extends StatelessWidget {
         minimumSize: const Size.square(44),
         padding: const EdgeInsets.all(10),
         backgroundColor: backgroundColor,
-        foregroundColor: foregroundColor ?? AppColorPalette.of(context).primaryContainer,
+        foregroundColor:
+            foregroundColor ??
+            (Theme.of(context).brightness == Brightness.dark
+                ? AppColorPalette.of(context).primary
+                : AppColorPalette.of(context).primaryContainer),
         disabledForegroundColor: AppColorPalette.of(context).onSurface.withValues(alpha: 0.38),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(AppShapeTokens.pill),

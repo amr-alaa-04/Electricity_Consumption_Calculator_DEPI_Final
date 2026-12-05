@@ -140,7 +140,7 @@ class AnalyticsScreen extends ConsumerWidget {
                               AnalyticsSavingsTeaser(
                                 l10n: l10n,
                                 data: data.savingsSimulatorTeaser,
-                                onTrySimulatorPressed: () => context.go('/bill-breakdown'),
+                                onTrySimulatorPressed: () => context.push('/bill-breakdown'),
                               ),
                             ],
                           ),

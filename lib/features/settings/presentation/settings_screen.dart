@@ -92,6 +92,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               SettingsAccountPreferencesSection(
                                 l10n: l10n,
                                 data: data,
+                                onTariffPressed: () => context.push('/tariff-management'),
                               ),
                               const SizedBox(height: AppSpacing.medium),
                               SettingsDisplayPreferencesSection(

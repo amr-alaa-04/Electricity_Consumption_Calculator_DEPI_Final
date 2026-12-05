@@ -15,7 +15,9 @@ import '../features/onboarding/presentation/onboarding_calculate_your_bill_scree
 import '../features/onboarding/presentation/onboarding_track_electricity_screen.dart';
 import '../features/readings/presentation/reading_history_screen.dart';
 import '../features/readings/presentation/readings_screen.dart';
+import '../features/readings/presentation/widgets/reading_input_methods.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/tariff_management/presentation/tariff_management_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -47,7 +49,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/readings',
-        builder: (_, _) => const ReadingsScreen(),
+        builder: (_, state) => ReadingsScreen(
+          initialInputMethod: switch (state.uri.queryParameters['method']) {
+            'manual' => ReadingInputMethod.manual,
+            'voice' => ReadingInputMethod.voice,
+            'ocr' => ReadingInputMethod.camera,
+            _ => ReadingInputMethod.camera,
+          },
+        ),
       ),
       GoRoute(
         path: '/reading-history',
@@ -68,6 +77,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/settings',
         builder: (_, _) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/tariff-management',
+        builder: (_, _) => const TariffManagementScreen(),
       ),
       GoRoute(
         path: '/bill-breakdown',

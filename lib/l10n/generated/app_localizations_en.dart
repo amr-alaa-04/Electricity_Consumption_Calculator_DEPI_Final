@@ -27,6 +27,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSkip => 'Skip';
 
   @override
+  String get commonBack => 'Back';
+
+  @override
   String get onboardingOcrStatus => 'Smart scanner (OCR)';
 
   @override
@@ -1805,6 +1808,171 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLoadError => 'Could not load Settings. Please try again later.';
+
+  @override
+  String get tariffManagementTitle => 'Settings';
+
+  @override
+  String get tariffManagementSubtitle => 'Customize your account and app preferences';
+
+  @override
+  String get tariffManagementNotificationsTooltip => 'Notifications';
+
+  @override
+  String get tariffManagementDisclaimerTitle => 'Important notice and disclaimer';
+
+  @override
+  String get tariffManagementDisclaimerBody =>
+      'This system provides indicative prices and a customizable model for personal calculation and monitoring. It is not an official, binding government tariff.';
+
+  @override
+  String get tariffManagementActiveModel => 'Active and applied by default';
+
+  @override
+  String get tariffManagementModelTitle => 'Illustrative residential consumption tariff';
+
+  @override
+  String get tariffManagementModelSubtitle =>
+      '(A progressive model for self-estimation that can be customized)';
+
+  @override
+  String get tariffManagementEffectiveDateLabel => 'Effective from';
+
+  @override
+  String get tariffManagementCalculationMethodLabel => 'Calculation method';
+
+  @override
+  String get tariffManagementCalculationMethodValue => 'Progressive (7 tiers)';
+
+  @override
+  String get tariffManagementCurrentUsage => 'Your estimated current consumption position:';
+
+  @override
+  String tariffManagementCurrentTierTemplate(Object tier, Object consumption) {
+    return 'Tier $tier ($consumption kWh)';
+  }
+
+  @override
+  String get tariffManagementUsageZero => '0 kWh';
+
+  @override
+  String get tariffManagementUsageHigh => '+650 kWh';
+
+  @override
+  String get tariffManagementUsageCurrentMarker => 'You are here';
+
+  @override
+  String get tariffManagementTiersTitle => 'Progressive tier structure and details';
+
+  @override
+  String tariffManagementTierCountTemplate(int count) {
+    return '$count calculation levels';
+  }
+
+  @override
+  String get tariffManagementTierOne => 'Tier one';
+
+  @override
+  String get tariffManagementTierTwo => 'Tier two';
+
+  @override
+  String get tariffManagementTierThree => 'Tier three';
+
+  @override
+  String get tariffManagementTierFour => 'Tier four';
+
+  @override
+  String get tariffManagementTierFive => 'Tier five';
+
+  @override
+  String get tariffManagementTierSixAndSeven => 'Tiers six and seven';
+
+  @override
+  String tariffManagementRangeTemplate(Object start, Object end) {
+    return 'From $start to $end kWh';
+  }
+
+  @override
+  String get tariffManagementAboveRange => 'Over 650 kWh (high consumption)';
+
+  @override
+  String get tariffManagementCurrencyUnit => 'EGP';
+
+  @override
+  String get tariffManagementPerKwh => 'per kWh';
+
+  @override
+  String get tariffManagementCurrentRange => 'Current range';
+
+  @override
+  String get tariffManagementActionsTitle => 'Edit and customize options';
+
+  @override
+  String get tariffManagementEditTiers => 'Edit current tier values and prices';
+
+  @override
+  String get tariffManagementNewModel => 'Create a new illustrative tariff model';
+
+  @override
+  String get tariffManagementHistoryTitle => 'Previous tariff versions';
+
+  @override
+  String get tariffManagementHistorySubtitle => 'For historical calculations';
+
+  @override
+  String get tariffManagementHistoryBody =>
+      'Keeping versions makes it possible to recalculate previous bills using the prices that applied at the time, without changing recorded readings.';
+
+  @override
+  String tariffManagementReferenceVersionTemplate(Object start, Object end) {
+    return 'Illustrative version ($start – $end)';
+  }
+
+  @override
+  String tariffManagementReferenceDetailsTemplate(int count, Object minimum, Object maximum) {
+    return '$count tiers • Average $minimum–$maximum EGP';
+  }
+
+  @override
+  String tariffManagementPersonalVersionTemplate(int year) {
+    return 'Personal sample version ($year)';
+  }
+
+  @override
+  String tariffManagementPersonalDetailsTemplate(int count) {
+    return '$count simplified tiers • Custom';
+  }
+
+  @override
+  String get tariffManagementViewAction => 'View';
+
+  @override
+  String get tariffManagementEditTierFour => 'Edit tier four tariff';
+
+  @override
+  String get tariffManagementEditorDescription =>
+      'Customize the price per kilowatt-hour for your local or estimated tariff.';
+
+  @override
+  String get tariffManagementPriceField => 'Price per kWh (EGP)';
+
+  @override
+  String get tariffManagementUpperLimitField => 'Tier consumption upper limit (kWh)';
+
+  @override
+  String get tariffManagementDecreasePrice => 'Decrease price';
+
+  @override
+  String get tariffManagementIncreasePrice => 'Increase price';
+
+  @override
+  String get tariffManagementSave => 'Save changes';
+
+  @override
+  String get tariffManagementCancel => 'Cancel';
+
+  @override
+  String get tariffManagementActionUnavailable => 'This demo action is not available yet.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -1830,6 +1998,9 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   String get onboardingSkip => 'Skip';
 
   @override
+  String get commonBack => 'Back';
+
+  @override
   String get onboardingOcrStatus => 'Smart scanner (OCR)';
 
   @override
@@ -3608,4 +3779,169 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
 
   @override
   String get settingsLoadError => 'Could not load Settings. Please try again later.';
+
+  @override
+  String get tariffManagementTitle => 'Settings';
+
+  @override
+  String get tariffManagementSubtitle => 'Customize your account and app preferences';
+
+  @override
+  String get tariffManagementNotificationsTooltip => 'Notifications';
+
+  @override
+  String get tariffManagementDisclaimerTitle => 'Important notice and disclaimer';
+
+  @override
+  String get tariffManagementDisclaimerBody =>
+      'This system provides indicative prices and a customizable model for personal calculation and monitoring. It is not an official, binding government tariff.';
+
+  @override
+  String get tariffManagementActiveModel => 'Active and applied by default';
+
+  @override
+  String get tariffManagementModelTitle => 'Illustrative residential consumption tariff';
+
+  @override
+  String get tariffManagementModelSubtitle =>
+      '(A progressive model for self-estimation that can be customized)';
+
+  @override
+  String get tariffManagementEffectiveDateLabel => 'Effective from';
+
+  @override
+  String get tariffManagementCalculationMethodLabel => 'Calculation method';
+
+  @override
+  String get tariffManagementCalculationMethodValue => 'Progressive (7 tiers)';
+
+  @override
+  String get tariffManagementCurrentUsage => 'Your estimated current consumption position:';
+
+  @override
+  String tariffManagementCurrentTierTemplate(Object tier, Object consumption) {
+    return 'Tier $tier ($consumption kWh)';
+  }
+
+  @override
+  String get tariffManagementUsageZero => '0 kWh';
+
+  @override
+  String get tariffManagementUsageHigh => '+650 kWh';
+
+  @override
+  String get tariffManagementUsageCurrentMarker => 'You are here';
+
+  @override
+  String get tariffManagementTiersTitle => 'Progressive tier structure and details';
+
+  @override
+  String tariffManagementTierCountTemplate(int count) {
+    return '$count calculation levels';
+  }
+
+  @override
+  String get tariffManagementTierOne => 'Tier one';
+
+  @override
+  String get tariffManagementTierTwo => 'Tier two';
+
+  @override
+  String get tariffManagementTierThree => 'Tier three';
+
+  @override
+  String get tariffManagementTierFour => 'Tier four';
+
+  @override
+  String get tariffManagementTierFive => 'Tier five';
+
+  @override
+  String get tariffManagementTierSixAndSeven => 'Tiers six and seven';
+
+  @override
+  String tariffManagementRangeTemplate(Object start, Object end) {
+    return 'From $start to $end kWh';
+  }
+
+  @override
+  String get tariffManagementAboveRange => 'Over 650 kWh (high consumption)';
+
+  @override
+  String get tariffManagementCurrencyUnit => 'EGP';
+
+  @override
+  String get tariffManagementPerKwh => 'per kWh';
+
+  @override
+  String get tariffManagementCurrentRange => 'Current range';
+
+  @override
+  String get tariffManagementActionsTitle => 'Edit and customize options';
+
+  @override
+  String get tariffManagementEditTiers => 'Edit current tier values and prices';
+
+  @override
+  String get tariffManagementNewModel => 'Create a new illustrative tariff model';
+
+  @override
+  String get tariffManagementHistoryTitle => 'Previous tariff versions';
+
+  @override
+  String get tariffManagementHistorySubtitle => 'For historical calculations';
+
+  @override
+  String get tariffManagementHistoryBody =>
+      'Keeping versions makes it possible to recalculate previous bills using the prices that applied at the time, without changing recorded readings.';
+
+  @override
+  String tariffManagementReferenceVersionTemplate(Object start, Object end) {
+    return 'Illustrative version ($start – $end)';
+  }
+
+  @override
+  String tariffManagementReferenceDetailsTemplate(int count, Object minimum, Object maximum) {
+    return '$count tiers • Average $minimum–$maximum EGP';
+  }
+
+  @override
+  String tariffManagementPersonalVersionTemplate(int year) {
+    return 'Personal sample version ($year)';
+  }
+
+  @override
+  String tariffManagementPersonalDetailsTemplate(int count) {
+    return '$count simplified tiers • Custom';
+  }
+
+  @override
+  String get tariffManagementViewAction => 'View';
+
+  @override
+  String get tariffManagementEditTierFour => 'Edit tier four tariff';
+
+  @override
+  String get tariffManagementEditorDescription =>
+      'Customize the price per kilowatt-hour for your local or estimated tariff.';
+
+  @override
+  String get tariffManagementPriceField => 'Price per kWh (EGP)';
+
+  @override
+  String get tariffManagementUpperLimitField => 'Tier consumption upper limit (kWh)';
+
+  @override
+  String get tariffManagementDecreasePrice => 'Decrease price';
+
+  @override
+  String get tariffManagementIncreasePrice => 'Increase price';
+
+  @override
+  String get tariffManagementSave => 'Save changes';
+
+  @override
+  String get tariffManagementCancel => 'Cancel';
+
+  @override
+  String get tariffManagementActionUnavailable => 'This demo action is not available yet.';
 }

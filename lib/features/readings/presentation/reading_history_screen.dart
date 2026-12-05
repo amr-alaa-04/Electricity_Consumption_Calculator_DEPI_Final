@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/navigation/app_navigation.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
@@ -188,7 +189,7 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
                             Center(
                               child: AppButton(
                                 key: const ValueKey('reading-history-add-reading'),
-                                onPressed: () => context.go('/readings'),
+                                onPressed: () => context.push('/readings'),
                                 leadingIcon: Icon(Icons.add, size: 18),
                                 child: Flexible(
                                   child: Text(
@@ -259,7 +260,7 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
   }
 
   void _handleBackPressed() {
-    if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+    AppNavigation.popOrGo(context, '/main-home');
   }
 
   void _clearFilters() {

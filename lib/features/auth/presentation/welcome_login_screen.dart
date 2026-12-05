@@ -112,7 +112,7 @@ class _WelcomeLoginScreenState extends State<WelcomeLoginScreen> {
       ),
       TextButton(
         key: const ValueKey('welcome-create-account'),
-        onPressed: () => context.go('/create-account'),
+        onPressed: () => context.push('/create-account'),
         style: TextButton.styleFrom(
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.micro),

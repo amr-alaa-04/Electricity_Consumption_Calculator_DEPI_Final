@@ -134,6 +134,12 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get onboardingSkip;
 
+  /// No description provided for @commonBack.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Back'**
+  String get commonBack;
+
   /// No description provided for @onboardingOcrStatus.
   ///
   /// In en_US, this message translates to:
@@ -3324,6 +3330,300 @@ abstract class AppLocalizations {
   /// In en_US, this message translates to:
   /// **'Could not load Settings. Please try again later.'**
   String get settingsLoadError;
+
+  /// No description provided for @tariffManagementTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Settings'**
+  String get tariffManagementTitle;
+
+  /// No description provided for @tariffManagementSubtitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Customize your account and app preferences'**
+  String get tariffManagementSubtitle;
+
+  /// No description provided for @tariffManagementNotificationsTooltip.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Notifications'**
+  String get tariffManagementNotificationsTooltip;
+
+  /// No description provided for @tariffManagementDisclaimerTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Important notice and disclaimer'**
+  String get tariffManagementDisclaimerTitle;
+
+  /// No description provided for @tariffManagementDisclaimerBody.
+  ///
+  /// In en_US, this message translates to:
+  /// **'This system provides indicative prices and a customizable model for personal calculation and monitoring. It is not an official, binding government tariff.'**
+  String get tariffManagementDisclaimerBody;
+
+  /// No description provided for @tariffManagementActiveModel.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Active and applied by default'**
+  String get tariffManagementActiveModel;
+
+  /// No description provided for @tariffManagementModelTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Illustrative residential consumption tariff'**
+  String get tariffManagementModelTitle;
+
+  /// No description provided for @tariffManagementModelSubtitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'(A progressive model for self-estimation that can be customized)'**
+  String get tariffManagementModelSubtitle;
+
+  /// No description provided for @tariffManagementEffectiveDateLabel.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Effective from'**
+  String get tariffManagementEffectiveDateLabel;
+
+  /// No description provided for @tariffManagementCalculationMethodLabel.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Calculation method'**
+  String get tariffManagementCalculationMethodLabel;
+
+  /// No description provided for @tariffManagementCalculationMethodValue.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Progressive (7 tiers)'**
+  String get tariffManagementCalculationMethodValue;
+
+  /// No description provided for @tariffManagementCurrentUsage.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Your estimated current consumption position:'**
+  String get tariffManagementCurrentUsage;
+
+  /// No description provided for @tariffManagementCurrentTierTemplate.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Tier {tier} ({consumption} kWh)'**
+  String tariffManagementCurrentTierTemplate(Object tier, Object consumption);
+
+  /// No description provided for @tariffManagementUsageZero.
+  ///
+  /// In en_US, this message translates to:
+  /// **'0 kWh'**
+  String get tariffManagementUsageZero;
+
+  /// No description provided for @tariffManagementUsageHigh.
+  ///
+  /// In en_US, this message translates to:
+  /// **'+650 kWh'**
+  String get tariffManagementUsageHigh;
+
+  /// No description provided for @tariffManagementUsageCurrentMarker.
+  ///
+  /// In en_US, this message translates to:
+  /// **'You are here'**
+  String get tariffManagementUsageCurrentMarker;
+
+  /// No description provided for @tariffManagementTiersTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Progressive tier structure and details'**
+  String get tariffManagementTiersTitle;
+
+  /// No description provided for @tariffManagementTierCountTemplate.
+  ///
+  /// In en_US, this message translates to:
+  /// **'{count} calculation levels'**
+  String tariffManagementTierCountTemplate(int count);
+
+  /// No description provided for @tariffManagementTierOne.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Tier one'**
+  String get tariffManagementTierOne;
+
+  /// No description provided for @tariffManagementTierTwo.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Tier two'**
+  String get tariffManagementTierTwo;
+
+  /// No description provided for @tariffManagementTierThree.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Tier three'**
+  String get tariffManagementTierThree;
+
+  /// No description provided for @tariffManagementTierFour.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Tier four'**
+  String get tariffManagementTierFour;
+
+  /// No description provided for @tariffManagementTierFive.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Tier five'**
+  String get tariffManagementTierFive;
+
+  /// No description provided for @tariffManagementTierSixAndSeven.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Tiers six and seven'**
+  String get tariffManagementTierSixAndSeven;
+
+  /// No description provided for @tariffManagementRangeTemplate.
+  ///
+  /// In en_US, this message translates to:
+  /// **'From {start} to {end} kWh'**
+  String tariffManagementRangeTemplate(Object start, Object end);
+
+  /// No description provided for @tariffManagementAboveRange.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Over 650 kWh (high consumption)'**
+  String get tariffManagementAboveRange;
+
+  /// No description provided for @tariffManagementCurrencyUnit.
+  ///
+  /// In en_US, this message translates to:
+  /// **'EGP'**
+  String get tariffManagementCurrencyUnit;
+
+  /// No description provided for @tariffManagementPerKwh.
+  ///
+  /// In en_US, this message translates to:
+  /// **'per kWh'**
+  String get tariffManagementPerKwh;
+
+  /// No description provided for @tariffManagementCurrentRange.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Current range'**
+  String get tariffManagementCurrentRange;
+
+  /// No description provided for @tariffManagementActionsTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Edit and customize options'**
+  String get tariffManagementActionsTitle;
+
+  /// No description provided for @tariffManagementEditTiers.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Edit current tier values and prices'**
+  String get tariffManagementEditTiers;
+
+  /// No description provided for @tariffManagementNewModel.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Create a new illustrative tariff model'**
+  String get tariffManagementNewModel;
+
+  /// No description provided for @tariffManagementHistoryTitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Previous tariff versions'**
+  String get tariffManagementHistoryTitle;
+
+  /// No description provided for @tariffManagementHistorySubtitle.
+  ///
+  /// In en_US, this message translates to:
+  /// **'For historical calculations'**
+  String get tariffManagementHistorySubtitle;
+
+  /// No description provided for @tariffManagementHistoryBody.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Keeping versions makes it possible to recalculate previous bills using the prices that applied at the time, without changing recorded readings.'**
+  String get tariffManagementHistoryBody;
+
+  /// No description provided for @tariffManagementReferenceVersionTemplate.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Illustrative version ({start} – {end})'**
+  String tariffManagementReferenceVersionTemplate(Object start, Object end);
+
+  /// No description provided for @tariffManagementReferenceDetailsTemplate.
+  ///
+  /// In en_US, this message translates to:
+  /// **'{count} tiers • Average {minimum}–{maximum} EGP'**
+  String tariffManagementReferenceDetailsTemplate(int count, Object minimum, Object maximum);
+
+  /// No description provided for @tariffManagementPersonalVersionTemplate.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Personal sample version ({year})'**
+  String tariffManagementPersonalVersionTemplate(int year);
+
+  /// No description provided for @tariffManagementPersonalDetailsTemplate.
+  ///
+  /// In en_US, this message translates to:
+  /// **'{count} simplified tiers • Custom'**
+  String tariffManagementPersonalDetailsTemplate(int count);
+
+  /// No description provided for @tariffManagementViewAction.
+  ///
+  /// In en_US, this message translates to:
+  /// **'View'**
+  String get tariffManagementViewAction;
+
+  /// No description provided for @tariffManagementEditTierFour.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Edit tier four tariff'**
+  String get tariffManagementEditTierFour;
+
+  /// No description provided for @tariffManagementEditorDescription.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Customize the price per kilowatt-hour for your local or estimated tariff.'**
+  String get tariffManagementEditorDescription;
+
+  /// No description provided for @tariffManagementPriceField.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Price per kWh (EGP)'**
+  String get tariffManagementPriceField;
+
+  /// No description provided for @tariffManagementUpperLimitField.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Tier consumption upper limit (kWh)'**
+  String get tariffManagementUpperLimitField;
+
+  /// No description provided for @tariffManagementDecreasePrice.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Decrease price'**
+  String get tariffManagementDecreasePrice;
+
+  /// No description provided for @tariffManagementIncreasePrice.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Increase price'**
+  String get tariffManagementIncreasePrice;
+
+  /// No description provided for @tariffManagementSave.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Save changes'**
+  String get tariffManagementSave;
+
+  /// No description provided for @tariffManagementCancel.
+  ///
+  /// In en_US, this message translates to:
+  /// **'Cancel'**
+  String get tariffManagementCancel;
+
+  /// No description provided for @tariffManagementActionUnavailable.
+  ///
+  /// In en_US, this message translates to:
+  /// **'This demo action is not available yet.'**
+  String get tariffManagementActionUnavailable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

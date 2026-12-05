@@ -6,12 +6,12 @@ import 'package:electricity_consumption_calculator/core/theme/app_theme.dart';
 import 'package:electricity_consumption_calculator/core/widgets/buttons/app_button.dart';
 
 void main() {
-  const primaryBackground = Color(0xFF92D4BA);
-  const primaryForeground = Color(0xFF17231E);
-  const secondaryBackground = Color(0xFF526F61);
-  const secondaryForeground = Color(0xFFE5F5EB);
-  const disabledBackground = Color(0xFF30453D);
-  const disabledForeground = Color(0xFF849B90);
+  const primaryBackground = Color(0xFF8FD8BD);
+  const primaryForeground = Color(0xFF151719);
+  const secondaryBackground = Color(0xFF3C4347);
+  const secondaryForeground = Color(0xFFF3F5F5);
+  const disabledBackground = Color(0xFF353B3F);
+  const disabledForeground = Color(0xFFAEB7BA);
 
   test('dark palette exposes the approved button roles', () {
     final palette = AppColorPalette.dark;

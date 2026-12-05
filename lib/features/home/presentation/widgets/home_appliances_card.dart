@@ -110,7 +110,9 @@ class HomeAppliancesCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.textTheme.bodySmall?.copyWith(
-                  color: AppColorPalette.of(context).outline,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColorPalette.of(context).onSurfaceVariant
+                      : AppColorPalette.of(context).outline,
                 ),
               ),
             ],
@@ -131,7 +133,9 @@ class HomeAppliancesCard extends StatelessWidget {
               '${metric.energyKwh} ${l10n.homeEnergyUnit}',
               textAlign: TextAlign.end,
               style: AppTypography.textTheme.labelSmall?.copyWith(
-                color: AppColorPalette.of(context).outline,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppColorPalette.of(context).onSurfaceVariant
+                    : AppColorPalette.of(context).outline,
               ),
             ),
           ],

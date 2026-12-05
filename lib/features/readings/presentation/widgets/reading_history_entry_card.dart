@@ -71,9 +71,7 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
                             child: ReadingHistoryEntryDetails(
                               record: record,
                               l10n: widget.l10n,
-                              formattedPreviousReading: _formatNumber(
-                                record.previousReading,
-                              ),
+                              formattedPreviousReading: _formatNumber(record.previousReading),
                             ),
                           )
                         : const SizedBox.shrink(),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/navigation/app_navigation.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
@@ -20,7 +21,9 @@ import 'widgets/readings_header.dart';
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class ReadingsScreen extends StatefulWidget {
-  const ReadingsScreen({super.key});
+  const ReadingsScreen({this.initialInputMethod = ReadingInputMethod.camera, super.key});
+
+  final ReadingInputMethod initialInputMethod;
 
   @override
   State<ReadingsScreen> createState() => _ReadingsScreenState();
@@ -30,6 +33,12 @@ class _ReadingsScreenState extends State<ReadingsScreen> {
   ReadingInputMethod _selectedInputMethod = ReadingInputMethod.camera;
   String _acceptedReading = ReadingsDemoData.confirmedReading;
   String? _voiceParsingError;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedInputMethod = widget.initialInputMethod;
+  }
 
   void _handleVoiceFinalResult(String transcript, AppLocalizations l10n) {
     final result = const ReadingNumberParser().parse(transcript);
@@ -55,7 +64,6 @@ class _ReadingsScreenState extends State<ReadingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
     return Scaffold(
       key: const ValueKey('readings-screen'),
       backgroundColor: AppColorPalette.of(context).background,
@@ -69,7 +77,7 @@ class _ReadingsScreenState extends State<ReadingsScreen> {
                 ReadingsHeader(
                   l10n: l10n,
                   meterNumber: ReadingsDemoData.activeMeterNumber,
-                  onBackPressed: () {},
+                  onBackPressed: () => AppNavigation.popOrGo(context, '/reading-history'),
                   onHelpPressed: () {},
                 ),
                 Expanded(

@@ -134,7 +134,12 @@ class _NotificationRow extends StatelessWidget {
           key: ValueKey('settings-alert-${_alertKey(title, context)}'),
           value: value,
           onChanged: onChanged,
-          activeTrackColor: AppColorPalette.of(context).primaryContainer,
+          activeTrackColor: Theme.of(context).brightness == Brightness.dark
+              ? AppColorPalette.of(context).primary
+              : AppColorPalette.of(context).primaryContainer,
+          activeThumbColor: Theme.of(context).brightness == Brightness.dark
+              ? AppColorPalette.of(context).onPrimary
+              : null,
         ),
       ],
     ),

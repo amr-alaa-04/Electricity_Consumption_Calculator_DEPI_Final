@@ -27,6 +27,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingSkip => 'تخطي';
 
   @override
+  String get commonBack => 'رجوع';
+
+  @override
   String get onboardingOcrStatus => 'الماسح الضوئي الذكي (OCR)';
 
   @override
@@ -1793,6 +1796,171 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsLoadError => 'تعذر تحميل بيانات الإعدادات. حاول مرة أخرى لاحقاً.';
+
+  @override
+  String get tariffManagementTitle => 'الإعدادات';
+
+  @override
+  String get tariffManagementSubtitle => 'تخصيص الحساب وتفضيلات التطبيق';
+
+  @override
+  String get tariffManagementNotificationsTooltip => 'الإشعارات';
+
+  @override
+  String get tariffManagementDisclaimerTitle => 'تنبيه هام وإخلاء مسؤولية';
+
+  @override
+  String get tariffManagementDisclaimerBody =>
+      'يقدم النظام أسعاراً استرشادية ونموذجاً قابلاً للتخصيص لأغراض الحساب والرقابة الشخصية، ولا يمثل تعريفة حكومية رسمية ملزمة.';
+
+  @override
+  String get tariffManagementActiveModel => 'نشطة ومطبقة افتراضياً';
+
+  @override
+  String get tariffManagementModelTitle => 'التعريفة الاسترشادية للاستهلاك المنزلي';
+
+  @override
+  String get tariffManagementModelSubtitle => '(نموذج تصاعدي قابل للتعديل ومخصص للتقدير الذاتي)';
+
+  @override
+  String get tariffManagementEffectiveDateLabel => 'تاريخ بدء السريان';
+
+  @override
+  String get tariffManagementCalculationMethodLabel => 'طريقة الحساب';
+
+  @override
+  String get tariffManagementCalculationMethodValue => 'تصاعدي (7 شرائح)';
+
+  @override
+  String get tariffManagementCurrentUsage => 'موقع استهلاكك التقديري الراهن:';
+
+  @override
+  String tariffManagementCurrentTierTemplate(Object tier, Object consumption) {
+    return 'الشريحة $tier ($consumption ك.و.س)';
+  }
+
+  @override
+  String get tariffManagementUsageZero => '0 ك.و.س';
+
+  @override
+  String get tariffManagementUsageHigh => '+650 ك.و.س';
+
+  @override
+  String get tariffManagementUsageCurrentMarker => 'أنت هنا';
+
+  @override
+  String get tariffManagementTiersTitle => 'هيكل وتفاصيل الشرائح التصاعدية';
+
+  @override
+  String tariffManagementTierCountTemplate(int count) {
+    return '$count مستويات احتساب';
+  }
+
+  @override
+  String get tariffManagementTierOne => 'الشريحة الأولى';
+
+  @override
+  String get tariffManagementTierTwo => 'الشريحة الثانية';
+
+  @override
+  String get tariffManagementTierThree => 'الشريحة الثالثة';
+
+  @override
+  String get tariffManagementTierFour => 'الشريحة الرابعة';
+
+  @override
+  String get tariffManagementTierFive => 'الشريحة الخامسة';
+
+  @override
+  String get tariffManagementTierSixAndSeven => 'الشريحة السادسة والسابعة';
+
+  @override
+  String tariffManagementRangeTemplate(Object start, Object end) {
+    return 'من $start إلى $end ك.و.س';
+  }
+
+  @override
+  String get tariffManagementAboveRange => 'أكثر من 650 ك.و.س (كثيف الاستهلاك)';
+
+  @override
+  String get tariffManagementCurrencyUnit => 'ج.م';
+
+  @override
+  String get tariffManagementPerKwh => 'لكل ك.و.س';
+
+  @override
+  String get tariffManagementCurrentRange => 'النطاق الحالي';
+
+  @override
+  String get tariffManagementActionsTitle => 'خيارات التعديل والتخصيص';
+
+  @override
+  String get tariffManagementEditTiers => 'تعديل قيم الشرائح والأسعار الحالية';
+
+  @override
+  String get tariffManagementNewModel => 'إنشاء نموذج تعريفة استرشادية جديدة';
+
+  @override
+  String get tariffManagementHistoryTitle => 'سجل إصدارات التعريفة السابقة';
+
+  @override
+  String get tariffManagementHistorySubtitle => 'للعمليات الحسابية التاريخية';
+
+  @override
+  String get tariffManagementHistoryBody =>
+      'الاحتفاظ بالإصدارات يضمن دقة إعادة احتساب الفواتير السابقة وفق أسعار فترتها دون التأثير على القراءات المسجلة.';
+
+  @override
+  String tariffManagementReferenceVersionTemplate(Object start, Object end) {
+    return 'إصدار استرشادي ($start - $end)';
+  }
+
+  @override
+  String tariffManagementReferenceDetailsTemplate(int count, Object minimum, Object maximum) {
+    return '$count شرائح • متوسط $minimum - $maximum ج.م';
+  }
+
+  @override
+  String tariffManagementPersonalVersionTemplate(int year) {
+    return 'إصدار تجريبي شخصي ($year)';
+  }
+
+  @override
+  String tariffManagementPersonalDetailsTemplate(int count) {
+    return '$count شرائح مبسطة • مخصص';
+  }
+
+  @override
+  String get tariffManagementViewAction => 'عرض';
+
+  @override
+  String get tariffManagementEditTierFour => 'تعديل تعرفة الشريحة الرابعة';
+
+  @override
+  String get tariffManagementEditorDescription =>
+      'يمكنك تخصيص سعر الكيلوواط/ساعة بما يناسب تسعيرتك المحلية أو حساباتك التقديرية.';
+
+  @override
+  String get tariffManagementPriceField => 'سعر الكيلوواط/ساعة (ج.م)';
+
+  @override
+  String get tariffManagementUpperLimitField => 'الحد الأعلى لاستهلاك الشريحة (ك.و.س)';
+
+  @override
+  String get tariffManagementDecreasePrice => 'خفض السعر';
+
+  @override
+  String get tariffManagementIncreasePrice => 'زيادة السعر';
+
+  @override
+  String get tariffManagementSave => 'حفظ التغييرات';
+
+  @override
+  String get tariffManagementCancel => 'إلغاء';
+
+  @override
+  String get tariffManagementActionUnavailable =>
+      'هذا الإجراء غير متاح في النسخة التجريبية حالياً.';
 }
 
 /// The translations for Arabic, as used in Egypt (`ar_EG`).
@@ -1816,6 +1984,9 @@ class AppLocalizationsArEg extends AppLocalizationsAr {
 
   @override
   String get onboardingSkip => 'تخطي';
+
+  @override
+  String get commonBack => 'رجوع';
 
   @override
   String get onboardingOcrStatus => 'الماسح الضوئي الذكي (OCR)';
@@ -3584,4 +3755,169 @@ class AppLocalizationsArEg extends AppLocalizationsAr {
 
   @override
   String get settingsLoadError => 'تعذر تحميل بيانات الإعدادات. حاول مرة أخرى لاحقاً.';
+
+  @override
+  String get tariffManagementTitle => 'الإعدادات';
+
+  @override
+  String get tariffManagementSubtitle => 'تخصيص الحساب وتفضيلات التطبيق';
+
+  @override
+  String get tariffManagementNotificationsTooltip => 'الإشعارات';
+
+  @override
+  String get tariffManagementDisclaimerTitle => 'تنبيه هام وإخلاء مسؤولية';
+
+  @override
+  String get tariffManagementDisclaimerBody =>
+      'يقدم النظام أسعاراً استرشادية ونموذجاً قابلاً للتخصيص لأغراض الحساب والرقابة الشخصية، ولا يمثل تعريفة حكومية رسمية ملزمة.';
+
+  @override
+  String get tariffManagementActiveModel => 'نشطة ومطبقة افتراضياً';
+
+  @override
+  String get tariffManagementModelTitle => 'التعريفة الاسترشادية للاستهلاك المنزلي';
+
+  @override
+  String get tariffManagementModelSubtitle => '(نموذج تصاعدي قابل للتعديل ومخصص للتقدير الذاتي)';
+
+  @override
+  String get tariffManagementEffectiveDateLabel => 'تاريخ بدء السريان';
+
+  @override
+  String get tariffManagementCalculationMethodLabel => 'طريقة الحساب';
+
+  @override
+  String get tariffManagementCalculationMethodValue => 'تصاعدي (7 شرائح)';
+
+  @override
+  String get tariffManagementCurrentUsage => 'موقع استهلاكك التقديري الراهن:';
+
+  @override
+  String tariffManagementCurrentTierTemplate(Object tier, Object consumption) {
+    return 'الشريحة $tier ($consumption ك.و.س)';
+  }
+
+  @override
+  String get tariffManagementUsageZero => '0 ك.و.س';
+
+  @override
+  String get tariffManagementUsageHigh => '+650 ك.و.س';
+
+  @override
+  String get tariffManagementUsageCurrentMarker => 'أنت هنا';
+
+  @override
+  String get tariffManagementTiersTitle => 'هيكل وتفاصيل الشرائح التصاعدية';
+
+  @override
+  String tariffManagementTierCountTemplate(int count) {
+    return '$count مستويات احتساب';
+  }
+
+  @override
+  String get tariffManagementTierOne => 'الشريحة الأولى';
+
+  @override
+  String get tariffManagementTierTwo => 'الشريحة الثانية';
+
+  @override
+  String get tariffManagementTierThree => 'الشريحة الثالثة';
+
+  @override
+  String get tariffManagementTierFour => 'الشريحة الرابعة';
+
+  @override
+  String get tariffManagementTierFive => 'الشريحة الخامسة';
+
+  @override
+  String get tariffManagementTierSixAndSeven => 'الشريحة السادسة والسابعة';
+
+  @override
+  String tariffManagementRangeTemplate(Object start, Object end) {
+    return 'من $start إلى $end ك.و.س';
+  }
+
+  @override
+  String get tariffManagementAboveRange => 'أكثر من 650 ك.و.س (كثيف الاستهلاك)';
+
+  @override
+  String get tariffManagementCurrencyUnit => 'ج.م';
+
+  @override
+  String get tariffManagementPerKwh => 'لكل ك.و.س';
+
+  @override
+  String get tariffManagementCurrentRange => 'النطاق الحالي';
+
+  @override
+  String get tariffManagementActionsTitle => 'خيارات التعديل والتخصيص';
+
+  @override
+  String get tariffManagementEditTiers => 'تعديل قيم الشرائح والأسعار الحالية';
+
+  @override
+  String get tariffManagementNewModel => 'إنشاء نموذج تعريفة استرشادية جديدة';
+
+  @override
+  String get tariffManagementHistoryTitle => 'سجل إصدارات التعريفة السابقة';
+
+  @override
+  String get tariffManagementHistorySubtitle => 'للعمليات الحسابية التاريخية';
+
+  @override
+  String get tariffManagementHistoryBody =>
+      'الاحتفاظ بالإصدارات يضمن دقة إعادة احتساب الفواتير السابقة وفق أسعار فترتها دون التأثير على القراءات المسجلة.';
+
+  @override
+  String tariffManagementReferenceVersionTemplate(Object start, Object end) {
+    return 'إصدار استرشادي ($start - $end)';
+  }
+
+  @override
+  String tariffManagementReferenceDetailsTemplate(int count, Object minimum, Object maximum) {
+    return '$count شرائح • متوسط $minimum - $maximum ج.م';
+  }
+
+  @override
+  String tariffManagementPersonalVersionTemplate(int year) {
+    return 'إصدار تجريبي شخصي ($year)';
+  }
+
+  @override
+  String tariffManagementPersonalDetailsTemplate(int count) {
+    return '$count شرائح مبسطة • مخصص';
+  }
+
+  @override
+  String get tariffManagementViewAction => 'عرض';
+
+  @override
+  String get tariffManagementEditTierFour => 'تعديل تعرفة الشريحة الرابعة';
+
+  @override
+  String get tariffManagementEditorDescription =>
+      'يمكنك تخصيص سعر الكيلوواط/ساعة بما يناسب تسعيرتك المحلية أو حساباتك التقديرية.';
+
+  @override
+  String get tariffManagementPriceField => 'سعر الكيلوواط/ساعة (ج.م)';
+
+  @override
+  String get tariffManagementUpperLimitField => 'الحد الأعلى لاستهلاك الشريحة (ك.و.س)';
+
+  @override
+  String get tariffManagementDecreasePrice => 'خفض السعر';
+
+  @override
+  String get tariffManagementIncreasePrice => 'زيادة السعر';
+
+  @override
+  String get tariffManagementSave => 'حفظ التغييرات';
+
+  @override
+  String get tariffManagementCancel => 'إلغاء';
+
+  @override
+  String get tariffManagementActionUnavailable =>
+      'هذا الإجراء غير متاح في النسخة التجريبية حالياً.';
 }

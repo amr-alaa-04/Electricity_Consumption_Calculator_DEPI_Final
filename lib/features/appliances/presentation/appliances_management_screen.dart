@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/navigation/app_navigation.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
@@ -55,13 +56,7 @@ class _AppliancesManagementScreenState extends ConsumerState<AppliancesManagemen
               children: [
                 AppliancesManagementHeader(
                   l10n: l10n,
-                  onBackPressed: () {
-                    if (context.canPop()) {
-                      context.pop();
-                    } else {
-                      context.go('/main-home');
-                    }
-                  },
+                  onBackPressed: () => AppNavigation.popOrGo(context, '/main-home'),
                   onAddPressed: _openApplianceForm,
                 ),
                 Expanded(

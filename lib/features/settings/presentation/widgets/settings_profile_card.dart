@@ -163,7 +163,9 @@ class _Avatar extends StatelessWidget {
             child: Text(
               initials,
               style: AppTypography.textTheme.headlineSmall?.copyWith(
-                color: AppColorPalette.of(context).onPrimary,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppColorPalette.of(context).onPrimaryContainer
+                    : AppColorPalette.of(context).onPrimary,
                 fontWeight: FontWeight.w700,
               ),
             ),

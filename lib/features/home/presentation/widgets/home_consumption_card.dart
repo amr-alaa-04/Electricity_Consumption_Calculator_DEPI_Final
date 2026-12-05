@@ -14,6 +14,8 @@ class HomeConsumptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
+      final palette = AppColorPalette.of(context);
+      final isDark = Theme.of(context).brightness == Brightness.dark;
       final header = Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -23,7 +25,7 @@ class HomeConsumptionCard extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.speed, color: AppColorPalette.of(context).secondaryFixed, size: 22),
+              Icon(Icons.speed, color: palette.secondaryFixed, size: 22),
               const SizedBox(width: AppSpacing.small),
               Flexible(
                 child: Text(
@@ -31,7 +33,7 @@ class HomeConsumptionCard extends StatelessWidget {
                   maxLines: 2,
                   softWrap: true,
                   style: AppTypography.textTheme.titleLarge?.copyWith(
-                    color: AppColorPalette.of(context).secondaryFixed,
+                    color: palette.secondaryFixed,
                   ),
                 ),
               ),
@@ -53,11 +55,13 @@ class HomeConsumptionCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              AppColorPalette.of(context).primary,
-              AppColorPalette.of(context).primaryContainer,
-              AppColorPalette.of(context).secondary,
-            ],
+            colors: isDark
+                ? [
+                    palette.primaryContainer,
+                    palette.secondaryContainer,
+                    palette.surfaceContainerHigh,
+                  ]
+                : [palette.primary, palette.primaryContainer, palette.secondary],
           ),
           borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
           border: Border.all(
@@ -87,7 +91,11 @@ class HomeConsumptionCard extends StatelessWidget {
                     l10n.homeEnergyUnit,
                   ),
                   const SizedBox(height: AppSpacing.small),
-                  Divider(color: AppColorPalette.of(context).onPrimary.withValues(alpha: 0.16)),
+                  Divider(
+                    color: isDark
+                        ? palette.onSurface.withValues(alpha: 0.16)
+                        : palette.onPrimary.withValues(alpha: 0.16),
+                  ),
                   const SizedBox(height: AppSpacing.small),
                   _heroMetric(
                     context,
@@ -114,7 +122,9 @@ class HomeConsumptionCard extends StatelessWidget {
                     width: 1,
                     height: 64,
                     margin: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
-                    color: AppColorPalette.of(context).onPrimary.withValues(alpha: 0.16),
+                    color: isDark
+                        ? palette.onSurface.withValues(alpha: 0.16)
+                        : palette.onPrimary.withValues(alpha: 0.16),
                   ),
                   Expanded(
                     child: _heroMetric(
@@ -128,7 +138,11 @@ class HomeConsumptionCard extends StatelessWidget {
                 ],
               ),
             const SizedBox(height: AppSpacing.medium),
-            Divider(color: AppColorPalette.of(context).onPrimary.withValues(alpha: 0.16)),
+            Divider(
+              color: isDark
+                  ? palette.onSurface.withValues(alpha: 0.16)
+                  : palette.onPrimary.withValues(alpha: 0.16),
+            ),
             const SizedBox(height: AppSpacing.small),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
@@ -149,7 +163,7 @@ class HomeConsumptionCard extends StatelessWidget {
                     HomeDashboardDemoData.billingDaysRemaining,
                   ),
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColorPalette.of(context).surfaceVariant,
+                    color: isDark ? palette.onSurfaceVariant : palette.surfaceVariant,
                   ),
                 ),
               ],
@@ -172,7 +186,9 @@ class HomeConsumptionCard extends StatelessWidget {
       Text(
         label,
         style: AppTypography.textTheme.labelSmall?.copyWith(
-          color: AppColorPalette.of(context).surfaceVariant.withValues(alpha: 0.9),
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColorPalette.of(context).onSurfaceVariant
+              : AppColorPalette.of(context).surfaceVariant.withValues(alpha: 0.9),
         ),
       ),
       const SizedBox(height: AppSpacing.micro),
@@ -187,14 +203,22 @@ class HomeConsumptionCard extends StatelessWidget {
             Text(
               value,
               style: AppTypography.currencyDisplayMobile.copyWith(
-                color: accent ?? AppColorPalette.of(context).onPrimary,
+                color:
+                    accent ??
+                    (Theme.of(context).brightness == Brightness.dark
+                        ? AppColorPalette.of(context).onSurface
+                        : AppColorPalette.of(context).onPrimary),
               ),
             ),
             const SizedBox(width: AppSpacing.micro),
             Text(
               unit,
               style: AppTypography.textTheme.labelMedium?.copyWith(
-                color: accent ?? AppColorPalette.of(context).surfaceVariant,
+                color:
+                    accent ??
+                    (Theme.of(context).brightness == Brightness.dark
+                        ? AppColorPalette.of(context).onSurfaceVariant
+                        : AppColorPalette.of(context).surfaceVariant),
               ),
             ),
           ],
@@ -206,8 +230,14 @@ class HomeConsumptionCard extends StatelessWidget {
   Widget _heroPill(BuildContext context, String text, {IconData? icon, Color? color}) =>
       DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColorPalette.of(context).surfaceContainerLowest.withValues(alpha: 0.14),
-          border: Border.all(color: AppColorPalette.of(context).onPrimary.withValues(alpha: 0.18)),
+          color: Theme.of(context).brightness == Brightness.dark
+              ? AppColorPalette.of(context).onSurface.withValues(alpha: 0.08)
+              : AppColorPalette.of(context).surfaceContainerLowest.withValues(alpha: 0.14),
+          border: Border.all(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppColorPalette.of(context).onSurface.withValues(alpha: 0.18)
+                : AppColorPalette.of(context).onPrimary.withValues(alpha: 0.18),
+          ),
           borderRadius: const BorderRadius.all(AppShapeTokens.pill),
         ),
         child: Padding(
@@ -219,7 +249,15 @@ class HomeConsumptionCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: color ?? AppColorPalette.of(context).onPrimary),
+                Icon(
+                  icon,
+                  size: 16,
+                  color:
+                      color ??
+                      (Theme.of(context).brightness == Brightness.dark
+                          ? AppColorPalette.of(context).onSurface
+                          : AppColorPalette.of(context).onPrimary),
+                ),
                 const SizedBox(width: AppSpacing.micro),
               ],
               Flexible(
@@ -229,7 +267,11 @@ class HomeConsumptionCard extends StatelessWidget {
                   softWrap: true,
                   textAlign: TextAlign.center,
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: color ?? AppColorPalette.of(context).onPrimary,
+                    color:
+                        color ??
+                        (Theme.of(context).brightness == Brightness.dark
+                            ? AppColorPalette.of(context).onSurface
+                            : AppColorPalette.of(context).onPrimary),
                     fontWeight: FontWeight.w600,
                   ),
                 ),

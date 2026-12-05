@@ -43,6 +43,7 @@ class ReadingsHeader extends StatelessWidget {
       child: Row(
         children: [
           AppIconButton(
+            key: const ValueKey('readings-header-back'),
             icon: Transform.flip(
               flipX: Directionality.of(context) == TextDirection.ltr,
               child: Icon(Icons.arrow_forward),

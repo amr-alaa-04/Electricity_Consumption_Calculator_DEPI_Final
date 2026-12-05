@@ -286,8 +286,10 @@ class _DailyBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = switch (point.band) {
-      AnalyticsConsumptionBand.peak => AppColorPalette.of(context).primaryContainer,
+      AnalyticsConsumptionBand.peak =>
+        isDark ? AppColorPalette.of(context).primary : AppColorPalette.of(context).primaryContainer,
       AnalyticsConsumptionBand.moderate => AppColorPalette.of(context).secondaryContainer,
       AnalyticsConsumptionBand.economical => AppColorPalette.of(context).surfaceContainer,
     };
@@ -369,26 +371,31 @@ class _ChartLegend extends StatelessWidget {
   final AppLocalizations l10n;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    alignment: WrapAlignment.spaceBetween,
-    runAlignment: WrapAlignment.center,
-    spacing: AppSpacing.small,
-    runSpacing: AppSpacing.small,
-    children: [
-      _LegendItem(
-        color: AppColorPalette.of(context).primaryContainer,
-        label: l10n.analyticsLegendPeak,
-      ),
-      _LegendItem(
-        color: AppColorPalette.of(context).secondaryContainer,
-        label: l10n.analyticsLegendModerate,
-      ),
-      _LegendItem(
-        color: AppColorPalette.of(context).surfaceContainer,
-        label: l10n.analyticsLegendEconomical,
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final palette = AppColorPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      runAlignment: WrapAlignment.center,
+      spacing: AppSpacing.small,
+      runSpacing: AppSpacing.small,
+      children: [
+        _LegendItem(
+          color: isDark ? palette.primary : palette.primaryContainer,
+          label: l10n.analyticsLegendPeak,
+        ),
+        _LegendItem(
+          color: palette.secondaryContainer,
+          label: l10n.analyticsLegendModerate,
+        ),
+        _LegendItem(
+          color: palette.surfaceContainer,
+          label: l10n.analyticsLegendEconomical,
+        ),
+      ],
+    );
+  }
 }
 
 class _LegendItem extends StatelessWidget {

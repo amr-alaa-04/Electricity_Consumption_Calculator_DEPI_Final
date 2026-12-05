@@ -108,7 +108,9 @@ class HomeBudgetCard extends StatelessWidget {
                     ],
                   ),
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColorPalette.of(context).outline,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColorPalette.of(context).onSurfaceVariant
+                        : AppColorPalette.of(context).outline,
                   ),
                 ),
                 Text.rich(
@@ -122,7 +124,9 @@ class HomeBudgetCard extends StatelessWidget {
                     ],
                   ),
                   style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColorPalette.of(context).outline,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColorPalette.of(context).onSurfaceVariant
+                        : AppColorPalette.of(context).outline,
                   ),
                 ),
               ],

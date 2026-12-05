@@ -10,7 +10,9 @@ class OnboardingStatusDot extends StatelessWidget {
     width: 10,
     height: 10,
     decoration: BoxDecoration(
-      color: AppColorPalette.of(context).primaryContainer,
+      color: Theme.of(context).brightness == Brightness.dark
+          ? AppColorPalette.of(context).primary
+          : AppColorPalette.of(context).primaryContainer,
       shape: BoxShape.circle,
     ),
   );

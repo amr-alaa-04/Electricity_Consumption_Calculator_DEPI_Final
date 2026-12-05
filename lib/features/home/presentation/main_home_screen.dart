@@ -65,12 +65,15 @@ class _MainHomeScreenState extends State<MainHomeScreen> {
                             const SizedBox(height: AppSpacing.medium),
                             HomeBudgetCard(
                               l10n: l10n,
-                              onTap: () => context.go('/budget'),
+                              onTap: () => context.push('/budget'),
                             ),
                             const SizedBox(height: AppSpacing.medium),
                             HomeQuickActions(
                               l10n: l10n,
-                              onRecordReadingPressed: () => context.go('/readings'),
+                              onRecordReadingPressed: () => context.push('/readings?method=manual'),
+                              onScanMeterPressed: () => context.push('/readings?method=ocr'),
+                              onVoiceReadingPressed: () => context.push('/readings?method=voice'),
+                              onCalculateBillPressed: () => context.push('/bill-breakdown'),
                             ),
                             const SizedBox(height: AppSpacing.medium),
                             HomeTrendCard(l10n: l10n),

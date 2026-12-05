@@ -25,21 +25,40 @@ abstract final class AnalyticsApplianceStyle {
     AnalyticsApplianceType.lightingAndTv => Icons.tv_outlined,
   };
 
-  static Color chartColor(BuildContext context, AnalyticsApplianceType type) => switch (type) {
-    AnalyticsApplianceType.livingRoomAirConditioner => AppColorPalette.of(context).primaryContainer,
-    AnalyticsApplianceType.refrigerator => AppColorPalette.of(context).secondary,
-    AnalyticsApplianceType.waterHeater => AppColorPalette.of(context).secondaryFixedDim,
-    AnalyticsApplianceType.washingMachine => AppColorPalette.of(context).secondaryContainer,
-    AnalyticsApplianceType.lightingAndTv => AppColorPalette.of(context).tertiaryFixedDim,
-  };
+  static Color chartColor(BuildContext context, AnalyticsApplianceType type) {
+    final palette = AppColorPalette.of(context);
+    if (Theme.of(context).brightness == Brightness.dark) {
+      return switch (type) {
+        AnalyticsApplianceType.livingRoomAirConditioner => palette.primary,
+        AnalyticsApplianceType.refrigerator => palette.success,
+        AnalyticsApplianceType.waterHeater => palette.warning,
+        AnalyticsApplianceType.washingMachine => palette.error,
+        AnalyticsApplianceType.lightingAndTv => palette.onSurfaceVariant,
+      };
+    }
+
+    return switch (type) {
+      AnalyticsApplianceType.livingRoomAirConditioner => palette.primaryContainer,
+      AnalyticsApplianceType.refrigerator => palette.secondary,
+      AnalyticsApplianceType.waterHeater => palette.secondaryFixedDim,
+      AnalyticsApplianceType.washingMachine => palette.secondaryContainer,
+      AnalyticsApplianceType.lightingAndTv => palette.tertiaryFixedDim,
+    };
+  }
 
   static Color iconBackground(BuildContext context, AnalyticsApplianceType type) =>
       type == AnalyticsApplianceType.livingRoomAirConditioner
       ? AppColorPalette.of(context).primaryContainer
       : AppColorPalette.of(context).surfaceContainerHigh;
 
-  static Color iconForeground(BuildContext context, AnalyticsApplianceType type) =>
-      type == AnalyticsApplianceType.livingRoomAirConditioner
-      ? AppColorPalette.of(context).onPrimary
-      : AppColorPalette.of(context).secondary;
+  static Color iconForeground(BuildContext context, AnalyticsApplianceType type) {
+    final palette = AppColorPalette.of(context);
+    if (type == AnalyticsApplianceType.livingRoomAirConditioner &&
+        Theme.of(context).brightness == Brightness.dark) {
+      return palette.onPrimaryContainer;
+    }
+    return type == AnalyticsApplianceType.livingRoomAirConditioner
+        ? palette.onPrimary
+        : palette.secondary;
+  }
 }

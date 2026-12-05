@@ -26,12 +26,16 @@ class ApplianceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final warning = appliance.warningMessage != null;
+    final palette = AppColorPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final warningForeground = isDark ? palette.warning : palette.error;
+    final warningBackground = isDark ? palette.warningContainer : palette.errorContainer;
 
     return AppSurfaceCard(
       key: ValueKey('appliance-card-${appliance.id}'),
       padding: const EdgeInsets.all(AppSpacing.small + AppSpacing.micro),
       borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
-      borderColor: warning ? AppColorPalette.of(context).error.withValues(alpha: 0.35) : null,
+      borderColor: warning ? warningForeground.withValues(alpha: 0.35) : null,
       elevation: warning ? 0.8 : 0.6,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -44,11 +48,9 @@ class ApplianceCard extends StatelessWidget {
                 size: 44,
                 iconSize: 24,
                 backgroundColor: warning
-                    ? AppColorPalette.of(context).errorContainer.withValues(alpha: 0.45)
-                    : AppColorPalette.of(context).surfaceContainer,
-                iconColor: warning
-                    ? AppColorPalette.of(context).error
-                    : AppColorPalette.of(context).primary,
+                    ? warningBackground.withValues(alpha: 0.45)
+                    : palette.surfaceContainer,
+                iconColor: warning ? warningForeground : palette.primary,
                 borderRadius: const BorderRadius.all(AppShapeTokens.medium),
               ),
               const SizedBox(width: AppSpacing.small),
@@ -85,9 +87,7 @@ class ApplianceCard extends StatelessWidget {
                   appliance.monthlyEstimatedCostEgp.toStringAsFixed(2),
                 ),
                 style: AppTypography.textTheme.bodyMedium?.copyWith(
-                  color: warning
-                      ? AppColorPalette.of(context).error
-                      : AppColorPalette.of(context).primary,
+                  color: warning ? warningForeground : palette.primary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -120,6 +120,9 @@ class _ApplianceDetails extends StatelessWidget {
     final specification = _localizedSpecification(l10n, appliance);
     final usage = _localizedUsage(l10n, appliance);
     final warning = appliance.warningMessage == null ? null : l10n.appliancesWaterHeaterWarning;
+    final palette = AppColorPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final warningForeground = isDark ? palette.warning : palette.error;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -179,8 +182,10 @@ class _ApplianceDetails extends StatelessWidget {
               warning == null ? _usageIcon(appliance.id) : Icons.timer_outlined,
               size: 15,
               color: warning == null
-                  ? AppColorPalette.of(context).outline
-                  : AppColorPalette.of(context).error,
+                  ? isDark
+                        ? palette.onSurfaceVariant
+                        : palette.outline
+                  : warningForeground,
             ),
             const SizedBox(width: AppSpacing.micro),
             Expanded(
@@ -188,8 +193,10 @@ class _ApplianceDetails extends StatelessWidget {
                 warning ?? usage ?? '',
                 style: AppTypography.textTheme.labelSmall?.copyWith(
                   color: warning == null
-                      ? AppColorPalette.of(context).outline
-                      : AppColorPalette.of(context).error,
+                      ? isDark
+                            ? palette.onSurfaceVariant
+                            : palette.outline
+                      : warningForeground,
                 ),
               ),
             ),
@@ -219,7 +226,9 @@ class _EfficiencyBadge extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: warning
-          ? AppColorPalette.of(context).errorContainer
+          ? (Theme.of(context).brightness == Brightness.dark
+                ? AppColorPalette.of(context).warningContainer
+                : AppColorPalette.of(context).errorContainer)
           : AppColorPalette.of(context).surfaceContainerHigh,
       borderRadius: const BorderRadius.all(AppShapeTokens.small),
     ),
@@ -232,7 +241,9 @@ class _EfficiencyBadge extends StatelessWidget {
         l10n.appliancesEfficiencyLabel(label),
         style: AppTypography.textTheme.labelSmall?.copyWith(
           color: warning
-              ? AppColorPalette.of(context).onErrorContainer
+              ? (Theme.of(context).brightness == Brightness.dark
+                    ? AppColorPalette.of(context).onWarning
+                    : AppColorPalette.of(context).onErrorContainer)
               : AppColorPalette.of(context).primary,
           fontWeight: FontWeight.w700,
         ),
@@ -251,7 +262,9 @@ class _WarningBadge extends StatelessWidget {
     alignment: AlignmentDirectional.centerStart,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColorPalette.of(context).errorContainer,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? AppColorPalette.of(context).warningContainer
+            : AppColorPalette.of(context).errorContainer,
         borderRadius: BorderRadius.all(AppShapeTokens.pill),
       ),
       child: Padding(
@@ -262,7 +275,13 @@ class _WarningBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.warning_amber_rounded, size: 14, color: AppColorPalette.of(context).error),
+            Icon(
+              Icons.warning_amber_rounded,
+              size: 14,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColorPalette.of(context).warning
+                  : AppColorPalette.of(context).error,
+            ),
             const SizedBox(width: AppSpacing.micro),
             Flexible(
               child: Text(
@@ -270,7 +289,9 @@ class _WarningBadge extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColorPalette.of(context).onErrorContainer,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColorPalette.of(context).onWarning
+                      : AppColorPalette.of(context).onErrorContainer,
                   fontWeight: FontWeight.w600,
                 ),
               ),

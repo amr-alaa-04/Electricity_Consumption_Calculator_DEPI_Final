@@ -150,7 +150,9 @@ class WelcomeLoginFormCard extends StatelessWidget {
               key: const ValueKey('welcome-remember-checkbox'),
               value: rememberMe,
               onChanged: (value) => onRememberMeChanged(value ?? false),
-              activeColor: AppColorPalette.of(context).primaryContainer,
+              activeColor: Theme.of(context).brightness == Brightness.dark
+                  ? AppColorPalette.of(context).primary
+                  : AppColorPalette.of(context).primaryContainer,
               visualDensity: VisualDensity.compact,
             ),
             Text(

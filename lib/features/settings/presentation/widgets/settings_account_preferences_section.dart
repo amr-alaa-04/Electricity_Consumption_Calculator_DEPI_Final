@@ -14,11 +14,13 @@ class SettingsAccountPreferencesSection extends StatelessWidget {
   const SettingsAccountPreferencesSection({
     required this.l10n,
     required this.data,
+    this.onTariffPressed,
     super.key,
   });
 
   final AppLocalizations l10n;
   final SettingsDashboardData data;
+  final VoidCallback? onTariffPressed;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -47,10 +49,12 @@ class SettingsAccountPreferencesSection extends StatelessWidget {
               color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
             ),
             _PreferenceRow(
+              key: const ValueKey('settings-tariff-preference'),
               icon: Icons.receipt_long,
               title: l10n.settingsTariffTitle,
               subtitle: l10n.settingsTariffSummary(data.tariffEffectivePeriod),
               trailing: l10n.settingsTariffTier(data.activeTariffTier),
+              onTap: onTariffPressed,
             ),
           ],
         ),
@@ -61,70 +65,76 @@ class SettingsAccountPreferencesSection extends StatelessWidget {
 
 class _PreferenceRow extends StatelessWidget {
   const _PreferenceRow({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
     this.trailing,
+    this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final String? trailing;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(AppSpacing.medium),
-    child: Row(
-      children: [
-        AppIconTile(icon: icon, backgroundColor: AppColorPalette.of(context).surfaceContainer),
-        const SizedBox(width: AppSpacing.small + 4),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: AppTypography.textTheme.bodyMedium?.copyWith(
-                  color: AppColorPalette.of(context).onSurface,
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.medium),
+      child: Row(
+        children: [
+          AppIconTile(icon: icon, backgroundColor: AppColorPalette.of(context).surfaceContainer),
+          const SizedBox(width: AppSpacing.small + 4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTypography.textTheme.bodyMedium?.copyWith(
+                    color: AppColorPalette.of(context).onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.textTheme.bodySmall?.copyWith(
+                    color: AppColorPalette.of(context).onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (trailing != null) ...[
+            const SizedBox(width: AppSpacing.small),
+            Flexible(
+              child: Text(
+                trailing!,
+                textAlign: TextAlign.end,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.textTheme.labelSmall?.copyWith(
+                  color: AppColorPalette.of(context).secondary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              Text(
-                subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.textTheme.bodySmall?.copyWith(
-                  color: AppColorPalette.of(context).onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (trailing != null) ...[
-          const SizedBox(width: AppSpacing.small),
-          Flexible(
-            child: Text(
-              trailing!,
-              textAlign: TextAlign.end,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.textTheme.labelSmall?.copyWith(
-                color: AppColorPalette.of(context).secondary,
-                fontWeight: FontWeight.w600,
-              ),
             ),
+          ],
+          const SizedBox(width: 2),
+          Icon(
+            Directionality.of(context) == TextDirection.rtl
+                ? Icons.chevron_left
+                : Icons.chevron_right,
+            color: AppColorPalette.of(context).onSurfaceVariant,
+            size: 22,
           ),
         ],
-        const SizedBox(width: 2),
-        Icon(
-          Directionality.of(context) == TextDirection.rtl
-              ? Icons.chevron_left
-              : Icons.chevron_right,
-          color: AppColorPalette.of(context).onSurfaceVariant,
-          size: 22,
-        ),
-      ],
+      ),
     ),
   );
 }

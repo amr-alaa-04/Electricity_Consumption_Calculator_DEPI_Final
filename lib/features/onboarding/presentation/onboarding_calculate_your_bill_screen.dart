@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/navigation/app_navigation.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
@@ -113,7 +114,7 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
             children: [
               TextButton(
                 key: const ValueKey('onboarding-skip'),
-                onPressed: null,
+                onPressed: () => context.go('/welcome-login'),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 44),
                   foregroundColor: AppColorPalette.of(context).primary,
@@ -148,7 +149,8 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
               AppIconButton(
                 key: const ValueKey('onboarding-previous-header'),
                 tooltip: l10n.onboardingPrevious,
-                onPressed: () => context.go(
+                onPressed: () => AppNavigation.popOrGo(
+                  context,
                   '/onboarding/track-your-electricity',
                 ),
                 foregroundColor: AppColorPalette.of(context).onSurfaceVariant,
@@ -272,7 +274,7 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
               AppButton(
                 key: const ValueKey('onboarding-next'),
                 expand: true,
-                onPressed: () => context.go('/onboarding/budget-energy-saving'),
+                onPressed: () => context.push('/onboarding/budget-energy-saving'),
                 trailingIcon: Transform.flip(
                   flipX: Directionality.of(context) == TextDirection.rtl,
                   child: Icon(Icons.arrow_forward, size: 20),
@@ -295,7 +297,8 @@ class OnboardingCalculateYourBillScreen extends StatelessWidget {
                 key: const ValueKey('onboarding-previous'),
                 expand: true,
                 variant: AppButtonVariant.text,
-                onPressed: () => context.go(
+                onPressed: () => AppNavigation.popOrGo(
+                  context,
                   '/onboarding/track-your-electricity',
                 ),
                 style: TextButton.styleFrom(

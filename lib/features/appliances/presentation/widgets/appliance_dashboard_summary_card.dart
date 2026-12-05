@@ -22,103 +22,121 @@ class ApplianceDashboardSummaryCard extends StatelessWidget {
   final VoidCallback onAnalyzePressed;
 
   @override
-  Widget build(BuildContext context) => Container(
-    key: const ValueKey('appliances-summary-card'),
-    padding: const EdgeInsets.all(AppSpacing.medium),
-    decoration: BoxDecoration(
-      color: AppColorPalette.of(context).primaryContainer,
-      borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
-      boxShadow: [
-        BoxShadow(
-          color: AppColorPalette.of(context).primary.withValues(alpha: 0.12),
-          blurRadius: 16,
-          offset: const Offset(0, 4),
-        ),
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          spacing: AppSpacing.small,
-          runSpacing: AppSpacing.small,
-          children: [
-            _SummaryBadge(
-              icon: Icons.devices,
-              label: l10n.appliancesActiveCount(summary.activeApplianceCount),
-              backgroundColor: AppColorPalette.of(context).onPrimary.withValues(alpha: 0.12),
-              foregroundColor: AppColorPalette.of(context).secondaryFixed,
-            ),
-            _SummaryBadge(
-              icon: Icons.eco,
-              label: l10n.appliancesEfficiencyPercent(summary.efficiencyPercent),
-              backgroundColor: AppColorPalette.of(context).secondaryContainer,
-              foregroundColor: AppColorPalette.of(context).primary,
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.medium),
-        Divider(color: AppColorPalette.of(context).onPrimary.withValues(alpha: 0.14), height: 1),
-        const SizedBox(height: AppSpacing.medium),
-        Row(
-          children: [
-            Expanded(
-              child: _SummaryMetric(
-                label: l10n.appliancesMonthlyConsumptionLabel,
-                value: summary.totalMonthlyConsumptionKwh.toStringAsFixed(0),
-                unit: l10n.appliancesKwhPerMonth,
-                valueColor: AppColorPalette.of(context).onPrimary,
-                unitColor: AppColorPalette.of(context).onPrimaryContainer,
+  Widget build(BuildContext context) {
+    final palette = AppColorPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      key: const ValueKey('appliances-summary-card'),
+      padding: const EdgeInsets.all(AppSpacing.medium),
+      decoration: BoxDecoration(
+        color: palette.primaryContainer,
+        borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
+        boxShadow: [
+          BoxShadow(
+            color: palette.primary.withValues(alpha: 0.12),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: AppSpacing.small,
+            runSpacing: AppSpacing.small,
+            children: [
+              _SummaryBadge(
+                icon: Icons.devices,
+                label: l10n.appliancesActiveCount(summary.activeApplianceCount),
+                backgroundColor: (isDark ? palette.onPrimaryContainer : palette.onPrimary)
+                    .withValues(alpha: 0.12),
+                foregroundColor: palette.secondaryFixed,
               ),
-            ),
-            const SizedBox(width: AppSpacing.small),
-            Expanded(
-              child: _SummaryMetric(
-                label: l10n.appliancesEstimatedCostTier(summary.tariffTierNumber),
-                value: summary.estimatedMonthlyCostEgp.toStringAsFixed(2),
-                unit: l10n.appliancesEgpUnit,
-                valueColor: AppColorPalette.of(context).secondaryFixed,
-                unitColor: AppColorPalette.of(context).secondaryFixed,
+              _SummaryBadge(
+                icon: Icons.eco,
+                label: l10n.appliancesEfficiencyPercent(summary.efficiencyPercent),
+                backgroundColor: palette.secondaryContainer,
+                foregroundColor: palette.primary,
               ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.medium),
+          Divider(
+            color: (isDark ? palette.onPrimaryContainer : palette.onPrimary).withValues(
+              alpha: 0.14,
             ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.medium),
-        Divider(color: AppColorPalette.of(context).onPrimary.withValues(alpha: 0.14), height: 1),
-        const SizedBox(height: AppSpacing.small),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.small,
-          runSpacing: AppSpacing.small,
-          children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 300),
-              child: Text(
-                l10n.appliancesLargestConsumer(
-                  largestConsumerName,
-                  summary.largestConsumerSharePercent,
-                ),
-                style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColorPalette.of(context).onPrimary.withValues(alpha: 0.9),
+            height: 1,
+          ),
+          const SizedBox(height: AppSpacing.medium),
+          Row(
+            children: [
+              Expanded(
+                child: _SummaryMetric(
+                  label: l10n.appliancesMonthlyConsumptionLabel,
+                  value: summary.totalMonthlyConsumptionKwh.toStringAsFixed(0),
+                  unit: l10n.appliancesKwhPerMonth,
+                  valueColor: isDark ? palette.onPrimaryContainer : palette.onPrimary,
+                  unitColor: palette.onPrimaryContainer,
                 ),
               ),
-            ),
-            TextButton(
-              onPressed: onAnalyzePressed,
-              style: TextButton.styleFrom(
-                foregroundColor: AppColorPalette.of(context).secondaryFixed,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.micro),
-                minimumSize: const Size(0, 36),
+              const SizedBox(width: AppSpacing.small),
+              Expanded(
+                child: _SummaryMetric(
+                  label: l10n.appliancesEstimatedCostTier(summary.tariffTierNumber),
+                  value: summary.estimatedMonthlyCostEgp.toStringAsFixed(2),
+                  unit: l10n.appliancesEgpUnit,
+                  valueColor: palette.secondaryFixed,
+                  unitColor: palette.secondaryFixed,
+                ),
               ),
-              child: Text(l10n.appliancesAnalyzeTiers),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.medium),
+          Divider(
+            color: (isDark ? palette.onPrimaryContainer : palette.onPrimary).withValues(
+              alpha: 0.14,
             ),
-          ],
-        ),
-      ],
-    ),
-  );
+            height: 1,
+          ),
+          const SizedBox(height: AppSpacing.small),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.small,
+            runSpacing: AppSpacing.small,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 300),
+                child: Text(
+                  l10n.appliancesLargestConsumer(
+                    largestConsumerName,
+                    summary.largestConsumerSharePercent,
+                  ),
+                  style: AppTypography.textTheme.labelSmall?.copyWith(
+                    color: isDark
+                        ? palette.onPrimaryContainer.withValues(alpha: 0.9)
+                        : palette.onPrimary.withValues(alpha: 0.9),
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: onAnalyzePressed,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColorPalette.of(context).secondaryFixed,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.micro),
+                  minimumSize: const Size(0, 36),
+                ),
+                child: Text(l10n.appliancesAnalyzeTiers),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _SummaryMetric extends StatelessWidget {

@@ -175,7 +175,9 @@ class _RecommendedDatePill extends StatelessWidget {
         Text(
           _monthName(date.month),
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColorPalette.of(context).primaryFixedDim,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppColorPalette.of(context).onPrimary
+                : AppColorPalette.of(context).primaryFixedDim,
           ),
           textAlign: TextAlign.center,
         ),

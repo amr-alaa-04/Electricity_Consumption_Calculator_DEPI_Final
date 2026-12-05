@@ -44,7 +44,9 @@ class HomeRecentReadingCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.textTheme.labelSmall?.copyWith(
-                      color: AppColorPalette.of(context).outline,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColorPalette.of(context).onSurfaceVariant
+                          : AppColorPalette.of(context).outline,
                     ),
                   ),
                   Text(

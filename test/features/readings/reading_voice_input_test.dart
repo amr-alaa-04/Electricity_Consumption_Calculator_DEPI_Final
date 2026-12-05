@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:electricity_consumption_calculator/features/readings/presentation/readings_screen.dart';
+import 'package:electricity_consumption_calculator/features/readings/presentation/widgets/reading_input_methods.dart';
 import 'package:electricity_consumption_calculator/features/readings/presentation/widgets/reading_voice_input.dart';
 import 'package:electricity_consumption_calculator/features/readings/services/reading_speech_service.dart';
 import 'package:electricity_consumption_calculator/l10n/generated/app_localizations.dart';
@@ -246,7 +247,7 @@ Widget _readingsApp() => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   locale: const Locale('en', 'US'),
-  home: const ReadingsScreen(),
+  home: const ReadingsScreen(initialInputMethod: ReadingInputMethod.camera),
 );
 
 Future<void> _pumpVoiceInput(

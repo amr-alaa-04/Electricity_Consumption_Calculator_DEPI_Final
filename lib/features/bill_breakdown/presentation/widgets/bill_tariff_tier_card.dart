@@ -140,7 +140,9 @@ class BillTariffTierCard extends StatelessWidget {
           ),
           style: AppTypography.textTheme.labelSmall?.copyWith(
             color: _isUpcoming
-                ? AppColorPalette.of(context).outline
+                ? (Theme.of(context).brightness == Brightness.dark
+                      ? AppColorPalette.of(context).onSurfaceVariant
+                      : AppColorPalette.of(context).outline)
                 : AppColorPalette.of(context).primary,
             fontWeight: _isActive ? FontWeight.w600 : FontWeight.w500,
           ),
@@ -185,7 +187,9 @@ class BillTariffTierCard extends StatelessWidget {
         ),
         style: AppTypography.textTheme.bodySmall?.copyWith(
           color: _isUpcoming
-              ? AppColorPalette.of(context).outline
+              ? (Theme.of(context).brightness == Brightness.dark
+                    ? AppColorPalette.of(context).onSurfaceVariant
+                    : AppColorPalette.of(context).outline)
               : AppColorPalette.of(context).onSurfaceVariant,
         ),
       );
@@ -221,7 +225,9 @@ class BillTariffTierCard extends StatelessWidget {
         tier.costEgp.toStringAsFixed(2),
         style: AppTypography.textTheme.headlineSmall?.copyWith(
           color: _isUpcoming
-              ? AppColorPalette.of(context).outline
+              ? (Theme.of(context).brightness == Brightness.dark
+                    ? AppColorPalette.of(context).onSurfaceVariant
+                    : AppColorPalette.of(context).outline)
               : AppColorPalette.of(context).primary,
           fontWeight: _isUpcoming ? FontWeight.w500 : FontWeight.w700,
         ),
@@ -231,7 +237,9 @@ class BillTariffTierCard extends StatelessWidget {
         l10n.homeCurrency,
         style: AppTypography.textTheme.labelSmall?.copyWith(
           color: _isUpcoming
-              ? AppColorPalette.of(context).outline
+              ? (Theme.of(context).brightness == Brightness.dark
+                    ? AppColorPalette.of(context).onSurfaceVariant
+                    : AppColorPalette.of(context).outline)
               : AppColorPalette.of(context).onSurfaceVariant,
         ),
       ),
@@ -282,7 +290,11 @@ class BillTariffTierCard extends StatelessWidget {
         Text(
           statusText,
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: _isUpcoming ? AppColorPalette.of(context).outline : accentColor,
+            color: _isUpcoming
+                ? (Theme.of(context).brightness == Brightness.dark
+                      ? AppColorPalette.of(context).onSurfaceVariant
+                      : AppColorPalette.of(context).outline)
+                : accentColor,
             fontWeight: tier.status == BillTariffTierStatus.completed || _isActive
                 ? FontWeight.w600
                 : FontWeight.w400,

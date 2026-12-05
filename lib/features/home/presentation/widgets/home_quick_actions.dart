@@ -12,11 +12,17 @@ class HomeQuickActions extends StatelessWidget {
   const HomeQuickActions({
     required this.l10n,
     required this.onRecordReadingPressed,
+    this.onScanMeterPressed,
+    this.onVoiceReadingPressed,
+    this.onCalculateBillPressed,
     super.key,
   });
 
   final AppLocalizations l10n;
   final VoidCallback onRecordReadingPressed;
+  final VoidCallback? onScanMeterPressed;
+  final VoidCallback? onVoiceReadingPressed;
+  final VoidCallback? onCalculateBillPressed;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -57,11 +63,26 @@ class HomeQuickActions extends StatelessWidget {
                 onPressed: onRecordReadingPressed,
               ),
               const SizedBox(width: AppSpacing.small),
-              _QuickAction(tileWidth, Icons.photo_camera_outlined, l10n.homeActionScanMeter),
+              _QuickAction(
+                tileWidth,
+                Icons.photo_camera_outlined,
+                l10n.homeActionScanMeter,
+                onPressed: onScanMeterPressed,
+              ),
               const SizedBox(width: AppSpacing.small),
-              _QuickAction(tileWidth, Icons.mic_none, l10n.homeActionVoiceEntry),
+              _QuickAction(
+                tileWidth,
+                Icons.mic_none,
+                l10n.homeActionVoiceEntry,
+                onPressed: onVoiceReadingPressed,
+              ),
               const SizedBox(width: AppSpacing.small),
-              _QuickAction(tileWidth, Icons.calculate_outlined, l10n.homeActionCalculateBill),
+              _QuickAction(
+                tileWidth,
+                Icons.calculate_outlined,
+                l10n.homeActionCalculateBill,
+                onPressed: onCalculateBillPressed,
+              ),
             ],
           );
         },

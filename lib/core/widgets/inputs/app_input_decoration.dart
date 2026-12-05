@@ -15,6 +15,8 @@ abstract final class AppInputDecoration {
     Widget? suffixIcon,
   }) {
     final scheme = Theme.of(context).colorScheme;
+    final palette = AppColorPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderRadius = BorderRadius.all(AppShapeTokens.medium);
 
     return InputDecoration(
@@ -32,7 +34,7 @@ abstract final class AppInputDecoration {
         vertical: AppSpacing.small,
       ),
       hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-        color: AppColorPalette.of(context).outlineVariant,
+        color: isDark ? palette.onSurfaceVariant : palette.outlineVariant,
       ),
       border: OutlineInputBorder(
         borderRadius: borderRadius,
@@ -54,7 +56,7 @@ abstract final class AppInputDecoration {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: borderRadius,
-        borderSide: BorderSide(color: AppColorPalette.of(context).secondary, width: 2),
+        borderSide: BorderSide(color: isDark ? palette.primary : palette.secondary, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: borderRadius,

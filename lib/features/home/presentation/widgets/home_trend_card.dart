@@ -44,7 +44,9 @@ class _HomeTrendCardState extends State<HomeTrendCard> {
                   Text(
                     l10n.homeLastSevenDays,
                     style: AppTypography.textTheme.bodySmall?.copyWith(
-                      color: AppColorPalette.of(context).outline,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? AppColorPalette.of(context).onSurfaceVariant
+                          : AppColorPalette.of(context).outline,
                     ),
                   ),
                 ],
@@ -149,6 +151,8 @@ class _HomeTrendCardState extends State<HomeTrendCard> {
                           style: AppTypography.textTheme.labelSmall?.copyWith(
                             color: index == points.length - 1
                                 ? AppColorPalette.of(context).primary
+                                : Theme.of(context).brightness == Brightness.dark
+                                ? AppColorPalette.of(context).onSurfaceVariant
                                 : AppColorPalette.of(context).outline,
                             fontWeight: index == points.length - 1 ? FontWeight.w700 : null,
                           ),

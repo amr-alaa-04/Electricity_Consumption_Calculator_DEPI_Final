@@ -36,7 +36,12 @@ class BudgetProjectionCard extends StatelessWidget {
           child: SizedBox(
             width: 40,
             height: 40,
-            child: Icon(Icons.trending_up, color: AppColorPalette.of(context).onPrimary),
+            child: Icon(
+              Icons.trending_up,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColorPalette.of(context).onPrimaryContainer
+                  : AppColorPalette.of(context).onPrimary,
+            ),
           ),
         ),
         const SizedBox(width: AppSpacing.medium),

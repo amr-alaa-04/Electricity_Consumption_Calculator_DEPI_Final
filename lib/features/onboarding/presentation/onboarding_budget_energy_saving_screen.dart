@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/navigation/app_navigation.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
+import '../../../core/widgets/buttons/app_icon_button.dart';
 import '../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -85,6 +87,23 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
         ),
         child: Row(
           children: [
+            AppIconButton(
+              key: const ValueKey('onboarding-budget-previous-header'),
+              tooltip: l10n.onboardingPrevious,
+              onPressed: () => AppNavigation.popOrGo(
+                context,
+                '/onboarding/calculate-your-bill',
+              ),
+              foregroundColor: AppColorPalette.of(context).onSurfaceVariant,
+              backgroundColor: AppColorPalette.of(context).surfaceContainerHighest.withValues(
+                alpha: 0.45,
+              ),
+              icon: Transform.flip(
+                flipX: Directionality.of(context) == TextDirection.rtl,
+                child: const Icon(Icons.arrow_back),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.micro),
             Icon(Icons.bolt, color: AppColorPalette.of(context).primary, size: 21),
             const SizedBox(width: AppSpacing.micro),
             Expanded(
@@ -97,7 +116,7 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
             ),
             TextButton(
               key: const ValueKey('onboarding-skip'),
-              onPressed: null,
+              onPressed: () => context.go('/welcome-login'),
               child: Text(l10n.onboardingSkip),
             ),
           ],
@@ -210,7 +229,9 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
                       Text(
                         l10n.onboardingBudgetRemaining,
                         style: AppTypography.textTheme.labelMedium?.copyWith(
-                          color: AppColorPalette.of(context).outline,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? AppColorPalette.of(context).onSurfaceVariant
+                              : AppColorPalette.of(context).outline,
                         ),
                       ),
                       Directionality(
@@ -371,7 +392,9 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: AppColorPalette.of(context).outline,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppColorPalette.of(context).onSurfaceVariant
+                : AppColorPalette.of(context).outline,
           ),
         ),
       ],
@@ -472,7 +495,9 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
               l10n.onboardingBudgetDisclaimer,
               textAlign: TextAlign.center,
               style: AppTypography.textTheme.labelSmall?.copyWith(
-                color: AppColorPalette.of(context).outline,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppColorPalette.of(context).onSurfaceVariant
+                    : AppColorPalette.of(context).outline,
               ),
             ),
           ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/navigation/app_navigation.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../budget_providers.dart';
@@ -69,7 +70,13 @@ class _BudgetManagementScreenState extends ConsumerState<BudgetManagementScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        BudgetManagementHeader(l10n: l10n),
+                        BudgetManagementHeader(
+                          l10n: l10n,
+                          onBackPressed: () => AppNavigation.popOrGo(
+                            context,
+                            '/main-home',
+                          ),
+                        ),
                         const SizedBox(height: AppSpacing.small),
                         BudgetScenarioSelector(
                           l10n: l10n,

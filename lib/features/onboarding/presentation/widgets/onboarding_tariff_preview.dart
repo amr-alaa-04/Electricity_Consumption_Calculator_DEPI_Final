@@ -140,7 +140,9 @@ class OnboardingTariffPreview extends StatelessWidget {
                   OnboardingDemoData.billTierTwoRangeEndKwh,
                 ),
                 style: AppTypography.textTheme.headlineSmall?.copyWith(
-                  color: AppColorPalette.of(context).onPrimary,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColorPalette.of(context).onPrimaryContainer
+                      : AppColorPalette.of(context).onPrimary,
                 ),
               ),
             ],
@@ -253,7 +255,9 @@ class OnboardingTariffPreview extends StatelessWidget {
                               ? AppTypography.currencyDisplayMobile
                               : AppTypography.textTheme.headlineSmall!)
                           .copyWith(
-                            color: AppColorPalette.of(context).onPrimary,
+                            color: Theme.of(context).brightness == Brightness.dark
+                                ? AppColorPalette.of(context).onPrimaryContainer
+                                : AppColorPalette.of(context).onPrimary,
                             fontWeight: FontWeight.w700,
                           ),
                 ),

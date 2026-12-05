@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:electricity_consumption_calculator/features/readings/presentation/readings_screen.dart';
+import 'package:electricity_consumption_calculator/features/readings/presentation/widgets/reading_input_methods.dart';
 import 'package:electricity_consumption_calculator/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -140,7 +141,7 @@ Future<void> _openVoiceInput(WidgetTester tester, Locale locale) async {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: locale,
-      home: const ReadingsScreen(),
+      home: const ReadingsScreen(initialInputMethod: ReadingInputMethod.camera),
     ),
   );
   await tester.pump();

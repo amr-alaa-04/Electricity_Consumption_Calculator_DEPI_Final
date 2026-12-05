@@ -123,7 +123,9 @@ class _MetricTile extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.textTheme.labelSmall?.copyWith(
-              color: AppColorPalette.of(context).outline,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? AppColorPalette.of(context).onSurfaceVariant
+                  : AppColorPalette.of(context).outline,
             ),
           ),
         ],

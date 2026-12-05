@@ -50,8 +50,14 @@ class BillBreakdownHeader extends StatelessWidget {
             children: [
               AppIconButton(
                 key: const ValueKey('bill-breakdown-back'),
-                icon: Icon(Icons.arrow_back),
+                icon: Transform.flip(
+                  flipX: Directionality.of(context) == TextDirection.rtl,
+                  child: const Icon(Icons.arrow_back),
+                ),
                 tooltip: l10n.billBreakdownBack,
+                foregroundColor: Theme.of(context).brightness == Brightness.dark
+                    ? AppColorPalette.of(context).primary
+                    : null,
                 onPressed: onBackPressed,
               ),
               const SizedBox(width: AppSpacing.micro),
@@ -71,6 +77,9 @@ class BillBreakdownHeader extends StatelessWidget {
                 key: const ValueKey('bill-breakdown-export-pdf'),
                 icon: Icon(Icons.picture_as_pdf_outlined),
                 tooltip: l10n.billBreakdownExportPdf,
+                foregroundColor: Theme.of(context).brightness == Brightness.dark
+                    ? AppColorPalette.of(context).primary
+                    : null,
                 onPressed: onPdfPressed,
                 iconSize: 22,
               ),
@@ -78,6 +87,9 @@ class BillBreakdownHeader extends StatelessWidget {
                 key: const ValueKey('bill-breakdown-share'),
                 icon: Icon(Icons.share_outlined),
                 tooltip: l10n.billBreakdownShare,
+                foregroundColor: Theme.of(context).brightness == Brightness.dark
+                    ? AppColorPalette.of(context).primary
+                    : null,
                 onPressed: onSharePressed,
                 iconSize: 22,
               ),

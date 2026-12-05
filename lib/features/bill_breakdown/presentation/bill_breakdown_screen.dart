@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/navigation/app_navigation.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/navigation/app_bottom_navigation_bar.dart';
@@ -49,7 +50,7 @@ class BillBreakdownScreen extends StatelessWidget {
               children: [
                 BillBreakdownHeader(
                   l10n: l10n,
-                  onBackPressed: () => Navigator.of(context).maybePop(),
+                  onBackPressed: () => AppNavigation.popOrGo(context, '/analytics'),
                   onPdfPressed: () {},
                   onSharePressed: () {},
                 ),
@@ -79,7 +80,7 @@ class BillBreakdownScreen extends StatelessWidget {
                         ),
                         BillBreakdownActions(
                           l10n: l10n,
-                          onEditReading: () => context.go('/readings'),
+                          onEditReading: () => context.push('/readings'),
                           onSaveToHistory: () {
                             ScaffoldMessenger.of(context)
                               ..hideCurrentSnackBar()

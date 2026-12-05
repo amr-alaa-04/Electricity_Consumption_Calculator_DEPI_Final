@@ -68,178 +68,198 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
   }
 
   @override
-  Widget build(BuildContext context) => AppSurfaceCard(
-    padding: EdgeInsets.zero,
-    backgroundColor: AppColorPalette.of(context).inverseSurface,
-    borderColor: AppColorPalette.of(context).primary.withValues(alpha: 0.2),
-    borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
-    elevation: 2,
-    child: ClipRRect(
-      borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(height: 224, child: _viewfinder()),
-          Container(
-            color: AppColorPalette.of(context).primaryContainer.withValues(alpha: 0.9),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.medium,
-              vertical: AppSpacing.small + AppSpacing.micro,
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 24,
-                  height: 24,
-                  decoration: BoxDecoration(
-                    color: AppColorPalette.of(context).secondaryFixed,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.check, size: 16, color: AppColorPalette.of(context).primary),
-                ),
-                const SizedBox(width: AppSpacing.small),
-                Expanded(
-                  child: Text(
-                    widget.l10n.readingsOcrSuccess(widget.accuracyPercent),
-                    style: AppTypography.textTheme.labelMedium?.copyWith(
-                      color: AppColorPalette.of(context).onPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.small),
-                Text(
-                  widget.l10n.readingsOcrVersion(widget.ocrVersion),
-                  style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: AppColorPalette.of(context).secondaryFixed,
-                    fontFamily: AppTypography.latinFontFamily,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final palette = AppColorPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-  Widget _viewfinder() => LayoutBuilder(
-    builder: (context, constraints) => Stack(
-      fit: StackFit.expand,
-      children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppColorPalette.of(context).tertiary,
-                AppColorPalette.of(context).inverseSurface,
-                AppColorPalette.of(context).primary,
-              ],
-            ),
-          ),
-        ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                AppColorPalette.of(context).inverseSurface.withValues(alpha: 0.7),
-                Colors.transparent,
-                AppColorPalette.of(context).inverseSurface.withValues(alpha: 0.85),
-              ],
-            ),
-          ),
-        ),
-        AnimatedBuilder(
-          animation: _bracketOpacity,
-          builder: (context, child) => Positioned.fill(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.large),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: AppColorPalette.of(
-                      context,
-                    ).secondaryFixed.withValues(alpha: _bracketOpacity.value),
-                    width: 2,
-                  ),
-                  borderRadius: const BorderRadius.all(AppShapeTokens.large),
-                ),
-                child: Stack(
-                  children: [
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: _corner(true, true, _bracketOpacity.value),
-                    ),
-                    Positioned(
-                      top: 8,
-                      left: 8,
-                      child: _corner(true, false, _bracketOpacity.value),
-                    ),
-                    Positioned(
-                      bottom: 8,
-                      right: 8,
-                      child: _corner(false, true, _bracketOpacity.value),
-                    ),
-                    Positioned(
-                      bottom: 8,
-                      left: 8,
-                      child: _corner(false, false, _bracketOpacity.value),
-                    ),
-                  ],
-                ),
+    return AppSurfaceCard(
+      padding: EdgeInsets.zero,
+      backgroundColor: isDark ? palette.background : palette.inverseSurface,
+      borderColor: palette.primary.withValues(alpha: 0.2),
+      borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
+      elevation: 2,
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(height: 224, child: _viewfinder()),
+            Container(
+              color: palette.primaryContainer.withValues(alpha: 0.9),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.medium,
+                vertical: AppSpacing.small + AppSpacing.micro,
               ),
-            ),
-          ),
-        ),
-        AnimatedBuilder(
-          animation: _scanPosition,
-          builder: (context, child) => Positioned(
-            top: 18 + (constraints.maxHeight - 36) * _scanPosition.value,
-            left: AppSpacing.large,
-            right: AppSpacing.large,
-            child: Container(
-              height: 2,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.transparent,
-                    AppColorPalette.of(context).secondaryFixed,
-                    Colors.transparent,
-                  ],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColorPalette.of(context).secondaryFixed.withValues(alpha: 0.65),
-                    blurRadius: 12,
+              child: Row(
+                children: [
+                  Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: palette.secondaryFixed,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.check,
+                      size: 16,
+                      color: isDark ? palette.onSecondaryFixed : palette.primary,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.small),
+                  Expanded(
+                    child: Text(
+                      widget.l10n.readingsOcrSuccess(widget.accuracyPercent),
+                      style: AppTypography.textTheme.labelMedium?.copyWith(
+                        color: isDark ? palette.onPrimaryContainer : palette.onPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.small),
+                  Text(
+                    widget.l10n.readingsOcrVersion(widget.ocrVersion),
+                    style: AppTypography.textTheme.labelSmall?.copyWith(
+                      color: palette.secondaryFixed,
+                      fontFamily: AppTypography.latinFontFamily,
+                    ),
                   ),
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _viewfinder() => LayoutBuilder(
+    builder: (context, constraints) {
+      final palette = AppColorPalette.of(context);
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: isDark
+                    ? [palette.surface, palette.background, palette.surfaceContainerHigh]
+                    : [palette.tertiary, palette.inverseSurface, palette.primary],
+              ),
+            ),
           ),
-        ),
-        Center(child: _detectedReading()),
-        Positioned(
-          bottom: AppSpacing.small + AppSpacing.micro,
-          right: AppSpacing.medium,
-          child: _flashButton(),
-        ),
-        Positioned(
-          bottom: AppSpacing.small + AppSpacing.micro,
-          left: AppSpacing.medium,
-          child: _retakeButton(),
-        ),
-      ],
-    ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: isDark
+                    ? [
+                        palette.background.withValues(alpha: 0.25),
+                        Colors.transparent,
+                        palette.background.withValues(alpha: 0.7),
+                      ]
+                    : [
+                        palette.inverseSurface.withValues(alpha: 0.7),
+                        Colors.transparent,
+                        palette.inverseSurface.withValues(alpha: 0.85),
+                      ],
+              ),
+            ),
+          ),
+          AnimatedBuilder(
+            animation: _bracketOpacity,
+            builder: (context, child) => Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.large),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: AppColorPalette.of(
+                        context,
+                      ).secondaryFixed.withValues(alpha: _bracketOpacity.value),
+                      width: 2,
+                    ),
+                    borderRadius: const BorderRadius.all(AppShapeTokens.large),
+                  ),
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: _corner(true, true, _bracketOpacity.value),
+                      ),
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: _corner(true, false, _bracketOpacity.value),
+                      ),
+                      Positioned(
+                        bottom: 8,
+                        right: 8,
+                        child: _corner(false, true, _bracketOpacity.value),
+                      ),
+                      Positioned(
+                        bottom: 8,
+                        left: 8,
+                        child: _corner(false, false, _bracketOpacity.value),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          AnimatedBuilder(
+            animation: _scanPosition,
+            builder: (context, child) => Positioned(
+              top: 18 + (constraints.maxHeight - 36) * _scanPosition.value,
+              left: AppSpacing.large,
+              right: AppSpacing.large,
+              child: Container(
+                height: 2,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.transparent,
+                      AppColorPalette.of(context).secondaryFixed,
+                      Colors.transparent,
+                    ],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColorPalette.of(context).secondaryFixed.withValues(alpha: 0.65),
+                      blurRadius: 12,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Center(child: _detectedReading()),
+          Positioned(
+            bottom: AppSpacing.small + AppSpacing.micro,
+            right: AppSpacing.medium,
+            child: _flashButton(),
+          ),
+          Positioned(
+            bottom: AppSpacing.small + AppSpacing.micro,
+            left: AppSpacing.medium,
+            child: _retakeButton(),
+          ),
+        ],
+      );
+    },
   );
 
   Widget _detectedReading() => DecoratedBox(
     decoration: BoxDecoration(
-      color: AppColorPalette.of(context).inverseSurface.withValues(alpha: 0.88),
+      color: Theme.of(context).brightness == Brightness.dark
+          ? AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.94)
+          : AppColorPalette.of(context).inverseSurface.withValues(alpha: 0.88),
       border: Border.all(color: AppColorPalette.of(context).secondary.withValues(alpha: 0.4)),
       borderRadius: const BorderRadius.all(AppShapeTokens.medium),
       boxShadow: [
@@ -340,8 +360,12 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
     style: OutlinedButton.styleFrom(
       minimumSize: const Size(0, 34),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small + AppSpacing.micro),
-      foregroundColor: AppColorPalette.of(context).surfaceVariant,
-      backgroundColor: AppColorPalette.of(context).inverseSurface.withValues(alpha: 0.8),
+      foregroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColorPalette.of(context).onSurface
+          : AppColorPalette.of(context).surfaceVariant,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.9)
+          : AppColorPalette.of(context).inverseSurface.withValues(alpha: 0.8),
       side: BorderSide(color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3)),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(AppShapeTokens.pill),

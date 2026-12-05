@@ -99,6 +99,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Calculate Bill shortcut opens Bill Breakdown and Back returns Home', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const ProviderScope(child: MyApp()));
+    await tester.pumpAndSettle();
+    final router = GoRouter.of(
+      tester.element(find.byKey(const ValueKey('onboarding-next'))),
+    );
+    router.go('/main-home');
+    await tester.pumpAndSettle();
+
+    final homeL10n = AppLocalizations.of(
+      tester.element(find.byKey(const ValueKey('main-home-screen'))),
+    )!;
+    final calculateBill = find.text(homeL10n.homeActionCalculateBill);
+    await tester.ensureVisible(calculateBill);
+    await tester.tap(calculateBill);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('bill-breakdown-screen')), findsOneWidget);
+    expect(router.state.uri.path, '/bill-breakdown');
+
+    await tester.tap(find.byKey(const ValueKey('bill-breakdown-back')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('main-home-screen')), findsOneWidget);
+    expect(router.state.uri.path, '/main-home');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('/budget directly renders Budget Management', (tester) async {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
