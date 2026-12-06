@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+
+<html class="h-full" dir="rtl" lang="ar"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>تسجيل قراءة العداد - حاسبة استهلاك الكهرباء</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#edfdf3",
+            "primary": "#004131",
+            "tertiary-container": "#40544d",
+            "secondary-fixed-dim": "#7ed7b8",
+            "tertiary-fixed-dim": "#b6cbc2",
+            "surface-container-high": "#dcece2",
+            "surface-container-low": "#e7f7ee",
+            "secondary": "#006c53",
+            "surface-variant": "#d6e6dd",
+            "on-error-container": "#93000a",
+            "on-tertiary-fixed": "#0c1f19",
+            "on-tertiary-container": "#b2c7be",
+            "outline-variant": "#bfc9c3",
+            "on-tertiary": "#ffffff",
+            "on-error": "#ffffff",
+            "on-primary-container": "#8ecfb6",
+            "outline": "#707974",
+            "on-primary-fixed-variant": "#04513d",
+            "surface-container-highest": "#d6e6dd",
+            "on-secondary-fixed": "#002117",
+            "inverse-surface": "#26332d",
+            "primary-container": "#145a46",
+            "on-primary-fixed": "#002117",
+            "surface": "#edfdf3",
+            "surface-bright": "#edfdf3",
+            "error-container": "#ffdad6",
+            "on-secondary-fixed-variant": "#00513e",
+            "surface-tint": "#276954",
+            "on-primary": "#ffffff",
+            "on-secondary-container": "#027259",
+            "inverse-primary": "#92d4ba",
+            "on-tertiary-fixed-variant": "#384b44",
+            "surface-dim": "#ceded4",
+            "surface-container": "#e2f2e8",
+            "on-background": "#111e19",
+            "secondary-fixed": "#9af4d4",
+            "tertiary-fixed": "#d2e7de",
+            "on-surface": "#111e19",
+            "secondary-container": "#9af4d4",
+            "tertiary": "#2a3d36",
+            "primary-fixed-dim": "#92d4ba",
+            "on-surface-variant": "#404944",
+            "error": "#ba1a1a",
+            "on-secondary": "#ffffff",
+            "primary-fixed": "#aef0d6",
+            "inverse-on-surface": "#e5f5eb",
+            "surface-container-lowest": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "margin-mobile": "1rem",
+            "space-lg": "1.5rem",
+            "gutter-mobile": "0.75rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "body-sm": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "headline-lg": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "label-sm": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "headline-md": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "headline-sm": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "body-md": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "display-lg-mobile": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "display-lg": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "currency-display": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "label-lg": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "headline-lg-mobile": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "currency-display-mobile": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"],
+            "label-md": ["IBM Plex Sans Arabic", "IBM Plex Sans", "sans-serif"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-lg-mobile": ["30px", { "lineHeight": "38px", "fontWeight": "700" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "fontWeight": "700" }],
+            "currency-display": ["40px", { "lineHeight": "48px", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "currency-display-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    
+    @keyframes scanAnimation {
+      0% { top: 8%; opacity: 0.8; }
+      50% { top: 88%; opacity: 1; }
+      100% { top: 8%; opacity: 0.8; }
+    }
+    .scanner-line {
+      animation: scanAnimation 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.75; transform: scale(1.02); }
+    }
+    .scanner-brackets {
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<meta content="mobile_tab" name="shell-type"/><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface antialiased h-full flex flex-col justify-between selection:bg-secondary-container selection:text-primary">
+<!-- Mobile Outer Shell Container -->
+<div class="w-full max-w-md mx-auto min-h-screen bg-background flex flex-col relative pb-28 shadow-2xl">
+<!-- Top Bar Component -->
+<header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-md px-space-md py-space-sm flex justify-between items-center shadow-sm">
+<div class="flex items-center gap-space-sm">
+<button aria-label="الرجوع" class="w-10 h-10 rounded-full flex items-center justify-center text-primary hover:bg-surface-container active:scale-95 transition-all">
+<span class="material-symbols-outlined text-primary text-xl">arrow_forward</span>
+</button>
+<div>
+<h1 class="text-headline-sm font-headline-sm text-primary tracking-tight">تسجيل قراءة جديدة</h1>
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="text-label-sm font-label-sm">العداد النشط:</span>
+<button class="inline-flex items-center gap-0.5 text-label-sm font-label-sm font-semibold text-secondary hover:underline">
+<span>عداد الشقة الرئيسي - 389201</span>
+<span class="material-symbols-outlined text-sm">expand_more</span>
+</button>
+</div>
+</div>
+</div>
+<button aria-label="الإشعارات والمساعدة" class="w-10 h-10 rounded-full flex items-center justify-center text-primary hover:bg-surface-container active:scale-95 transition-all">
+<span class="material-symbols-outlined text-primary">notifications</span>
+</button>
+</header>
+<!-- Main Content Area -->
+<main class="px-space-md pt-space-sm pb-space-lg flex-1 flex flex-col gap-space-md"><div class="flex flex-col w-full gap-space-md">
+<!-- Overview Summary & Schedule Banner -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden">
+<div class="flex items-start justify-between gap-space-sm mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">insights</span>
+</div>
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">سجل النشاط الدوري</span>
+<h2 class="text-title-sm font-title-sm text-on-surface">إجمالي القراءات المسجلة: 14 قراءة</h2>
+</div>
+</div>
+<span class="bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm px-2.5 py-1 rounded-full font-semibold">محدّث تلقائياً</span>
+</div>
+<!-- Alert / Next Reading Countdown -->
+<div class="bg-surface-container-low rounded-lg p-space-sm flex items-center justify-between mt-space-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-lg">event_upcoming</span>
+<div>
+<p class="text-label-md font-label-md text-on-surface font-semibold">موعد القراءة القادمة الموصى به</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">متبقي 6 أيام لتفادي الانتقال التلقائي للشرائح الأعلى</p>
+</div>
+</div>
+<div class="bg-primary text-on-primary px-3 py-1.5 rounded-lg text-center shadow-xs">
+<span class="text-label-sm font-label-sm font-bold block leading-none">15</span>
+<span class="text-label-sm font-label-sm block text-primary-fixed-dim leading-none mt-0.5">نوفمبر</span>
+</div>
+</div>
+</section>
+<!-- Filter & Selector Pills -->
+<section class="flex flex-col gap-2">
+<div class="flex items-center justify-between px-1">
+<span class="text-label-md font-label-md text-on-surface-variant font-medium">تصفية السجل</span>
+<button class="inline-flex items-center gap-1 text-label-sm font-label-sm text-secondary hover:underline">
+<span class="material-symbols-outlined text-sm">tune</span>
+<span>تخصيص العرض</span>
+</button>
+</div>
+<div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar text-on-surface">
+<button class="shrink-0 bg-secondary-container text-primary font-semibold text-label-md font-label-md px-3.5 py-1.5 rounded-full shadow-xs">
+        الكل (14)
+      </button>
+<button class="shrink-0 bg-surface-container-lowest text-on-surface-variant hover:text-primary text-label-md font-label-md px-3.5 py-1.5 rounded-full shadow-xs">
+        عداد الشقة الرئيسي
+      </button>
+<button class="shrink-0 bg-surface-container-lowest text-on-surface-variant hover:text-primary text-label-md font-label-md px-3.5 py-1.5 rounded-full shadow-xs flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">calendar_month</span>
+<span>تصفية بالتاريخ (شهر / سنة)</span>
+<span class="material-symbols-outlined text-xs">expand_more</span>
+</button>
+</div>
+</section>
+<!-- Chronological Reading Cards -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between px-1">
+<h3 class="text-label-md font-label-md text-on-surface font-semibold">سلسلة القراءات الدورية</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant">مرتبة تنازلياً</span>
+</div>
+<!-- Reading 1: Latest (October 2023) - OCR Scan -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col gap-space-sm">
+<!-- Top edge accent indicator -->
+<div class="absolute top-0 right-0 left-0 h-1 bg-secondary"></div>
+<!-- Header Row -->
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="text-title-sm font-title-sm text-primary">15 أكتوبر 2023</span>
+<span class="bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm px-2 py-0.5 rounded-full font-semibold">الأحدث</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant mt-0.5 block">الدورة الحسابية رقم 10/2023</span>
+</div>
+<!-- Input Method Badge: Smart OCR Scan -->
+<div class="inline-flex items-center gap-1 bg-surface-container-high text-primary px-2.5 py-1 rounded-full">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">document_scanner</span>
+<span class="text-label-sm font-label-sm font-medium">مسح ذكي (OCR)</span>
+</div>
+</div>
+<!-- Main Metric Figures Grid -->
+<div class="grid grid-cols-2 gap-space-xs bg-surface-container-low rounded-lg p-space-sm">
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant">قراءة العداد الحالية</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="text-headline-lg-mobile font-headline-lg-mobile text-primary tracking-tight">14,892</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">ك.و.س</span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant">صافي الاستهلاك الشهري</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="text-headline-lg-mobile font-headline-lg-mobile text-secondary font-bold">+342</span>
+<span class="text-label-sm font-label-sm text-secondary font-medium">ك.و.س</span>
+</div>
+</div>
+</div>
+<!-- Cost & Tariff Breakdown Pill -->
+<div class="flex items-center justify-between px-space-xs text-label-sm font-label-sm">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-secondary text-base">payments</span>
+<span class="text-on-surface-variant">التكلفة التقديرية:</span>
+<span class="text-title-sm font-title-sm font-bold text-on-surface">485.50 ج.م</span>
+</div>
+<div class="flex items-center gap-1 bg-surface-container text-on-surface px-2 py-0.5 rounded-md">
+<span class="material-symbols-outlined text-amber-600 text-xs" style="font-variation-settings: 'FILL' 1;">electric_meter</span>
+<span class="text-label-sm font-label-sm font-medium">الشريحة الرابعة</span>
+</div>
+</div>
+<!-- Card Action Buttons -->
+<div class="flex items-center justify-between pt-space-xs mt-1 border-none bg-surface-container-lowest">
+<button class="inline-flex items-center gap-1 text-primary hover:text-secondary text-label-md font-label-md font-semibold transition-colors" onclick="toggleDetails('detail-1')">
+<span class="material-symbols-outlined text-base">info</span>
+<span>عرض التفاصيل الكاملة</span>
+</button>
+<div class="flex items-center gap-1">
+<button aria-label="تعديل القراءة" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined text-base">edit</span>
+</button>
+<button aria-label="حذف القراءة" class="w-8 h-8 rounded-full flex items-center justify-center text-error hover:bg-error-container transition-all">
+<span class="material-symbols-outlined text-base">delete</span>
+</button>
+</div>
+</div>
+<!-- Collapsible Detailed Spec Sheet (Screen 17 details view) -->
+<div class="hidden flex-col gap-2 pt-space-xs bg-surface-container-low rounded-lg p-space-sm mt-1 transition-all" id="detail-1">
+<div class="flex justify-between items-center text-label-sm font-label-sm">
+<span class="text-on-surface-variant">القراءة السابقة المرجعية:</span>
+<span class="font-semibold text-on-surface">14,550 ك.و.س (15 سبتمبر)</span>
+</div>
+<div class="flex justify-between items-center text-label-sm font-label-sm">
+<span class="text-on-surface-variant">معدل الاستهلاك اليومي:</span>
+<span class="font-semibold text-secondary">11.4 ك.و.س / يوم</span>
+</div>
+<div class="flex justify-between items-center text-label-sm font-label-sm">
+<span class="text-on-surface-variant">رسوم النظافة وخدمة العملاء:</span>
+<span class="font-semibold text-on-surface">18.50 ج.م</span>
+</div>
+<div class="flex justify-between items-center text-label-sm font-label-sm">
+<span class="text-on-surface-variant">مستوى الدقة والموثوقية:</span>
+<span class="text-secondary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-xs">verified</span>
+            99.2% صورة معتمدة
+          </span>
+</div>
+</div>
+</article>
+<!-- Reading 2: September 2023 - Manual Entry -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col gap-space-sm">
+<!-- Header Row -->
+<div class="flex items-start justify-between">
+<div>
+<span class="text-title-sm font-title-sm text-primary block">15 سبتمبر 2023</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant mt-0.5 block">الدورة الحسابية رقم 09/2023</span>
+</div>
+<!-- Input Method Badge: Manual Entry -->
+<div class="inline-flex items-center gap-1 bg-surface-container-high text-on-surface-variant px-2.5 py-1 rounded-full">
+<span class="material-symbols-outlined text-sm">edit_note</span>
+<span class="text-label-sm font-label-sm font-medium">تسجيل يدوي</span>
+</div>
+</div>
+<!-- Main Metric Figures Grid -->
+<div class="grid grid-cols-2 gap-space-xs bg-surface-container-low rounded-lg p-space-sm">
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant">قراءة العداد</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="text-headline-lg-mobile font-headline-lg-mobile text-primary tracking-tight">14,550</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">ك.و.س</span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant">فارق الاستهلاك</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="text-headline-lg-mobile font-headline-lg-mobile text-secondary font-bold">+295</span>
+<span class="text-label-sm font-label-sm text-secondary font-medium">ك.و.س</span>
+</div>
+</div>
+</div>
+<!-- Cost & Tariff Breakdown Pill -->
+<div class="flex items-center justify-between px-space-xs text-label-sm font-label-sm">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-secondary text-base">payments</span>
+<span class="text-on-surface-variant">التكلفة التقديرية:</span>
+<span class="text-title-sm font-title-sm font-bold text-on-surface">388.20 ج.م</span>
+</div>
+<div class="flex items-center gap-1 bg-surface-container text-on-surface px-2 py-0.5 rounded-md">
+<span class="material-symbols-outlined text-secondary text-xs" style="font-variation-settings: 'FILL' 1;">electric_meter</span>
+<span class="text-label-sm font-label-sm font-medium">الشريحة الثالثة</span>
+</div>
+</div>
+<!-- Card Action Buttons -->
+<div class="flex items-center justify-between pt-space-xs mt-1 bg-surface-container-lowest">
+<button class="inline-flex items-center gap-1 text-primary hover:text-secondary text-label-md font-label-md font-semibold transition-colors" onclick="toggleDetails('detail-2')">
+<span class="material-symbols-outlined text-base">info</span>
+<span>عرض التفاصيل الكاملة</span>
+</button>
+<div class="flex items-center gap-1">
+<button aria-label="تعديل القراءة" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined text-base">edit</span>
+</button>
+<button aria-label="حذف القراءة" class="w-8 h-8 rounded-full flex items-center justify-center text-error hover:bg-error-container transition-all">
+<span class="material-symbols-outlined text-base">delete</span>
+</button>
+</div>
+</div>
+<!-- Collapsible Detailed Spec Sheet -->
+<div class="hidden flex-col gap-2 pt-space-xs bg-surface-container-low rounded-lg p-space-sm mt-1 transition-all" id="detail-2">
+<div class="flex justify-between items-center text-label-sm font-label-sm">
+<span class="text-on-surface-variant">القراءة السابقة المرجعية:</span>
+<span class="font-semibold text-on-surface">14,255 ك.و.س (15 أغسطس)</span>
+</div>
+<div class="flex justify-between items-center text-label-sm font-label-sm">
+<span class="text-on-surface-variant">معدل الاستهلاك اليومي:</span>
+<span class="font-semibold text-secondary">9.5 ك.و.س / يوم</span>
+</div>
+<div class="flex justify-between items-center text-label-sm font-label-sm">
+<span class="text-on-surface-variant">كفاءة الاستهلاك مقارنة بالماضي:</span>
+<span class="text-secondary font-bold">انخفاض بنسبة 22.3%</span>
+</div>
+</div>
+</article>
+<!-- Reading 3: August 2023 - Voice Input -->
+<article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden flex flex-col gap-space-sm">
+<!-- Header Row -->
+<div class="flex items-start justify-between">
+<div>
+<span class="text-title-sm font-title-sm text-primary block">15 أغسطس 2023</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant mt-0.5 block">الدورة الحسابية رقم 08/2023</span>
+</div>
+<!-- Input Method Badge: Voice Input -->
+<div class="inline-flex items-center gap-1 bg-surface-container-high text-primary px-2.5 py-1 rounded-full">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">mic</span>
+<span class="text-label-sm font-label-sm font-medium">إدخال صوتي (Voice)</span>
+</div>
+</div>
+<!-- Main Metric Figures Grid -->
+<div class="grid grid-cols-2 gap-space-xs bg-surface-container-low rounded-lg p-space-sm">
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant">قراءة العداد</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="text-headline-lg-mobile font-headline-lg-mobile text-primary tracking-tight">14,255</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">ك.و.س</span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant">فارق الاستهلاك</span>
+<div class="flex items-baseline gap-1 mt-0.5">
+<span class="text-headline-lg-mobile font-headline-lg-mobile text-secondary font-bold">+380</span>
+<span class="text-label-sm font-label-sm text-secondary font-medium">ك.و.س</span>
+</div>
+</div>
+</div>
+<!-- Cost & Tariff Breakdown Pill -->
+<div class="flex items-center justify-between px-space-xs text-label-sm font-label-sm">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-secondary text-base">payments</span>
+<span class="text-on-surface-variant">التكلفة التقديرية:</span>
+<span class="text-title-sm font-title-sm font-bold text-on-surface">540.00 ج.م</span>
+</div>
+<div class="flex items-center gap-1 bg-surface-container text-on-surface px-2 py-0.5 rounded-md">
+<span class="material-symbols-outlined text-amber-600 text-xs" style="font-variation-settings: 'FILL' 1;">electric_meter</span>
+<span class="text-label-sm font-label-sm font-medium">الشريحة الرابعة</span>
+</div>
+</div>
+<!-- Card Action Buttons -->
+<div class="flex items-center justify-between pt-space-xs mt-1 bg-surface-container-lowest">
+<button class="inline-flex items-center gap-1 text-primary hover:text-secondary text-label-md font-label-md font-semibold transition-colors" onclick="toggleDetails('detail-3')">
+<span class="material-symbols-outlined text-base">info</span>
+<span>عرض التفاصيل الكاملة</span>
+</button>
+<div class="flex items-center gap-1">
+<button aria-label="تعديل القراءة" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all">
+<span class="material-symbols-outlined text-base">edit</span>
+</button>
+<button aria-label="حذف القراءة" class="w-8 h-8 rounded-full flex items-center justify-center text-error hover:bg-error-container transition-all">
+<span class="material-symbols-outlined text-base">delete</span>
+</button>
+</div>
+</div>
+<!-- Collapsible Detailed Spec Sheet -->
+<div class="hidden flex-col gap-2 pt-space-xs bg-surface-container-low rounded-lg p-space-sm mt-1 transition-all" id="detail-3">
+<div class="flex justify-between items-center text-label-sm font-label-sm">
+<span class="text-on-surface-variant">القراءة السابقة المرجعية:</span>
+<span class="font-semibold text-on-surface">13,875 ك.و.س (15 يوليو)</span>
+</div>
+<div class="flex justify-between items-center text-label-sm font-label-sm">
+<span class="text-on-surface-variant">معدل الاستهلاك اليومي:</span>
+<span class="font-semibold text-secondary">12.2 ك.و.س / يوم</span>
+</div>
+<div class="flex justify-between items-center text-label-sm font-label-sm">
+<span class="text-on-surface-variant">ملاحظة الذروة الصيفية:</span>
+<span class="text-on-surface-variant font-medium">تشغيل مستمر لمكيفات الهواء</span>
+</div>
+</div>
+</article>
+</section>
+<!-- Validation State & Rule Card -->
+<section class="bg-surface-container-low rounded-xl p-space-md shadow-xs flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-primary shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<div class="flex flex-col gap-1">
+<h4 class="text-label-md font-label-md font-semibold text-primary">تنبيه الأمان والتحقق الحسابي</h4>
+<p class="text-label-sm font-label-sm text-on-surface-variant leading-relaxed">
+        يتم منع تسجيل القراءات الأقل من القراءة السابقة تلقائياً لضمان دقة حساب الشرائح التراكمية، إلا في حالات تصفير أو استبدال العداد المعتمدة من شركة الكهرباء.
+      </p>
+</div>
+</section>
+<!-- Unrecorded Months Indicator / Tactile Empty-Period State Placeholder -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm text-center flex flex-col items-center justify-center gap-space-sm">
+<div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-secondary mb-1">
+<span class="material-symbols-outlined text-3xl">event_busy</span>
+</div>
+<div class="flex flex-col gap-1 max-w-xs">
+<h4 class="text-title-sm font-title-sm text-on-surface">أشهر سابقة غير مسجلة</h4>
+<p class="text-label-sm font-label-sm text-on-surface-variant">
+        لم يتم تسجيل قراءات لشهر يونيو ومايو 2023. يمكنك إضافة القراءات بأثر رجعي لضبط منحنى المتوسط التقديري لاستهلاكك السنوي.
+      </p>
+</div>
+<button class="bg-primary text-on-primary hover:bg-primary-container px-4 py-2 rounded-lg text-label-md font-label-md font-semibold inline-flex items-center gap-1.5 transition-all shadow-xs active:scale-95">
+<span class="material-symbols-outlined text-base">add</span>
+<span>إضافة قراءة لشهر سابق</span>
+</button>
+</section>
+<!-- Visual History Archive Image Placement -->
+<div class="relative rounded-xl overflow-hidden shadow-sm bg-surface-container-lowest p-space-sm flex items-center gap-space-sm">
+<img class="w-20 h-20 rounded-lg object-cover shrink-0" data-alt="A clean, minimalist architectural photograph showing a modern digital residential utility meter mounted on an organized clean interior utility wall, surrounded by muted sage green accents, crisp daylight, professional high-end architectural documentation style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDOxFuRV80YjqDmybeqL081pXucaSJOkZ-9_lvxImt6Ok0KWCO-9h7NcrPWknI-XwFVS8XQP-fBpllwNwKQZ78xR4WPy9lLlQS_jVJq6QM0PjZ9yVFHiFaTj_Mk2ChE1ELwD3iU7FoIypLFS207l7zIEoT7V0c0fubNFoIOMd3A-OAJmRjQ4BHO7Rh8E0sPnnqjwDb9aHJlXKSUsCif5tO-OsCKrnvrKfIha8_QUZk"/>
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-secondary font-semibold">أرشيف الصور والمطابقات</span>
+<h4 class="text-label-md font-label-md font-semibold text-on-surface">الصور المرفقة بالقراءات مؤمنة</h4>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-0.5">يتم حفظ صور العداد الملتقطة عبر المسح الذكي للرجوع إليها في حال وجود أي نزاع مع الفاتورة الرسمية.</p>
+</div>
+</div>
+</div>
+<script>
+  function toggleDetails(elementId) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    if (el.classList.contains('hidden')) {
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    } else {
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+  }
+</script></main>
+<!-- Bottom Navigation Bar (Docked Bottom-0) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-xs py-2 pb-safe bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(23,43,36,0.06)] border-t border-outline-variant/30">
+<!-- الرئيسية (Home) - Inactive -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1 hover:text-primary transition-colors duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">home</span>
+<span class="text-label-sm font-label-sm mt-0.5">الرئيسية</span>
+</a>
+<!-- القراءات (Readings) - ACTIVE -->
+<a class="flex flex-col items-center justify-center bg-secondary-container text-primary rounded-full px-4 py-1 font-semibold active:scale-95 transition-transform duration-150 shadow-sm" href="#">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">speed</span>
+<span class="text-label-sm font-label-sm mt-0.5">القراءات</span>
+</a>
+<!-- التحليلات (Analytics) - Inactive -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1 hover:text-primary transition-colors duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">analytics</span>
+<span class="text-label-sm font-label-sm mt-0.5">التحليلات</span>
+</a>
+<!-- الأجهزة (Appliances) - Inactive -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1 hover:text-primary transition-colors duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">kitchen</span>
+<span class="text-label-sm font-label-sm mt-0.5">الأجهزة</span>
+</a>
+<!-- الإعدادات (Settings) - Inactive -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1 hover:text-primary transition-colors duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span class="text-label-sm font-label-sm mt-0.5">الإعدادات</span>
+</a>
+</nav>
+</div>
+</body></html>

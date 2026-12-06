@@ -10,17 +10,21 @@ import 'package:electricity_consumption_calculator/core/theme/app_color_palette.
 class ReadingsHeader extends StatelessWidget {
   const ReadingsHeader({
     required this.l10n,
-    required this.meterNumber,
+    this.meterNumber,
     required this.onBackPressed,
     required this.onHelpPressed,
+    this.meterName,
+    this.onMeterSelectorPressed,
     this.title,
     super.key,
   });
 
   final AppLocalizations l10n;
-  final String meterNumber;
+  final String? meterNumber;
   final VoidCallback onBackPressed;
   final VoidCallback onHelpPressed;
+  final String? meterName;
+  final VoidCallback? onMeterSelectorPressed;
   final String? title;
 
   @override
@@ -46,7 +50,7 @@ class ReadingsHeader extends StatelessWidget {
             key: const ValueKey('readings-header-back'),
             icon: Transform.flip(
               flipX: Directionality.of(context) == TextDirection.ltr,
-              child: Icon(Icons.arrow_forward),
+              child: const Icon(Icons.arrow_forward),
             ),
             tooltip: l10n.readingsBack,
             onPressed: onBackPressed,
@@ -78,14 +82,16 @@ class ReadingsHeader extends StatelessWidget {
                       ),
                     ),
                     InkWell(
-                      onTap: () {},
+                      onTap: onMeterSelectorPressed,
                       borderRadius: const BorderRadius.all(AppShapeTokens.small),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Flexible(
                             child: Text(
-                              l10n.readingsActiveMeterName,
+                              (meterName != null && meterName!.isNotEmpty)
+                                  ? meterName!
+                                  : l10n.readingsActiveMeterName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.textTheme.labelSmall?.copyWith(
@@ -95,13 +101,6 @@ class ReadingsHeader extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: AppSpacing.micro),
-                          Text(
-                            meterNumber,
-                            style: AppTypography.textTheme.labelSmall?.copyWith(
-                              color: AppColorPalette.of(context).secondary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
                           Icon(
                             Icons.expand_more,
                             size: 16,
@@ -116,7 +115,7 @@ class ReadingsHeader extends StatelessWidget {
             ),
           ),
           AppIconButton(
-            icon: Icon(Icons.notifications_none),
+            icon: const Icon(Icons.notifications_none),
             tooltip: l10n.readingsNotificationsHelp,
             onPressed: onHelpPressed,
             foregroundColor: AppColorPalette.of(context).primary,

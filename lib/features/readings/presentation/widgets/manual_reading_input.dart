@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -6,10 +7,11 @@ import '../../../../core/widgets/buttons/app_button.dart';
 import '../../../../core/widgets/inputs/app_number_field.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../controllers/manual_reading_controller.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
-class ManualReadingInput extends StatefulWidget {
+class ManualReadingInput extends StatelessWidget {
   const ManualReadingInput({
     required this.l10n,
     required this.onReadingConfirmed,
@@ -20,75 +22,59 @@ class ManualReadingInput extends StatefulWidget {
   final ValueChanged<String> onReadingConfirmed;
 
   @override
-  State<ManualReadingInput> createState() => _ManualReadingInputState();
-}
-
-class _ManualReadingInputState extends State<ManualReadingInput> {
-  final _formKey = GlobalKey<FormState>();
-  final _readingController = TextEditingController();
-  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
-
-  @override
-  void dispose() {
-    _readingController.dispose();
-    super.dispose();
-  }
-
-  void _confirmReading() {
-    if (!_formKey.currentState!.validate()) {
-      setState(() => _autovalidateMode = AutovalidateMode.onUserInteraction);
-      return;
+  Widget build(BuildContext context) {
+    if (!Get.isRegistered<ManualReadingController>()) {
+      ManualReadingBinding().dependencies();
     }
+    final controller = Get.find<ManualReadingController>();
 
-    final reading = AppNumberField.normalize(_readingController.text);
-    if (reading != null) widget.onReadingConfirmed(reading);
-  }
-
-  @override
-  Widget build(BuildContext context) => AppSurfaceCard(
-    key: const ValueKey('manual-reading-card'),
-    padding: const EdgeInsets.all(AppSpacing.medium),
-    borderRadius: const BorderRadius.all(AppShapeTokens.large),
-    child: Form(
-      key: _formKey,
-      autovalidateMode: _autovalidateMode,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppNumberField(
-            key: const ValueKey('manual-reading-value'),
-            controller: _readingController,
-            labelText: widget.l10n.readingsManualInputLabel,
-            hintText: widget.l10n.readingsManualInputHint,
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return widget.l10n.readingsManualInputRequired;
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: AppSpacing.medium),
-          AppButton(
-            key: const ValueKey('manual-reading-confirm'),
-            expand: true,
-            onPressed: _confirmReading,
-            leadingIcon: Icon(Icons.check, size: 20),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 52),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
-              backgroundColor: AppColorPalette.of(context).primaryContainer,
-              foregroundColor: AppColorPalette.of(context).onPrimary,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(AppShapeTokens.large),
+    return AppSurfaceCard(
+      key: const ValueKey('manual-reading-card'),
+      padding: const EdgeInsets.all(AppSpacing.medium),
+      borderRadius: const BorderRadius.all(AppShapeTokens.large),
+      child: Obx(
+        () => Form(
+          key: controller.formKey,
+          autovalidateMode: controller.autovalidateMode.value,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppNumberField(
+                key: const ValueKey('manual-reading-value'),
+                controller: controller.readingController,
+                labelText: l10n.readingsManualInputLabel,
+                hintText: l10n.readingsManualInputHint,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return l10n.readingsManualInputRequired;
+                  }
+                  return null;
+                },
               ),
-              textStyle: AppTypography.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+              const SizedBox(height: AppSpacing.medium),
+              AppButton(
+                key: const ValueKey('manual-reading-confirm'),
+                expand: true,
+                onPressed: () => controller.confirmReading(onReadingConfirmed),
+                leadingIcon: const Icon(Icons.check, size: 20),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 52),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
+                  backgroundColor: AppColorPalette.of(context).primaryContainer,
+                  foregroundColor: AppColorPalette.of(context).onPrimary,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(AppShapeTokens.large),
+                  ),
+                  textStyle: AppTypography.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                child: Text(l10n.readingsManualInputConfirm),
               ),
-            ),
-            child: Text(widget.l10n.readingsManualInputConfirm),
+            ],
           ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

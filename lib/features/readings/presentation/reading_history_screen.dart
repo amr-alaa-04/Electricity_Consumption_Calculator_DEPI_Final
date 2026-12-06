@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/navigation/app_navigation.dart';
@@ -8,7 +8,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/navigation/app_bottom_navigation_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../reading_history_providers.dart';
+import 'controllers/reading_history_controller.dart';
 import 'widgets/reading_history_entry_card.dart';
 import 'widgets/reading_history_billing_period_sheet.dart';
 import 'widgets/reading_history_customize_filter_sheet.dart';
@@ -18,22 +18,17 @@ import 'widgets/readings_header.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
-class ReadingHistoryScreen extends ConsumerStatefulWidget {
+class ReadingHistoryScreen extends StatelessWidget {
   const ReadingHistoryScreen({super.key});
 
   @override
-  ConsumerState<ReadingHistoryScreen> createState() => _ReadingHistoryScreenState();
-}
-
-class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
-  ReadingHistoryFilterKind _selectedFilter = ReadingHistoryFilterKind.all;
-  String? _selectedBillingCycle;
-
-  @override
   Widget build(BuildContext context) {
+    if (!Get.isRegistered<ReadingHistoryController>()) {
+      ReadingHistoryBinding().dependencies();
+    }
+    final controller = Get.find<ReadingHistoryController>();
     final l10n = AppLocalizations.of(context)!;
-    final overview = ref.watch(readingHistoryOverviewProvider);
-    final records = ref.watch(readingHistoryRecordsProvider);
+    final overview = controller.overview;
 
     return Scaffold(
       key: const ValueKey('reading-history-screen'),
@@ -49,71 +44,95 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
                   l10n: l10n,
                   title: l10n.readingHistoryTitle,
                   meterNumber: overview.activeMeterNumber,
-                  onBackPressed: _handleBackPressed,
+                  onBackPressed: () => AppNavigation.popOrGo(context, '/main-home'),
                   onHelpPressed: () {},
                 ),
                 Expanded(
-                  child: records.when(
-                    loading: () => _LoadingState(l10n: l10n),
-                    error: (error, stackTrace) => _ErrorState(
-                      l10n: l10n,
-                      onRetry: () => ref.invalidate(readingHistoryRecordsProvider),
-                    ),
-                    data: (availableRecords) {
-                      final billingCycles = availableRecords
-                          .map((record) => record.billingCycle)
-                          .toSet()
-                          .toList(growable: false);
-                      final visibleRecords = switch (_selectedFilter) {
-                        ReadingHistoryFilterKind.all => availableRecords,
-                        ReadingHistoryFilterKind.meter =>
-                          availableRecords
-                              .where(
-                                (record) => record.meterId == overview.activeMeterNumber,
-                              )
-                              .toList(growable: false),
-                        ReadingHistoryFilterKind.period =>
-                          availableRecords
-                              .where(
-                                (record) => record.billingCycle == _selectedBillingCycle,
-                              )
-                              .toList(growable: false),
-                      };
+                  child: Obx(() {
+                    if (controller.isLoading.value) {
+                      return _LoadingState(l10n: l10n);
+                    }
+                    if (controller.hasError.value) {
+                      return _ErrorState(
+                        l10n: l10n,
+                        onRetry: controller.loadRecords,
+                      );
+                    }
 
-                      return SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.medium,
-                          AppSpacing.small,
-                          AppSpacing.medium,
-                          AppSpacing.large,
+                    final visibleRecords = controller.visibleRecords;
+                    final billingCycles = controller.billingCycles;
+                    final latestId = controller.latestRecordId;
+
+                    return CustomScrollView(
+                      slivers: [
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.medium,
+                            AppSpacing.small,
+                            AppSpacing.medium,
+                            0,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                ReadingHistoryOverviewCard(
+                                  overview: overview,
+                                  l10n: l10n,
+                                ),
+                                const SizedBox(height: AppSpacing.large),
+                                ReadingHistoryFilters(
+                                  l10n: l10n,
+                                  totalReadingCount: overview.totalReadingCount,
+                                  selectedFilter: controller.selectedFilter.value,
+                                  selectedBillingCycle: controller.selectedBillingCycle.value,
+                                  onAllSelected: controller.clearFilters,
+                                  onMeterSelected: controller.selectMeter,
+                                  onPeriodSelected: () => _showPeriodPicker(
+                                    context,
+                                    controller,
+                                    l10n,
+                                    billingCycles,
+                                  ),
+                                  onCustomizePressed: () => _showCustomizeSheet(
+                                    context,
+                                    controller,
+                                    l10n,
+                                    billingCycles,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.medium),
+                                if (visibleRecords.isNotEmpty) ...[
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          l10n.readingHistorySeriesTitle,
+                                          style: AppTypography.textTheme.labelMedium?.copyWith(
+                                            color: AppColorPalette.of(context).onSurface,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        l10n.readingHistoryDescendingOrder,
+                                        style: AppTypography.textTheme.labelSmall?.copyWith(
+                                          color: AppColorPalette.of(context).onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.small),
+                                ],
+                              ],
+                            ),
+                          ),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ReadingHistoryOverviewCard(
-                              overview: overview,
-                              l10n: l10n,
-                            ),
-                            const SizedBox(height: AppSpacing.large),
-                            ReadingHistoryFilters(
-                              l10n: l10n,
-                              totalReadingCount: overview.totalReadingCount,
-                              selectedFilter: _selectedFilter,
-                              selectedBillingCycle: _selectedBillingCycle,
-                              onAllSelected: _clearFilters,
-                              onMeterSelected: _selectMeter,
-                              onPeriodSelected: () => _showPeriodPicker(
-                                l10n,
-                                billingCycles,
-                              ),
-                              onCustomizePressed: () => _showCustomizeSheet(
-                                l10n,
-                                billingCycles,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.medium),
-                            if (visibleRecords.isEmpty)
-                              Padding(
+                        if (visibleRecords.isEmpty)
+                          SliverPadding(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
+                            sliver: SliverToBoxAdapter(
+                              child: Padding(
                                 key: const ValueKey('reading-history-empty-state'),
                                 padding: const EdgeInsets.symmetric(
                                   vertical: AppSpacing.extraLarge,
@@ -136,61 +155,56 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
                                     const SizedBox(height: AppSpacing.small),
                                     TextButton.icon(
                                       key: const ValueKey('reading-history-empty-reset'),
-                                      onPressed: _clearFilters,
-                                      icon: Icon(Icons.filter_alt_off_outlined),
+                                      onPressed: controller.clearFilters,
+                                      icon: const Icon(Icons.filter_alt_off_outlined),
                                       label: Text(l10n.readingHistoryClearFilters),
                                     ),
                                   ],
                                 ),
-                              )
-                            else ...[
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      l10n.readingHistorySeriesTitle,
-                                      style: AppTypography.textTheme.labelMedium?.copyWith(
-                                        color: AppColorPalette.of(context).onSurface,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                  Text(
-                                    l10n.readingHistoryDescendingOrder,
-                                    style: AppTypography.textTheme.labelSmall?.copyWith(
-                                      color: AppColorPalette.of(context).onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
                               ),
-                              const SizedBox(height: AppSpacing.small),
-                              for (var index = 0; index < visibleRecords.length; index++) ...[
-                                ReadingHistoryEntryCard(
-                                  key: ValueKey(
-                                    'reading-history-entry-${visibleRecords[index].id}',
+                            ),
+                          )
+                        else
+                          SliverPadding(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
+                            sliver: SliverList.separated(
+                              itemCount: visibleRecords.length,
+                              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.small),
+                              itemBuilder: (context, index) {
+                                final record = visibleRecords[index];
+                                return Obx(
+                                  () => ReadingHistoryEntryCard(
+                                    key: ValueKey('reading-history-entry-${record.id}'),
+                                    record: record,
+                                    l10n: l10n,
+                                    isLatest: latestId != null && record.id == latestId,
+                                    detailsExpanded: controller.isRecordExpanded(record.id),
+                                    onToggleDetails: () =>
+                                        controller.toggleRecordExpanded(record.id),
+                                    onEditPressed: () => _showActionFeedback(
+                                      context,
+                                      l10n.readingHistoryEditUnavailable,
+                                    ),
+                                    onDeletePressed: () =>
+                                        controller.deleteRecord(record.id),
                                   ),
-                                  record: visibleRecords[index],
-                                  l10n: l10n,
-                                  isLatest:
-                                      availableRecords.isNotEmpty &&
-                                      visibleRecords[index].id == availableRecords.first.id,
-                                  onEditPressed: () => _showActionFeedback(
-                                    l10n.readingHistoryEditUnavailable,
-                                  ),
-                                  onDeletePressed: () => _showActionFeedback(
-                                    l10n.readingHistoryDeleteUnavailable,
-                                  ),
-                                ),
-                                if (index < visibleRecords.length - 1)
-                                  const SizedBox(height: AppSpacing.small),
-                              ],
-                            ],
-                            const SizedBox(height: AppSpacing.large),
-                            Center(
+                                );
+                              },
+                            ),
+                          ),
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.medium,
+                            AppSpacing.large,
+                            AppSpacing.medium,
+                            AppSpacing.large,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: Center(
                               child: AppButton(
                                 key: const ValueKey('reading-history-add-reading'),
                                 onPressed: () => context.push('/readings'),
-                                leadingIcon: Icon(Icons.add, size: 18),
+                                leadingIcon: const Icon(Icons.add, size: 18),
                                 child: Flexible(
                                   child: Text(
                                     l10n.readingHistoryAddPreviousMonth,
@@ -200,11 +214,11 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
                                 ),
                               ),
                             ),
-                          ],
+                          ),
                         ),
-                      );
-                    },
-                  ),
+                      ],
+                    );
+                  }),
                 ),
               ],
             ),
@@ -215,75 +229,21 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
         heightFactor: 1,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 448),
-          child: AppBottomNavigationBar(
-            currentIndex: 1,
-            destinations: [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: l10n.homeNavHome,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.speed),
-                label: l10n.homeNavReadings,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.analytics_outlined),
-                label: l10n.homeNavAnalytics,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.kitchen_outlined),
-                label: l10n.homeNavAppliances,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                label: l10n.homeNavSettings,
-              ),
-            ],
-            onDestinationSelected: (index) {
-              if (index == 0) {
-                context.go('/main-home');
-              } else if (index == 1) {
-                context.go('/reading-history');
-              } else if (index == 2) {
-                context.go('/analytics');
-              } else if (index == 3) {
-                context.go('/appliances');
-              } else if (index == 4) {
-                context.go('/settings');
-              }
-            },
-          ),
+          child: AppBottomNavigationBar.primary(context, currentIndex: 1),
         ),
       ),
     );
   }
 
-  void _handleBackPressed() {
-    AppNavigation.popOrGo(context, '/main-home');
-  }
-
-  void _clearFilters() {
-    setState(() {
-      _selectedFilter = ReadingHistoryFilterKind.all;
-      _selectedBillingCycle = null;
-    });
-  }
-
-  void _selectMeter() {
-    setState(() {
-      _selectedFilter = ReadingHistoryFilterKind.meter;
-      _selectedBillingCycle = null;
-    });
-  }
-
-  void _showActionFeedback(String message) {
+  void _showActionFeedback(BuildContext context, String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _showPeriodPicker(
+    BuildContext context,
+    ReadingHistoryController controller,
     AppLocalizations l10n,
     List<String> billingCycles,
   ) async {
@@ -301,14 +261,13 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
       ),
     );
 
-    if (cycle == null || !mounted) return;
-    setState(() {
-      _selectedFilter = ReadingHistoryFilterKind.period;
-      _selectedBillingCycle = cycle;
-    });
+    if (cycle == null || !context.mounted) return;
+    controller.selectBillingCycle(cycle);
   }
 
   Future<void> _showCustomizeSheet(
+    BuildContext context,
+    ReadingHistoryController controller,
     AppLocalizations l10n,
     List<String> billingCycles,
   ) async {
@@ -323,14 +282,14 @@ class _ReadingHistoryScreenState extends ConsumerState<ReadingHistoryScreen> {
       builder: (context) => ReadingHistoryCustomizeFilterSheet(l10n: l10n),
     );
 
-    if (!mounted || filter == null) return;
+    if (!context.mounted || filter == null) return;
     switch (filter) {
       case ReadingHistoryFilterKind.all:
-        _clearFilters();
+        controller.clearFilters();
       case ReadingHistoryFilterKind.meter:
-        _selectMeter();
+        controller.selectMeter();
       case ReadingHistoryFilterKind.period:
-        await _showPeriodPicker(l10n, billingCycles);
+        await _showPeriodPicker(context, controller, l10n, billingCycles);
     }
   }
 }
@@ -345,7 +304,7 @@ class _LoadingState extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CircularProgressIndicator(),
+        const CircularProgressIndicator(),
         const SizedBox(height: AppSpacing.small),
         Text(l10n.readingHistoryLoading),
       ],
@@ -376,7 +335,7 @@ class _ErrorState extends StatelessWidget {
           const SizedBox(height: AppSpacing.small),
           TextButton.icon(
             onPressed: onRetry,
-            icon: Icon(Icons.refresh),
+            icon: const Icon(Icons.refresh),
             label: Text(l10n.readingHistoryRetry),
           ),
         ],

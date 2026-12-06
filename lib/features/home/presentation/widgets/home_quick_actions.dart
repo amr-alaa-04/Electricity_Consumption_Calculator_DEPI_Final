@@ -15,6 +15,10 @@ class HomeQuickActions extends StatelessWidget {
     this.onScanMeterPressed,
     this.onVoiceReadingPressed,
     this.onCalculateBillPressed,
+    this.isDigitalPrepaid = false,
+    this.onAppliancesPressed,
+    this.onBudgetPressed,
+    this.onTariffPressed,
     super.key,
   });
 
@@ -23,6 +27,10 @@ class HomeQuickActions extends StatelessWidget {
   final VoidCallback? onScanMeterPressed;
   final VoidCallback? onVoiceReadingPressed;
   final VoidCallback? onCalculateBillPressed;
+  final bool isDigitalPrepaid;
+  final VoidCallback? onAppliancesPressed;
+  final VoidCallback? onBudgetPressed;
+  final VoidCallback? onTariffPressed;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -54,6 +62,40 @@ class HomeQuickActions extends StatelessWidget {
       LayoutBuilder(
         builder: (context, constraints) {
           final tileWidth = (constraints.maxWidth - AppSpacing.small * 3) / 4;
+          final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+          if (isDigitalPrepaid) {
+            return Row(
+              children: [
+                _QuickAction(
+                  tileWidth,
+                  Icons.kitchen_outlined,
+                  l10n.homeNavAppliances,
+                  onPressed: onAppliancesPressed,
+                ),
+                const SizedBox(width: AppSpacing.small),
+                _QuickAction(
+                  tileWidth,
+                  Icons.account_balance_wallet_outlined,
+                  isArabic ? 'الميزانية' : 'Budget',
+                  onPressed: onBudgetPressed,
+                ),
+                const SizedBox(width: AppSpacing.small),
+                _QuickAction(
+                  tileWidth,
+                  Icons.receipt_long_outlined,
+                  isArabic ? 'الشرائح' : 'Tariffs',
+                  onPressed: onTariffPressed,
+                ),
+                const SizedBox(width: AppSpacing.small),
+                _QuickAction(
+                  tileWidth,
+                  Icons.calculate_outlined,
+                  l10n.homeActionCalculateBill,
+                  onPressed: onCalculateBillPressed,
+                ),
+              ],
+            );
+          }
           return Row(
             children: [
               _QuickAction(

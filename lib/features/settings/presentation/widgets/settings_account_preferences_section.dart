@@ -14,53 +14,85 @@ class SettingsAccountPreferencesSection extends StatelessWidget {
   const SettingsAccountPreferencesSection({
     required this.l10n,
     required this.data,
+    this.showBillingCycleStartDay = true,
+    this.billingCycleStartDay = 1,
+    this.onBillingCycleStartDayPressed,
     this.onTariffPressed,
+    this.onBillBreakdownPressed,
     super.key,
   });
 
   final AppLocalizations l10n;
   final SettingsDashboardData data;
+  final bool showBillingCycleStartDay;
+  final int billingCycleStartDay;
+  final VoidCallback? onBillingCycleStartDayPressed;
   final VoidCallback? onTariffPressed;
+  final VoidCallback? onBillBreakdownPressed;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SettingsSectionTitle(
-        icon: Icons.tune,
-        title: l10n.settingsAccountPreferencesTitle,
-      ),
-      const SizedBox(height: AppSpacing.small),
-      AppSurfaceCard(
-        padding: EdgeInsets.zero,
-        borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
-        borderColor: AppColorPalette.of(context).primary.withValues(alpha: 0.1),
-        elevation: 1,
-        child: Column(
-          children: [
-            _PreferenceRow(
-              icon: Icons.speed,
-              title: l10n.settingsLinkedMeters,
-              subtitle: l10n.settingsMeterSummary(data.defaultMeterNumber),
-              trailing: data.isDefaultMeterActive ? l10n.settingsActiveMeter : null,
-            ),
-            Divider(
-              height: 1,
-              color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
-            ),
-            _PreferenceRow(
-              key: const ValueKey('settings-tariff-preference'),
-              icon: Icons.receipt_long,
-              title: l10n.settingsTariffTitle,
-              subtitle: l10n.settingsTariffSummary(data.tariffEffectivePeriod),
-              trailing: l10n.settingsTariffTier(data.activeTariffTier),
-              onTap: onTariffPressed,
-            ),
-          ],
+  Widget build(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingsSectionTitle(
+          icon: Icons.tune,
+          title: l10n.settingsAccountPreferencesTitle,
         ),
-      ),
-    ],
-  );
+        const SizedBox(height: AppSpacing.small),
+        AppSurfaceCard(
+          padding: EdgeInsets.zero,
+          borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
+          borderColor: AppColorPalette.of(context).primary.withValues(alpha: 0.1),
+          elevation: 1,
+          child: Column(
+            children: [
+              if (showBillingCycleStartDay) ...[
+                _PreferenceRow(
+                  key: const ValueKey('settings-billing-cycle-day'),
+                  icon: Icons.calendar_today_outlined,
+                  title: isArabic ? 'يوم بداية دورة الفاتورة' : 'Billing cycle start day',
+                  subtitle: isArabic
+                      ? 'يُستخدم لحساب استهلاك الدورة الحالية للعداد النشط (1–28)'
+                      : 'Used to compute current cycle usage for this meter (1–28)',
+                  trailing: isArabic ? 'يوم $billingCycleStartDay' : 'Day $billingCycleStartDay',
+                  onTap: onBillingCycleStartDayPressed,
+                ),
+                Divider(
+                  height: 1,
+                  color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
+                ),
+              ],
+              _PreferenceRow(
+                key: const ValueKey('settings-tariff-preference'),
+                icon: Icons.receipt_long,
+                title: l10n.settingsTariffTitle,
+                subtitle: l10n.settingsTariffSummary(data.tariffEffectivePeriod),
+                trailing: l10n.settingsTariffTier(data.activeTariffTier),
+                onTap: onTariffPressed,
+              ),
+              if (onBillBreakdownPressed != null) ...[
+                Divider(
+                  height: 1,
+                  color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
+                ),
+                _PreferenceRow(
+                  key: const ValueKey('settings-bill-breakdown-shortcut'),
+                  icon: Icons.calculate_outlined,
+                  title: isArabic ? 'تفاصيل وحاسبة الفاتورة' : 'Bill Breakdown & Calculator',
+                  subtitle: isArabic
+                      ? 'عرض الشرائح والرسوم التقديرية للعداد النشط'
+                      : 'Inspect progressive tiers and estimated fees',
+                  onTap: onBillBreakdownPressed,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _PreferenceRow extends StatelessWidget {

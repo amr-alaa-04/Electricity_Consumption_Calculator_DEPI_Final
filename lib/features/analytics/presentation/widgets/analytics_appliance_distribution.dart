@@ -160,16 +160,18 @@ class _DonutSummary extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            CustomPaint(
-              key: const ValueKey('analytics-appliance-donut'),
-              size: const Size.square(112),
-              painter: _ApplianceDonutPainter(
-                breakdown.appliances,
-                AppColorPalette.of(context).surfaceContainerHigh,
-                [
-                  for (final appliance in breakdown.appliances)
-                    AnalyticsApplianceStyle.chartColor(context, appliance.type),
-                ],
+            RepaintBoundary(
+              child: CustomPaint(
+                key: const ValueKey('analytics-appliance-donut'),
+                size: const Size.square(112),
+                painter: _ApplianceDonutPainter(
+                  breakdown.appliances,
+                  AppColorPalette.of(context).surfaceContainerHigh,
+                  [
+                    for (final appliance in breakdown.appliances)
+                      AnalyticsApplianceStyle.chartColor(context, appliance.type),
+                  ],
+                ),
               ),
             ),
             Column(
@@ -180,7 +182,7 @@ class _DonutSummary extends StatelessWidget {
                   style: AppTypography.textTheme.headlineMedium?.copyWith(
                     color: AppColorPalette.of(context).primary,
                     fontWeight: FontWeight.w700,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
                 Text(

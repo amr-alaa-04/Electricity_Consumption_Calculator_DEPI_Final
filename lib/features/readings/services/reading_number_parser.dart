@@ -1,3 +1,5 @@
+import 'package:dartx/dartx.dart';
+
 enum ReadingNumberParseFailure {
   noNumberFound,
   multipleNumbersFound,
@@ -144,10 +146,10 @@ class ReadingNumberParser {
 
   static num? _parseNumber(String input) {
     if (input.contains('.')) {
-      final value = double.tryParse(input);
+      final value = input.toDoubleOrNull();
       return value != null && value.isFinite ? value : null;
     }
-    return int.tryParse(input);
+    return input.toIntOrNull();
   }
 
   static ReadingNumberParseResult _failure(

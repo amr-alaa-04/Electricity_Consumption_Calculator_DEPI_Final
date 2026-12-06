@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../controllers/reading_scanner_controller.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
-class ReadingScannerViewfinder extends StatefulWidget {
+class ReadingScannerViewfinder extends StatelessWidget {
   const ReadingScannerViewfinder({
     required this.l10n,
     required this.readingDigits,
@@ -17,6 +19,8 @@ class ReadingScannerViewfinder extends StatefulWidget {
     required this.ocrVersion,
     required this.onFlashPressed,
     required this.onRetakePressed,
+    this.onGalleryPressed,
+    this.isProcessing = false,
     super.key,
   });
 
@@ -27,48 +31,15 @@ class ReadingScannerViewfinder extends StatefulWidget {
   final String ocrVersion;
   final VoidCallback onFlashPressed;
   final VoidCallback onRetakePressed;
-
-  @override
-  State<ReadingScannerViewfinder> createState() => _ReadingScannerViewfinderState();
-}
-
-class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
-    with TickerProviderStateMixin {
-  late final AnimationController _scanController;
-  late final AnimationController _pulseController;
-  late final Animation<double> _scanPosition;
-  late final Animation<double> _bracketOpacity;
-
-  @override
-  void initState() {
-    super.initState();
-    _scanController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2400),
-    )..repeat();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat();
-    _scanPosition = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.08, end: 0.88), weight: 1),
-      TweenSequenceItem(tween: Tween(begin: 0.88, end: 0.08), weight: 1),
-    ]).animate(_scanController);
-    _bracketOpacity = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.35, end: 0.75), weight: 1),
-      TweenSequenceItem(tween: Tween(begin: 0.75, end: 0.35), weight: 1),
-    ]).animate(_pulseController);
-  }
-
-  @override
-  void dispose() {
-    _scanController.dispose();
-    _pulseController.dispose();
-    super.dispose();
-  }
+  final VoidCallback? onGalleryPressed;
+  final bool isProcessing;
 
   @override
   Widget build(BuildContext context) {
+    if (!Get.isRegistered<ReadingScannerController>()) {
+      ReadingScannerBinding().dependencies();
+    }
+    final controller = Get.find<ReadingScannerController>();
     final palette = AppColorPalette.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -83,7 +54,9 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(height: 224, child: _viewfinder()),
+            RepaintBoundary(
+              child: SizedBox(height: 224, child: _viewfinder(controller)),
+            ),
             Container(
               color: palette.primaryContainer.withValues(alpha: 0.9),
               padding: const EdgeInsets.symmetric(
@@ -99,16 +72,26 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
                       color: palette.secondaryFixed,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.check,
-                      size: 16,
-                      color: isDark ? palette.onSecondaryFixed : palette.primary,
-                    ),
+                    child: isProcessing
+                        ? Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: isDark ? palette.onSecondaryFixed : palette.primary,
+                            ),
+                          )
+                        : Icon(
+                            Icons.check,
+                            size: 16,
+                            color: isDark ? palette.onSecondaryFixed : palette.primary,
+                          ),
                   ),
                   const SizedBox(width: AppSpacing.small),
                   Expanded(
                     child: Text(
-                      widget.l10n.readingsOcrSuccess(widget.accuracyPercent),
+                      l10n.readingsOcrSuccess(accuracyPercent),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.textTheme.labelMedium?.copyWith(
                         color: isDark ? palette.onPrimaryContainer : palette.onPrimary,
                         fontWeight: FontWeight.w600,
@@ -117,7 +100,7 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
                   ),
                   const SizedBox(width: AppSpacing.small),
                   Text(
-                    widget.l10n.readingsOcrVersion(widget.ocrVersion),
+                    l10n.readingsOcrVersion(ocrVersion),
                     style: AppTypography.textTheme.labelSmall?.copyWith(
                       color: palette.secondaryFixed,
                       fontFamily: AppTypography.latinFontFamily,
@@ -132,10 +115,13 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
     );
   }
 
-  Widget _viewfinder() => LayoutBuilder(
+  Widget _viewfinder(ReadingScannerController controller) => LayoutBuilder(
     builder: (context, constraints) {
       final palette = AppColorPalette.of(context);
       final isDark = Theme.of(context).brightness == Brightness.dark;
+      final roiRect = controller.computeRoiRect(
+        Size(constraints.maxWidth, constraints.maxHeight),
+      );
 
       return Stack(
         fit: StackFit.expand,
@@ -151,74 +137,23 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
               ),
             ),
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: isDark
-                    ? [
-                        palette.background.withValues(alpha: 0.25),
-                        Colors.transparent,
-                        palette.background.withValues(alpha: 0.7),
-                      ]
-                    : [
-                        palette.inverseSurface.withValues(alpha: 0.7),
-                        Colors.transparent,
-                        palette.inverseSurface.withValues(alpha: 0.85),
-                      ],
+          AnimatedBuilder(
+            animation: controller.bracketOpacity,
+            builder: (context, child) => CustomPaint(
+              painter: _MeterRoiOverlayPainter(
+                roiRect: roiRect,
+                borderColor: palette.secondaryFixed,
+                opacity: controller.bracketOpacity.value,
+                numDrums: 6,
               ),
             ),
           ),
           AnimatedBuilder(
-            animation: _bracketOpacity,
-            builder: (context, child) => Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.large),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: AppColorPalette.of(
-                        context,
-                      ).secondaryFixed.withValues(alpha: _bracketOpacity.value),
-                      width: 2,
-                    ),
-                    borderRadius: const BorderRadius.all(AppShapeTokens.large),
-                  ),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: _corner(true, true, _bracketOpacity.value),
-                      ),
-                      Positioned(
-                        top: 8,
-                        left: 8,
-                        child: _corner(true, false, _bracketOpacity.value),
-                      ),
-                      Positioned(
-                        bottom: 8,
-                        right: 8,
-                        child: _corner(false, true, _bracketOpacity.value),
-                      ),
-                      Positioned(
-                        bottom: 8,
-                        left: 8,
-                        child: _corner(false, false, _bracketOpacity.value),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          AnimatedBuilder(
-            animation: _scanPosition,
+            animation: controller.scanPosition,
             builder: (context, child) => Positioned(
-              top: 18 + (constraints.maxHeight - 36) * _scanPosition.value,
-              left: AppSpacing.large,
-              right: AppSpacing.large,
+              top: roiRect.top + 4 + (roiRect.height - 8) * controller.scanPosition.value,
+              left: roiRect.left + 8,
+              right: constraints.maxWidth - roiRect.right + 8,
               child: Container(
                 height: 2,
                 decoration: BoxDecoration(
@@ -239,23 +174,34 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
               ),
             ),
           ),
-          Center(child: _detectedReading()),
           Positioned(
-            bottom: AppSpacing.small + AppSpacing.micro,
+            top: AppSpacing.small,
+            left: AppSpacing.medium,
             right: AppSpacing.medium,
-            child: _flashButton(),
+            child: Center(child: _detectedReading(context, controller)),
           ),
           Positioned(
             bottom: AppSpacing.small + AppSpacing.micro,
-            left: AppSpacing.medium,
-            child: _retakeButton(),
+            left: AppSpacing.small,
+            right: AppSpacing.small,
+            child: Row(
+              children: [
+                Expanded(child: _retakeButton(context, controller)),
+                if (onGalleryPressed != null) ...[
+                  const SizedBox(width: AppSpacing.micro),
+                  Expanded(child: _galleryButton(context)),
+                ],
+                const SizedBox(width: AppSpacing.micro),
+                Expanded(child: _flashButton(context, controller)),
+              ],
+            ),
           ),
         ],
       );
     },
   );
 
-  Widget _detectedReading() => DecoratedBox(
+  Widget _detectedReading(BuildContext context, ReadingScannerController controller) => DecoratedBox(
     decoration: BoxDecoration(
       color: Theme.of(context).brightness == Brightness.dark
           ? AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.94)
@@ -290,7 +236,7 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
               ),
               const SizedBox(width: AppSpacing.micro),
               Text(
-                widget.l10n.readingsDetectedMeterScreen,
+                l10n.readingsDetectedMeterScreen,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
                   color: AppColorPalette.of(context).secondaryFixed,
                   fontWeight: FontWeight.w600,
@@ -306,7 +252,7 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (var index = 0; index < widget.readingDigits.length; index++) ...[
+                  for (var index = 0; index < readingDigits.length; index++) ...[
                     if (index > 0) const SizedBox(width: AppSpacing.micro),
                     DecoratedBox(
                       decoration: BoxDecoration(
@@ -326,7 +272,7 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
                           vertical: AppSpacing.micro,
                         ),
                         child: Text(
-                          widget.readingDigits[index],
+                          readingDigits[index],
                           style: AppTypography.textTheme.headlineLarge?.copyWith(
                             color: AppColorPalette.of(context).secondaryFixed,
                             fontWeight: FontWeight.w700,
@@ -337,7 +283,7 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
                   ],
                   const SizedBox(width: AppSpacing.micro),
                   Text(
-                    widget.readingFraction,
+                    readingFraction,
                     style: AppTypography.textTheme.bodyMedium?.copyWith(
                       color: AppColorPalette.of(context).secondaryFixedDim,
                       fontWeight: FontWeight.w600,
@@ -352,14 +298,17 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
     ),
   );
 
-  Widget _flashButton() => AppButton(
+  Widget _flashButton(BuildContext context, ReadingScannerController controller) => AppButton(
     variant: AppButtonVariant.outlined,
-    onPressed: widget.onFlashPressed,
-    leadingIcon: Icon(Icons.flash_on, size: 16),
+    onPressed: () {
+      controller.toggleTorch();
+      onFlashPressed();
+    },
+    leadingIcon: const Icon(Icons.flash_on, size: 15),
     preserveCustomBackground: true,
     style: OutlinedButton.styleFrom(
       minimumSize: const Size(0, 34),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small + AppSpacing.micro),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small),
       foregroundColor: Theme.of(context).brightness == Brightness.dark
           ? AppColorPalette.of(context).onSurface
           : AppColorPalette.of(context).surfaceVariant,
@@ -372,57 +321,146 @@ class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder>
       ),
       textStyle: AppTypography.textTheme.labelSmall,
     ),
-    child: Text(widget.l10n.readingsFlash),
+    child: Flexible(
+      child: Text(
+        l10n.readingsFlash,
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+      ),
+    ),
   );
 
-  Widget _retakeButton() => AppButton(
-    onPressed: widget.onRetakePressed,
-    leadingIcon: Icon(Icons.refresh, size: 16),
-    style: FilledButton.styleFrom(
+  Widget _retakeButton(BuildContext context, ReadingScannerController controller) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    return AppButton(
+      onPressed: isProcessing ? null : onRetakePressed,
+      leadingIcon: const Icon(Icons.photo_camera_outlined, size: 15),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 34),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small),
+        backgroundColor: AppColorPalette.of(context).secondary,
+        foregroundColor: AppColorPalette.of(context).onSecondary,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(AppShapeTokens.pill),
+        ),
+        textStyle: AppTypography.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      child: Flexible(
+        child: Text(
+          isArabic ? 'مسح' : 'Scan',
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
+
+  Widget _galleryButton(BuildContext context) => AppButton(
+    variant: AppButtonVariant.outlined,
+    onPressed: isProcessing ? null : onGalleryPressed,
+    leadingIcon: const Icon(Icons.photo_library_outlined, size: 15),
+    preserveCustomBackground: true,
+    style: OutlinedButton.styleFrom(
       minimumSize: const Size(0, 34),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small + AppSpacing.micro),
-      backgroundColor: AppColorPalette.of(context).secondary,
-      foregroundColor: AppColorPalette.of(context).onSecondary,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small),
+      foregroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColorPalette.of(context).onSurface
+          : AppColorPalette.of(context).surfaceVariant,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.9)
+          : AppColorPalette.of(context).inverseSurface.withValues(alpha: 0.8),
+      side: BorderSide(color: AppColorPalette.of(context).outlineVariant.withValues(alpha: 0.3)),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(AppShapeTokens.pill),
       ),
-      textStyle: AppTypography.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600),
+      textStyle: AppTypography.textTheme.labelSmall,
     ),
-    child: Text(widget.l10n.readingsRetake),
-  );
-
-  Widget _corner(bool top, bool right, double opacity) => SizedBox(
-    width: 16,
-    height: 16,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          top: top
-              ? BorderSide(
-                  color: AppColorPalette.of(context).secondaryFixed.withValues(alpha: opacity),
-                  width: 2,
-                )
-              : BorderSide.none,
-          bottom: top
-              ? BorderSide.none
-              : BorderSide(
-                  color: AppColorPalette.of(context).secondaryFixed.withValues(alpha: opacity),
-                  width: 2,
-                ),
-          right: right
-              ? BorderSide(
-                  color: AppColorPalette.of(context).secondaryFixed.withValues(alpha: opacity),
-                  width: 2,
-                )
-              : BorderSide.none,
-          left: right
-              ? BorderSide.none
-              : BorderSide(
-                  color: AppColorPalette.of(context).secondaryFixed.withValues(alpha: opacity),
-                  width: 2,
-                ),
-        ),
+    child: Flexible(
+      child: Text(
+        Localizations.localeOf(context).languageCode == 'ar' ? 'المعرض' : 'Gallery',
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
       ),
     ),
   );
+
+}
+
+/// Renders a darkened scrim outside the 4.5:1 meter ROI box, corner brackets,
+/// and 6 vertical mechanical drum slot guides.
+class _MeterRoiOverlayPainter extends CustomPainter {
+  const _MeterRoiOverlayPainter({
+    required this.roiRect,
+    required this.borderColor,
+    required this.opacity,
+    this.numDrums = 6,
+  });
+
+  final Rect roiRect;
+  final Color borderColor;
+  final double opacity;
+  final int numDrums;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final backgroundPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.55)
+      ..style = PaintingStyle.fill;
+
+    final backgroundPath = Path()
+      ..addRect(Rect.fromLTWH(0, 0, size.width, size.height))
+      ..addRRect(RRect.fromRectAndRadius(roiRect, const Radius.circular(8)))
+      ..fillType = PathFillType.evenOdd;
+
+    canvas.drawPath(backgroundPath, backgroundPaint);
+
+    final borderPaint = Paint()
+      ..color = borderColor.withValues(alpha: opacity)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(roiRect, const Radius.circular(8)),
+      borderPaint,
+    );
+
+    final cornerPaint = Paint()
+      ..color = borderColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.2
+      ..strokeCap = StrokeCap.round;
+
+    final cornerLen = roiRect.height * 0.28;
+    canvas.drawLine(Offset(roiRect.left, roiRect.top + cornerLen), Offset(roiRect.left, roiRect.top), cornerPaint);
+    canvas.drawLine(Offset(roiRect.left, roiRect.top), Offset(roiRect.left + cornerLen, roiRect.top), cornerPaint);
+    canvas.drawLine(Offset(roiRect.right - cornerLen, roiRect.top), Offset(roiRect.right, roiRect.top), cornerPaint);
+    canvas.drawLine(Offset(roiRect.right, roiRect.top), Offset(roiRect.right, roiRect.top + cornerLen), cornerPaint);
+    canvas.drawLine(Offset(roiRect.left, roiRect.bottom - cornerLen), Offset(roiRect.left, roiRect.bottom), cornerPaint);
+    canvas.drawLine(Offset(roiRect.left, roiRect.bottom), Offset(roiRect.left + cornerLen, roiRect.bottom), cornerPaint);
+    canvas.drawLine(Offset(roiRect.right - cornerLen, roiRect.bottom), Offset(roiRect.right, roiRect.bottom), cornerPaint);
+    canvas.drawLine(Offset(roiRect.right, roiRect.bottom), Offset(roiRect.right, roiRect.bottom - cornerLen), cornerPaint);
+
+    final drumWidth = roiRect.width / numDrums;
+    final tickLen = roiRect.height * 0.20;
+    final slotPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    for (var i = 1; i < numDrums; i++) {
+      final x = roiRect.left + i * drumWidth;
+      canvas.drawLine(Offset(x, roiRect.top), Offset(x, roiRect.top + tickLen), slotPaint);
+      canvas.drawLine(Offset(x, roiRect.bottom - tickLen), Offset(x, roiRect.bottom), slotPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _MeterRoiOverlayPainter oldDelegate) =>
+      oldDelegate.roiRect != roiRect ||
+      oldDelegate.borderColor != borderColor ||
+      oldDelegate.opacity != opacity ||
+      oldDelegate.numDrums != numDrums;
 }

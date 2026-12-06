@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/widgets/navigation/app_bottom_navigation_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../analytics_providers.dart';
 import '../domain/entities/analytics_summary.dart';
+import 'controllers/analytics_controller.dart';
 import 'widgets/analytics_appliance_distribution.dart';
 import 'widgets/analytics_appliance_list.dart';
 import 'widgets/analytics_consumption_chart.dart';
@@ -18,13 +18,16 @@ import 'widgets/analytics_title_period.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
-class AnalyticsScreen extends ConsumerWidget {
+class AnalyticsScreen extends StatelessWidget {
   const AnalyticsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    if (!Get.isRegistered<AnalyticsController>()) {
+      AnalyticsBinding().dependencies();
+    }
+    final controller = Get.find<AnalyticsController>();
     final l10n = AppLocalizations.of(context)!;
-    final dashboard = ref.watch(analyticsDashboardDataProvider);
 
     return Scaffold(
       key: const ValueKey('analytics-screen'),
@@ -38,34 +41,38 @@ class AnalyticsScreen extends ConsumerWidget {
               children: [
                 AnalyticsHeader(l10n: l10n),
                 Expanded(
-                  child: dashboard.when(
-                    loading: () => Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircularProgressIndicator(),
-                          const SizedBox(height: AppSpacing.small),
-                          Text(l10n.loading),
-                        ],
-                      ),
-                    ),
-                    error: (_, _) => Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(l10n.analyticsLoadError),
-                          const SizedBox(height: AppSpacing.small),
-                          TextButton.icon(
-                            onPressed: () => ref.invalidate(
-                              analyticsDashboardDataProvider,
+                  child: Obx(() {
+                    if (controller.isLoading.value) {
+                      return Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const CircularProgressIndicator(),
+                            const SizedBox(height: AppSpacing.small),
+                            Text(l10n.loading),
+                          ],
+                        ),
+                      );
+                    }
+                    final data = controller.dashboardData.value;
+                    if (controller.hasError.value || data == null) {
+                      return Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(l10n.analyticsLoadError),
+                            const SizedBox(height: AppSpacing.small),
+                            TextButton.icon(
+                              onPressed: controller.loadDashboardData,
+                              icon: const Icon(Icons.refresh),
+                              label: Text(l10n.retry),
                             ),
-                            icon: Icon(Icons.refresh),
-                            label: Text(l10n.retry),
-                          ),
-                        ],
-                      ),
-                    ),
-                    data: (data) => LayoutBuilder(
+                          ],
+                        ),
+                      );
+                    }
+
+                    return LayoutBuilder(
                       builder: (context, constraints) {
                         final horizontalPadding = constraints.maxWidth < 360
                             ? AppSpacing.mobileGutter
@@ -146,8 +153,8 @@ class AnalyticsScreen extends ConsumerWidget {
                           ),
                         );
                       },
-                    ),
-                  ),
+                    );
+                  }),
                 ),
               ],
             ),
@@ -158,44 +165,7 @@ class AnalyticsScreen extends ConsumerWidget {
         heightFactor: 1,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 448),
-          child: AppBottomNavigationBar(
-            currentIndex: 2,
-            destinations: [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: l10n.homeNavHome,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.speed),
-                label: l10n.homeNavReadings,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.analytics),
-                selectedIcon: Icon(Icons.analytics),
-                label: l10n.homeNavAnalytics,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.kitchen_outlined),
-                label: l10n.homeNavAppliances,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                label: l10n.homeNavSettings,
-              ),
-            ],
-            onDestinationSelected: (index) {
-              if (index == 0) {
-                context.go('/main-home');
-              } else if (index == 1) {
-                context.go('/reading-history');
-              } else if (index == 3) {
-                context.go('/appliances');
-              } else if (index == 4) {
-                context.go('/settings');
-              }
-            },
-          ),
+          child: AppBottomNavigationBar.primary(context, currentIndex: 0),
         ),
       ),
     );

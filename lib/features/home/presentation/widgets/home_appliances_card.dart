@@ -1,25 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/home_dashboard_demo_data.dart';
+import '../controllers/home_dashboard_controller.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class HomeAppliancesCard extends StatelessWidget {
-  const HomeAppliancesCard({required this.l10n, super.key});
+  const HomeAppliancesCard({required this.l10n, this.onTap, super.key});
 
   final AppLocalizations l10n;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => AppSurfaceCard(
-    key: const ValueKey('home-appliances-card'),
-    padding: const EdgeInsets.all(AppSpacing.medium),
-    borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
-    child: Column(
+  Widget build(BuildContext context) {
+    final card = AppSurfaceCard(
+      key: const ValueKey('home-appliances-card'),
+      padding: const EdgeInsets.all(AppSpacing.medium),
+      borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
@@ -43,39 +46,72 @@ class HomeAppliancesCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.small),
-        _applianceRow(
-          context,
-          icon: Icons.ac_unit,
-          name: l10n.homeAirConditioner,
-          usage: l10n.homeAirConditionerUsage,
-          metric: HomeDashboardDemoData.applianceMetrics[0],
-        ),
-        const SizedBox(height: AppSpacing.small),
-        _applianceRow(
-          context,
-          icon: Icons.kitchen_outlined,
-          name: l10n.homeRefrigerator,
-          usage: l10n.homeRefrigeratorUsage,
-          metric: HomeDashboardDemoData.applianceMetrics[1],
-        ),
-        const SizedBox(height: AppSpacing.small),
-        _applianceRow(
-          context,
-          icon: Icons.water_drop_outlined,
-          name: l10n.homeWaterHeater,
-          usage: l10n.homeWaterHeaterUsage,
-          metric: HomeDashboardDemoData.applianceMetrics[2],
-        ),
+        Obx(() {
+          final dash = Get.isRegistered<HomeDashboardController>()
+              ? Get.find<HomeDashboardController>()
+              : Get.put(HomeDashboardController());
+          final items = dash.topAppliances;
+          if (items.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.medium),
+              child: Text(
+                Localizations.localeOf(context).languageCode == 'ar'
+                    ? 'لا توجد أجهزة مضافة بعد. اضغط لإضافة جهازك الأول'
+                    : 'No appliances added yet. Tap to add your first appliance',
+                textAlign: TextAlign.center,
+                style: AppTypography.textTheme.bodyMedium?.copyWith(
+                  color: AppColorPalette.of(context).onSurfaceVariant,
+                ),
+              ),
+            );
+          }
+          return Column(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) const SizedBox(height: AppSpacing.small),
+                _applianceRow(
+                  context,
+                  icon: _iconForCategory(items[i].category),
+                  name: items[i].name,
+                  usage: '${items[i].hoursPerDay.toStringAsFixed(1)} hrs/day',
+                  share: items[i].sharePercent,
+                  energyKwh: items[i].energyKwh,
+                ),
+              ],
+            ],
+          );
+        }),
       ],
     ),
-  );
+    );
+    if (onTap == null) return card;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: card,
+      ),
+    );
+  }
+
+  IconData _iconForCategory(String category) => switch (category) {
+    'cooling' => Icons.ac_unit,
+    'refrigeration' => Icons.kitchen_outlined,
+    'heating' => Icons.water_drop_outlined,
+    'lighting' => Icons.lightbulb_outline_rounded,
+    'entertainment' => Icons.tv_outlined,
+    'cooking' => Icons.microwave_outlined,
+    _ => Icons.electrical_services_outlined,
+  };
 
   Widget _applianceRow(
     BuildContext context, {
     required IconData icon,
     required String name,
     required String usage,
-    required HomeApplianceDemoMetric metric,
+    required String share,
+    required String energyKwh,
   }) => Container(
     padding: const EdgeInsets.all(AppSpacing.small),
     decoration: BoxDecoration(
@@ -123,14 +159,14 @@ class HomeAppliancesCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              metric.share,
+              share,
               style: AppTypography.textTheme.titleLarge?.copyWith(
                 color: AppColorPalette.of(context).primary,
                 fontWeight: FontWeight.w700,
               ),
             ),
             Text(
-              '${metric.energyKwh} ${l10n.homeEnergyUnit}',
+              '$energyKwh ${l10n.homeEnergyUnit}',
               textAlign: TextAlign.end,
               style: AppTypography.textTheme.labelSmall?.copyWith(
                 color: Theme.of(context).brightness == Brightness.dark

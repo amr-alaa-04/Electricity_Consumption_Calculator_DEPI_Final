@@ -98,44 +98,6 @@ class SettingsProfileCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.small),
-            Tooltip(
-              message: l10n.settingsEditProfile,
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColorPalette.of(context).surfaceContainer,
-                  borderRadius: BorderRadius.circular(AppShapeTokens.medium.x),
-                ),
-                child: Icon(Icons.edit_note, color: AppColorPalette.of(context).primary),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.medium),
-        Divider(
-          height: 1,
-          color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
-        ),
-        const SizedBox(height: AppSpacing.small),
-        Row(
-          children: [
-            Expanded(
-              child: _QuickInfoTile(
-                icon: Icons.electric_meter_outlined,
-                label: l10n.settingsDefaultMeterLabel,
-                value: l10n.settingsDefaultMeterName,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.small),
-            Expanded(
-              child: _QuickInfoTile(
-                icon: Icons.payments_outlined,
-                label: l10n.settingsBillingSystemLabel,
-                value: l10n.settingsBillingSystemValue,
-              ),
-            ),
           ],
         ),
       ],
@@ -185,59 +147,6 @@ class _Avatar extends StatelessWidget {
                 width: 2,
               ),
             ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _QuickInfoTile extends StatelessWidget {
-  const _QuickInfoTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 64),
-    padding: const EdgeInsets.all(10),
-    decoration: BoxDecoration(
-      color: AppColorPalette.of(context).surfaceContainerLow.withValues(alpha: 0.7),
-      borderRadius: BorderRadius.circular(AppShapeTokens.medium.x),
-    ),
-    child: Row(
-      children: [
-        Icon(icon, color: AppColorPalette.of(context).primary, size: 20),
-        const SizedBox(width: AppSpacing.small),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColorPalette.of(context).onSurfaceVariant,
-                ),
-              ),
-              Text(
-                value,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.textTheme.labelMedium?.copyWith(
-                  color: AppColorPalette.of(context).primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
           ),
         ),
       ],

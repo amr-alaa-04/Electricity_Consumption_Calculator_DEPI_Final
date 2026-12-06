@@ -29,7 +29,7 @@ class HomeHeader extends StatelessWidget {
           iconSize: 24,
           backgroundColor: AppColorPalette.of(context).primary,
           iconColor: AppColorPalette.of(context).onPrimary,
-          borderRadius: BorderRadius.all(AppShapeTokens.medium),
+          borderRadius: const BorderRadius.all(AppShapeTokens.medium),
         ),
         const SizedBox(width: AppSpacing.small),
         Expanded(
@@ -56,7 +56,7 @@ class HomeHeader extends StatelessWidget {
         ),
         AppIconButton(
           key: const ValueKey('home-notifications'),
-          icon: Icon(Icons.notifications_none),
+          icon: const Icon(Icons.notifications_none),
           tooltip: l10n.homeNotifications,
           onPressed: onNotificationsPressed,
           foregroundColor: AppColorPalette.of(context).primary,

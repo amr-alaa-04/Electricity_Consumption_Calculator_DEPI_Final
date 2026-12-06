@@ -3,8 +3,10 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:get/get.dart';
 
 import 'app/app.dart';
+import 'core/database/app_database.dart';
 import 'core/logging/app_logger.dart';
 export 'app/app.dart' show MyApp;
 
@@ -25,8 +27,10 @@ void main() {
   };
 
   runZonedGuarded(
-    () {
+    () async {
       WidgetsFlutterBinding.ensureInitialized();
+      final db = await AppDatabase.openAndInitialize();
+      Get.put<AppDatabase>(db, permanent: true);
       runApp(const ProviderScope(child: MyApp()));
     },
     (error, stackTrace) {

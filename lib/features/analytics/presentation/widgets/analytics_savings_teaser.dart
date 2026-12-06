@@ -107,7 +107,7 @@ class AnalyticsSavingsTeaser extends StatelessWidget {
                   onPressed: onTrySimulatorPressed,
                   variant: AppButtonVariant.outlined,
                   expand: true,
-                  trailingIcon: Icon(Icons.arrow_forward, size: 18),
+                  trailingIcon: const Icon(Icons.arrow_forward, size: 18),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 52),
                     padding: const EdgeInsets.symmetric(

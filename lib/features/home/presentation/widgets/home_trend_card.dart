@@ -1,28 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
-import '../../data/home_dashboard_demo_data.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../controllers/home_dashboard_controller.dart';
+import '../controllers/home_trend_controller.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
-class HomeTrendCard extends StatefulWidget {
+class HomeTrendCard extends StatelessWidget {
   const HomeTrendCard({required this.l10n, super.key});
 
   final AppLocalizations l10n;
 
   @override
-  State<HomeTrendCard> createState() => _HomeTrendCardState();
-}
-
-class _HomeTrendCardState extends State<HomeTrendCard> {
-  int _selectedTrend = 0;
-
-  @override
   Widget build(BuildContext context) {
-    final l10n = widget.l10n;
+    if (!Get.isRegistered<HomeTrendController>()) {
+      HomeTrendBinding().dependencies();
+    }
+    final controller = Get.find<HomeTrendController>();
+
     return AppSurfaceCard(
       key: const ValueKey('home-trend-card'),
       padding: const EdgeInsets.all(AppSpacing.medium),
@@ -51,7 +50,7 @@ class _HomeTrendCardState extends State<HomeTrendCard> {
                   ),
                 ],
               );
-              final filters = _trendFilters(l10n);
+              final filters = _trendFilters(context, controller, l10n);
               if (constraints.maxWidth < 360) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,13 +71,17 @@ class _HomeTrendCardState extends State<HomeTrendCard> {
             },
           ),
           const SizedBox(height: AppSpacing.medium),
-          _chart(l10n),
+          RepaintBoundary(child: _chart(context, l10n)),
         ],
       ),
     );
   }
 
-  Widget _trendFilters(AppLocalizations l10n) => Container(
+  Widget _trendFilters(
+    BuildContext context,
+    HomeTrendController controller,
+    AppLocalizations l10n,
+  ) => Container(
     padding: const EdgeInsets.all(AppSpacing.micro),
     decoration: BoxDecoration(
       color: AppColorPalette.of(context).surfaceContainerHigh,
@@ -87,18 +90,23 @@ class _HomeTrendCardState extends State<HomeTrendCard> {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _trendFilter(0, l10n.homeDaily),
-        _trendFilter(1, l10n.homeWeekly),
-        _trendFilter(2, l10n.homeMonthly),
+        _trendFilter(context, controller, 0, l10n.homeDaily),
+        _trendFilter(context, controller, 1, l10n.homeWeekly),
+        _trendFilter(context, controller, 2, l10n.homeMonthly),
       ],
     ),
   );
 
-  Widget _trendFilter(int index, String label) {
-    final selected = _selectedTrend == index;
+  Widget _trendFilter(
+    BuildContext context,
+    HomeTrendController controller,
+    int index,
+    String label,
+  ) => Obx(() {
+    final selected = controller.selectedTrend.value == index;
     return TextButton(
       key: ValueKey('home-trend-filter-$index'),
-      onPressed: () => setState(() => _selectedTrend = index),
+      onPressed: () => controller.selectTrend(index),
       style: TextButton.styleFrom(
         minimumSize: const Size(0, 38),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.micro),
@@ -117,10 +125,29 @@ class _HomeTrendCardState extends State<HomeTrendCard> {
       ),
       child: Text(label),
     );
-  }
+  });
 
-  Widget _chart(AppLocalizations l10n) {
-    final points = HomeDashboardDemoData.trendPoints;
+  Widget _chart(BuildContext context, AppLocalizations l10n) {
+    final dash = Get.isRegistered<HomeDashboardController>()
+        ? Get.find<HomeDashboardController>()
+        : Get.put(HomeDashboardController());
+    return Obx(() {
+      final points = dash.trendPoints;
+      if (points.isEmpty) {
+        return SizedBox(
+          height: 96,
+          child: Center(
+            child: Text(
+              Localizations.localeOf(context).languageCode == 'ar'
+                  ? 'لا توجد قراءات استهلاك بعد'
+                  : 'No consumption data yet',
+              style: AppTypography.textTheme.bodyMedium?.copyWith(
+                color: AppColorPalette.of(context).onSurfaceVariant,
+              ),
+            ),
+          ),
+        );
+      }
     final days = [
       l10n.homeSaturday,
       l10n.homeSunday,
@@ -201,5 +228,6 @@ class _HomeTrendCardState extends State<HomeTrendCard> {
         ],
       ),
     );
+    });
   }
 }

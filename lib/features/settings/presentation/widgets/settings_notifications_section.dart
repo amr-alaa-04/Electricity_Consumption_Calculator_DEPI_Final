@@ -18,6 +18,9 @@ class SettingsNotificationsSection extends StatelessWidget {
     required this.onBudgetAlertsChanged,
     required this.onReadingReminderChanged,
     required this.onTariffAlertsChanged,
+    this.isDigitalPrepaid = false,
+    this.keepLast6MonthsOnly = true,
+    this.onKeepLast6MonthsChanged,
     super.key,
   });
 
@@ -28,6 +31,9 @@ class SettingsNotificationsSection extends StatelessWidget {
   final ValueChanged<bool> onBudgetAlertsChanged;
   final ValueChanged<bool> onReadingReminderChanged;
   final ValueChanged<bool> onTariffAlertsChanged;
+  final bool isDigitalPrepaid;
+  final bool keepLast6MonthsOnly;
+  final ValueChanged<bool>? onKeepLast6MonthsChanged;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -53,17 +59,19 @@ class SettingsNotificationsSection extends StatelessWidget {
               value: budgetAlertsEnabled,
               onChanged: onBudgetAlertsChanged,
             ),
-            Divider(
-              height: 1,
-              color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
-            ),
-            _NotificationRow(
-              icon: Icons.event_note_outlined,
-              title: l10n.settingsReadingReminderTitle,
-              description: l10n.settingsReadingReminderDescription,
-              value: readingReminderEnabled,
-              onChanged: onReadingReminderChanged,
-            ),
+            if (!isDigitalPrepaid) ...[
+              Divider(
+                height: 1,
+                color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
+              ),
+              _NotificationRow(
+                icon: Icons.event_note_outlined,
+                title: l10n.settingsReadingReminderTitle,
+                description: l10n.settingsReadingReminderDescription,
+                value: readingReminderEnabled,
+                onChanged: onReadingReminderChanged,
+              ),
+            ],
             Divider(
               height: 1,
               color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
@@ -75,6 +83,23 @@ class SettingsNotificationsSection extends StatelessWidget {
               value: tariffAlertsEnabled,
               onChanged: onTariffAlertsChanged,
             ),
+            if (!isDigitalPrepaid && onKeepLast6MonthsChanged != null) ...[
+              Divider(
+                height: 1,
+                color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
+              ),
+              _NotificationRow(
+                icon: Icons.auto_delete_outlined,
+                title: Localizations.localeOf(context).languageCode == 'ar'
+                    ? 'الاحتفاظ بقراءات آخر 6 أشهر فقط'
+                    : 'Keep only last 6 months of readings',
+                description: Localizations.localeOf(context).languageCode == 'ar'
+                    ? 'حذف القراءات الأقدم من 180 يوماً تلقائياً لتوفير المساحة'
+                    : 'Automatically delete readings older than 180 days',
+                value: keepLast6MonthsOnly,
+                onChanged: onKeepLast6MonthsChanged!,
+              ),
+            ],
           ],
         ),
       ),

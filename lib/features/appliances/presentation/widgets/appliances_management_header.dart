@@ -66,7 +66,7 @@ class AppliancesManagementHeader extends StatelessWidget {
         AppButton(
           key: const ValueKey('appliances-header-add'),
           onPressed: onAddPressed,
-          leadingIcon: Icon(Icons.add, size: 18),
+          leadingIcon: const Icon(Icons.add, size: 18),
           style: FilledButton.styleFrom(
             minimumSize: const Size(0, 40),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.small),

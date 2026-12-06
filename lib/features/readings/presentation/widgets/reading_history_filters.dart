@@ -48,7 +48,7 @@ class ReadingHistoryFilters extends StatelessWidget {
           TextButton.icon(
             key: const ValueKey('reading-history-customize'),
             onPressed: onCustomizePressed,
-            icon: Icon(Icons.tune, size: 18),
+            icon: const Icon(Icons.tune, size: 18),
             label: Text(l10n.readingHistoryCustomize),
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).brightness == Brightness.dark

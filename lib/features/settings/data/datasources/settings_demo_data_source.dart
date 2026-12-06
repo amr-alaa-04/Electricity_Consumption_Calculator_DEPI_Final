@@ -9,7 +9,7 @@ class SettingsDemoDataSource {
     profileName: 'أحمد مصطفى',
     profileEmail: 'ahmed.m@example.com',
     isProfileVerified: true,
-    defaultMeterNumber: '389201',
+    defaultMeterNumber: '',
     isDefaultMeterActive: true,
     tariffEffectivePeriod: '2023/2024',
     activeTariffTier: 4,

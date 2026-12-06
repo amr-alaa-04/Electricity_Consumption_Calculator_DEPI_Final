@@ -10,80 +10,73 @@ import 'reading_history_entry_details.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
-class ReadingHistoryEntryCard extends StatefulWidget {
+class ReadingHistoryEntryCard extends StatelessWidget {
   const ReadingHistoryEntryCard({
     required this.record,
     required this.l10n,
     required this.onEditPressed,
     required this.onDeletePressed,
     this.isLatest = false,
+    this.detailsExpanded = false,
+    this.onToggleDetails,
     super.key,
   });
 
   final ReadingRecord record;
   final AppLocalizations l10n;
   final bool isLatest;
+  final bool detailsExpanded;
+  final VoidCallback? onToggleDetails;
   final VoidCallback onEditPressed;
   final VoidCallback onDeletePressed;
 
   @override
-  State<ReadingHistoryEntryCard> createState() => _ReadingHistoryEntryCardState();
-}
-
-class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
-  bool _detailsExpanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final record = widget.record;
-
-    return AppSurfaceCard(
-      padding: EdgeInsets.zero,
-      child: ClipRRect(
-        borderRadius: const BorderRadius.all(AppShapeTokens.large),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (widget.isLatest)
-              SizedBox(
-                height: 4,
-                child: ColoredBox(color: AppColorPalette.of(context).secondary),
-              ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.medium),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildHeader(context, record),
-                  const SizedBox(height: AppSpacing.small),
-                  _buildMetrics(record),
-                  const SizedBox(height: AppSpacing.small),
-                  _buildCostAndTier(record),
-                  const SizedBox(height: AppSpacing.small),
-                  _buildActions(),
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeInOut,
-                    alignment: Alignment.topCenter,
-                    child: _detailsExpanded
-                        ? Padding(
-                            padding: const EdgeInsets.only(top: AppSpacing.small),
-                            child: ReadingHistoryEntryDetails(
-                              record: record,
-                              l10n: widget.l10n,
-                              formattedPreviousReading: _formatNumber(record.previousReading),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ),
+  Widget build(BuildContext context) => AppSurfaceCard(
+    padding: EdgeInsets.zero,
+    child: ClipRRect(
+      borderRadius: const BorderRadius.all(AppShapeTokens.large),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (isLatest)
+            SizedBox(
+              height: 4,
+              child: ColoredBox(color: AppColorPalette.of(context).secondary),
             ),
-          ],
-        ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.medium),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildHeader(context, record),
+                const SizedBox(height: AppSpacing.small),
+                _buildMetrics(context, record),
+                const SizedBox(height: AppSpacing.small),
+                _buildCostAndTier(context, record),
+                const SizedBox(height: AppSpacing.small),
+                _buildActions(context),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeInOut,
+                  alignment: Alignment.topCenter,
+                  child: detailsExpanded
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.small),
+                          child: ReadingHistoryEntryDetails(
+                            record: record,
+                            l10n: l10n,
+                            formattedPreviousReading: _formatNumber(record.previousReading),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 
   Widget _buildHeader(BuildContext context, ReadingRecord record) {
     final date = MaterialLocalizations.of(context).formatMediumDate(
@@ -104,7 +97,7 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            if (widget.isLatest)
+            if (isLatest)
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.small,
@@ -112,10 +105,10 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
                 ),
                 decoration: BoxDecoration(
                   color: AppColorPalette.of(context).secondaryFixed,
-                  borderRadius: BorderRadius.all(AppShapeTokens.pill),
+                  borderRadius: const BorderRadius.all(AppShapeTokens.pill),
                 ),
                 child: Text(
-                  widget.l10n.readingHistoryLatestBadge,
+                  l10n.readingHistoryLatestBadge,
                   style: AppTypography.textTheme.labelSmall?.copyWith(
                     color: AppColorPalette.of(context).onSecondaryFixed,
                     fontWeight: FontWeight.w600,
@@ -126,7 +119,7 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
         ),
         const SizedBox(height: AppSpacing.micro),
         Text(
-          widget.l10n.readingHistoryCycleTemplate(record.billingCycle),
+          l10n.readingHistoryCycleTemplate(record.billingCycle),
           style: AppTypography.textTheme.labelSmall?.copyWith(
             color: AppColorPalette.of(context).onSurfaceVariant,
           ),
@@ -135,7 +128,7 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
     );
     final methodBadge = _MethodBadge(
       inputMethod: record.inputMethod,
-      l10n: widget.l10n,
+      l10n: l10n,
     );
 
     return LayoutBuilder(
@@ -164,9 +157,8 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
     );
   }
 
-  Widget _buildMetrics(ReadingRecord record) {
-    final l10n = widget.l10n;
-    final consumptionLabel = widget.isLatest
+  Widget _buildMetrics(BuildContext context, ReadingRecord record) {
+    final consumptionLabel = isLatest
         ? l10n.readingHistoryNetMonthlyConsumptionLabel
         : l10n.readingHistoryConsumptionDifferenceLabel;
 
@@ -174,7 +166,7 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
       padding: const EdgeInsets.all(AppSpacing.small),
       decoration: BoxDecoration(
         color: AppColorPalette.of(context).surfaceContainerLow,
-        borderRadius: BorderRadius.all(AppShapeTokens.medium),
+        borderRadius: const BorderRadius.all(AppShapeTokens.medium),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,14 +193,14 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
     );
   }
 
-  Widget _buildCostAndTier(ReadingRecord record) {
+  Widget _buildCostAndTier(BuildContext context, ReadingRecord record) {
     final tierLabel = switch (record.tariffTier) {
-      1 => widget.l10n.billBreakdownTierOne,
-      2 => widget.l10n.billBreakdownTierTwo,
-      3 => widget.l10n.billBreakdownTierThree,
-      4 => widget.l10n.billBreakdownTierFour,
-      5 => widget.l10n.billBreakdownTierFive,
-      _ => widget.l10n.readingHistoryTierTemplate(record.tariffTier),
+      1 => l10n.billBreakdownTierOne,
+      2 => l10n.billBreakdownTierTwo,
+      3 => l10n.billBreakdownTierThree,
+      4 => l10n.billBreakdownTierFour,
+      5 => l10n.billBreakdownTierFive,
+      _ => l10n.readingHistoryTierTemplate(record.tariffTier),
     };
 
     return Wrap(
@@ -224,13 +216,13 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
           children: [
             Icon(Icons.payments_outlined, color: AppColorPalette.of(context).secondary, size: 20),
             Text(
-              widget.l10n.readingHistoryEstimatedCostLabel,
+              l10n.readingHistoryEstimatedCostLabel,
               style: AppTypography.textTheme.labelSmall?.copyWith(
                 color: AppColorPalette.of(context).onSurfaceVariant,
               ),
             ),
             Text(
-              '${record.estimatedBillCostEgp.toStringAsFixed(2)} ${widget.l10n.homeCurrency}',
+              '${record.estimatedBillCostEgp.toStringAsFixed(2)} ${l10n.homeCurrency}',
               style: AppTypography.textTheme.titleSmall?.copyWith(
                 color: AppColorPalette.of(context).onSurface,
                 fontWeight: FontWeight.w700,
@@ -245,7 +237,7 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
           ),
           decoration: BoxDecoration(
             color: AppColorPalette.of(context).surfaceContainer,
-            borderRadius: BorderRadius.all(AppShapeTokens.small),
+            borderRadius: const BorderRadius.all(AppShapeTokens.small),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -272,17 +264,17 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
     );
   }
 
-  Widget _buildActions() => Row(
+  Widget _buildActions(BuildContext context) => Row(
     children: [
       Expanded(
         child: TextButton.icon(
           key: const ValueKey('reading-history-details'),
-          onPressed: () => setState(() => _detailsExpanded = !_detailsExpanded),
-          icon: Icon(Icons.info_outline, size: 18),
+          onPressed: onToggleDetails,
+          icon: const Icon(Icons.info_outline, size: 18),
           label: Text(
-            _detailsExpanded
-                ? widget.l10n.readingHistoryHideDetails
-                : widget.l10n.readingHistoryShowDetails,
+            detailsExpanded
+                ? l10n.readingHistoryHideDetails
+                : l10n.readingHistoryShowDetails,
           ),
           style: TextButton.styleFrom(
             alignment: AlignmentDirectional.centerStart,
@@ -299,19 +291,19 @@ class _ReadingHistoryEntryCardState extends State<ReadingHistoryEntryCard> {
       ),
       AppIconButton(
         key: const ValueKey('reading-history-edit'),
-        icon: Icon(Icons.edit_outlined),
-        tooltip: widget.l10n.readingHistoryEditReading,
+        icon: const Icon(Icons.edit_outlined),
+        tooltip: l10n.readingHistoryEditReading,
         foregroundColor: AppColorPalette.of(context).onSurfaceVariant,
         iconSize: 20,
-        onPressed: widget.onEditPressed,
+        onPressed: onEditPressed,
       ),
       AppIconButton(
         key: const ValueKey('reading-history-delete'),
-        icon: Icon(Icons.delete_outline),
-        tooltip: widget.l10n.readingHistoryDeleteReading,
+        icon: const Icon(Icons.delete_outline),
+        tooltip: l10n.readingHistoryDeleteReading,
         foregroundColor: AppColorPalette.of(context).error,
         iconSize: 20,
-        onPressed: widget.onDeletePressed,
+        onPressed: onDeletePressed,
       ),
     ],
   );

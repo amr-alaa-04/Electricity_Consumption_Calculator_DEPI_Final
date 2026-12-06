@@ -4,8 +4,57 @@ import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../domain/entities/budget_status_scenario.dart';
+import '../controllers/budget_management_controller.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
+
+/// Segmented selector for OR budget utilization modes (Eco 80%, Balanced 95%, Full 100%).
+class BudgetOptimizationModeSelector extends StatelessWidget {
+  const BudgetOptimizationModeSelector({
+    required this.selectedMode,
+    required this.onSelected,
+    super.key,
+  });
+
+  final BudgetOptimizationMode selectedMode;
+  final ValueChanged<BudgetOptimizationMode> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    return DecoratedBox(
+      key: const ValueKey('budget-optimization-mode-selector'),
+      decoration: BoxDecoration(
+        color: AppColorPalette.of(context).surfaceContainerHigh,
+        borderRadius: const BorderRadius.all(AppShapeTokens.medium),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.micro),
+        child: Row(
+          children: [
+            for (final mode in BudgetOptimizationMode.values)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: _ScenarioOption(
+                    label: _labelFor(mode, isArabic),
+                    selected: mode == selectedMode,
+                    onTap: () => onSelected(mode),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _labelFor(BudgetOptimizationMode mode, bool isArabic) => switch (mode) {
+    BudgetOptimizationMode.eco => isArabic ? 'اقتصادي (80%)' : 'Eco (80%)',
+    BudgetOptimizationMode.balanced => isArabic ? 'متوازن (95%)' : 'Balanced (95%)',
+    BudgetOptimizationMode.full => isArabic ? 'كامل (100%)' : 'Full (100%)',
+  };
+}
 
 class BudgetScenarioSelector extends StatelessWidget {
   const BudgetScenarioSelector({

@@ -104,7 +104,7 @@ class BudgetSettingsSection extends StatelessWidget {
               key: const ValueKey('budget-settings-save'),
               onPressed: onSavePressed,
               expand: true,
-              leadingIcon: Icon(Icons.check_circle_outline, size: 20),
+              leadingIcon: const Icon(Icons.check_circle_outline, size: 20),
               child: Flexible(
                 child: Text(
                   l10n.budgetSettingsSaveButton,
@@ -161,7 +161,7 @@ class BudgetSettingsSection extends StatelessWidget {
         children: [
           AppIconButton(
             key: const ValueKey('budget-cap-decrement'),
-            icon: Icon(Icons.remove),
+            icon: const Icon(Icons.remove),
             tooltip: l10n.budgetDecreaseCap,
             backgroundColor: AppColorPalette.of(context).surfaceContainerHigh,
             foregroundColor: AppColorPalette.of(context).primary,
@@ -210,7 +210,7 @@ class BudgetSettingsSection extends StatelessWidget {
           const SizedBox(width: AppSpacing.small),
           AppIconButton(
             key: const ValueKey('budget-cap-increment'),
-            icon: Icon(Icons.add),
+            icon: const Icon(Icons.add),
             tooltip: l10n.budgetIncreaseCap,
             backgroundColor: AppColorPalette.of(context).surfaceContainerHigh,
             foregroundColor: AppColorPalette.of(context).primary,

@@ -18,7 +18,7 @@ class ReadingSafetyNotice extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.only(top: AppSpacing.micro - 2),
+          padding: const EdgeInsets.only(top: AppSpacing.micro - 2),
           child: Icon(Icons.info_outline, size: 16, color: AppColorPalette.of(context).secondary),
         ),
         const SizedBox(width: AppSpacing.small),

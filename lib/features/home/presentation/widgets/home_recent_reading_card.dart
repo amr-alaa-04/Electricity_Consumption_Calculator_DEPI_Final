@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import '../../data/home_dashboard_demo_data.dart';
+import '../controllers/home_dashboard_controller.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
@@ -49,15 +50,20 @@ class HomeRecentReadingCard extends StatelessWidget {
                           : AppColorPalette.of(context).outline,
                     ),
                   ),
-                  Text(
-                    '${HomeDashboardDemoData.meterReading} ${l10n.homeEnergyUnit}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.textTheme.headlineSmall?.copyWith(
-                      color: AppColorPalette.of(context).primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                  Obx(() {
+                    final dash = Get.isRegistered<HomeDashboardController>()
+                        ? Get.find<HomeDashboardController>()
+                        : Get.put(HomeDashboardController());
+                    return Text(
+                      '${dash.latestMeterReading.value} ${l10n.homeEnergyUnit}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.textTheme.headlineSmall?.copyWith(
+                        color: AppColorPalette.of(context).primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    );
+                  }),
                 ],
               ),
             ),

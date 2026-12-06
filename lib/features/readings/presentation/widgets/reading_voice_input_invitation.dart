@@ -29,7 +29,7 @@ class ReadingVoiceInputInvitation extends StatelessWidget {
     child: Row(
       children: [
         AppIconButton(
-          icon: Icon(Icons.mic),
+          icon: const Icon(Icons.mic),
           tooltip: l10n.readingsMethodVoice,
           onPressed: onPressed,
           backgroundColor: AppColorPalette.of(context).secondaryFixed,
