@@ -64,7 +64,7 @@ class AnalyticsHeader extends StatelessWidget {
               ),
               AppIconButton(
                 key: const ValueKey('analytics-notifications'),
-                icon: Icon(Icons.notifications_none),
+                icon: const Icon(Icons.notifications_none),
                 tooltip: l10n.homeNotifications,
                 onPressed: () {},
                 foregroundColor: AppColorPalette.of(context).onSurfaceVariant,

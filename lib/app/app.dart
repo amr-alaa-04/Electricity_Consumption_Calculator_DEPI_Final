@@ -27,6 +27,7 @@ class MyApp extends ConsumerWidget {
       '[THEME_DIAG] root MaterialApp themeMode=${selectedThemeMode.name} darkThemeSelected=${selectedThemeMode == ThemeMode.dark}',
     );
     return MaterialApp.router(
+      title: 'Joule',
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,

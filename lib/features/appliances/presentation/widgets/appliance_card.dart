@@ -16,12 +16,14 @@ class ApplianceCard extends StatelessWidget {
     required this.l10n,
     required this.appliance,
     required this.onEditPressed,
+    this.suggestedDailyHours,
     super.key,
   });
 
   final AppLocalizations l10n;
   final Appliance appliance;
   final VoidCallback onEditPressed;
+  final double? suggestedDailyHours;
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +95,60 @@ class ApplianceCard extends StatelessWidget {
               ),
             ],
           ),
+          if (suggestedDailyHours != null) ...[
+            const SizedBox(height: AppSpacing.small),
+            () {
+              final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+              final lower = appliance.name.toLowerCase();
+              final isLocked24x7 =
+                  (appliance.operatingHoursPerDay ?? 0) >= 23.0 ||
+                  appliance.category == ApplianceCategory.refrigeration ||
+                  lower.contains('refrigerator') ||
+                  lower.contains('freezer') ||
+                  lower.contains('router') ||
+                  lower.contains('wi-fi') ||
+                  lower.contains('wifi') ||
+                  lower.contains('ثلاجة') ||
+                  lower.contains('فريزر') ||
+                  lower.contains('راوتر');
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.small,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: palette.secondaryContainer.withValues(alpha: 0.45),
+                  borderRadius: const BorderRadius.all(AppShapeTokens.pill),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isLocked24x7 ? Icons.lock_outline : Icons.eco_outlined,
+                      size: 14,
+                      color: palette.secondary,
+                    ),
+                    const SizedBox(width: AppSpacing.micro),
+                    Flexible(
+                      child: Text(
+                        isLocked24x7
+                            ? (isArabic
+                                  ? 'أساسي 24/7 (مقفل)'
+                                  : '24/7 Essential (Locked)')
+                            : (isArabic
+                                  ? 'المقترح: ${suggestedDailyHours!.toStringAsFixed(1)} س/يوم ضمن الميزانية'
+                                  : 'Suggested: ${suggestedDailyHours!.toStringAsFixed(1)} hrs/day within budget'),
+                        style: AppTypography.textTheme.labelSmall?.copyWith(
+                          color: palette.secondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }(),
+          ],
         ],
       ),
     );
@@ -136,7 +192,7 @@ class _ApplianceDetails extends StatelessWidget {
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 210),
               child: Text(
-                name,
+                appliance.quantity > 1 ? '$name × ${appliance.quantity}' : name,
                 style: AppTypography.textTheme.headlineSmall?.copyWith(
                   color: AppColorPalette.of(context).onSurface,
                   fontWeight: FontWeight.w600,
@@ -337,14 +393,14 @@ class _ApplianceActions extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           AppIconButton(
-            icon: Icon(Icons.edit_outlined),
+            icon: const Icon(Icons.edit_outlined),
             tooltip: l10n.appliancesEditTooltip,
             foregroundColor: AppColorPalette.of(context).outline,
             iconSize: 20,
             onPressed: onEditPressed,
           ),
           AppIconButton(
-            icon: Icon(Icons.delete_outline),
+            icon: const Icon(Icons.delete_outline),
             tooltip: l10n.appliancesDeleteTooltip,
             foregroundColor: AppColorPalette.of(context).outline,
             iconSize: 20,

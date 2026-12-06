@@ -1,20 +1,17 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/buttons/app_button.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../services/reading_speech_service.dart';
+import '../controllers/reading_voice_controller.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
-enum _VoiceLanguage { arabic, english }
-
-enum _VoiceError { permissionDenied, unavailable, recognition }
-
-class ReadingVoiceInput extends StatefulWidget {
+class ReadingVoiceInput extends StatelessWidget {
   const ReadingVoiceInput({
     required this.l10n,
     this.speechService,
@@ -33,165 +30,17 @@ class ReadingVoiceInput extends StatefulWidget {
   final VoidCallback? onRecognitionStarted;
   final String? resultError;
 
-  @override
-  State<ReadingVoiceInput> createState() => _ReadingVoiceInputState();
-}
-
-class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
-  late final ReadingSpeechService _speechService;
-  bool _didInitialize = false;
-  bool _isInitializing = true;
-  bool _isStarting = false;
-  bool _isListening = false;
-  _VoiceLanguage _requestedLanguage = _VoiceLanguage.english;
-  _VoiceLanguage? _selectedLanguage;
-  _VoiceLanguage? _fallbackFrom;
-  _VoiceError? _error;
-  String _recognizedText = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _speechService = widget.speechService ?? ReadingSpeechService();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_didInitialize) return;
-    _didInitialize = true;
-    _requestedLanguage = Localizations.localeOf(context).languageCode == 'ar'
-        ? _VoiceLanguage.arabic
-        : _VoiceLanguage.english;
-    unawaited(_initializeSpeech());
-  }
-
-  @override
-  void dispose() {
-    unawaited(_speechService.dispose());
-    super.dispose();
-  }
-
-  Future<void> _initializeSpeech() async {
-    final available = await _speechService.initialize(
-      onError: _onSpeechError,
-      onStatusChanged: _onListeningChanged,
-    );
-    if (!mounted) {
-      await _speechService.dispose();
-      return;
-    }
-
-    final supportedLanguages = _supportedLanguages;
-    setState(() {
-      _isInitializing = false;
-      if (!available) {
-        _error = _errorFor(_speechService.lastErrorMessage, duringInitialization: true);
-        _selectedLanguage = null;
-        return;
-      }
-
-      if (supportedLanguages.isEmpty) {
-        _selectedLanguage = null;
-        _fallbackFrom = null;
-        return;
-      }
-
-      if (supportedLanguages.contains(_requestedLanguage)) {
-        _selectedLanguage = _requestedLanguage;
-      } else {
-        _selectedLanguage = supportedLanguages.first;
-        _fallbackFrom = _requestedLanguage;
-      }
-    });
-  }
-
-  List<_VoiceLanguage> get _supportedLanguages => [
-    if (_speechService.resolveLocaleId('ar-EG') != null) _VoiceLanguage.arabic,
-    if (_speechService.resolveLocaleId('en-US') != null) _VoiceLanguage.english,
-  ];
-
-  String? get _activeLocaleId {
-    final language = _selectedLanguage;
-    if (language == null) return null;
-    return _speechService.resolveLocaleId(
-      language == _VoiceLanguage.arabic ? 'ar-EG' : 'en-US',
-    );
-  }
-
-  void _onSpeechError(String message) {
-    if (!mounted) return;
-    setState(() => _error = _errorFor(message));
-  }
-
-  void _onListeningChanged(bool isListening) {
-    if (!mounted) return;
-    setState(() {
-      _isListening = isListening;
-      if (isListening) _isStarting = false;
-    });
-  }
-
-  _VoiceError _errorFor(String? message, {bool duringInitialization = false}) {
-    final normalizedMessage = message?.toLowerCase() ?? '';
-    if (normalizedMessage.contains('permission')) {
-      return _VoiceError.permissionDenied;
-    }
-    return duringInitialization ? _VoiceError.unavailable : _VoiceError.recognition;
-  }
-
-  Future<void> _startListening() async {
-    setState(() {
-      _isStarting = true;
-      _error = null;
-      _recognizedText = '';
-    });
-    widget.onRecognitionStarted?.call();
-
-    await _speechService.startListening(
-      localeId: _activeLocaleId,
-      onResult: (text, isFinal) {
-        if (!mounted) return;
-        setState(() => _recognizedText = text);
-        if (isFinal) widget.onFinalResult?.call(text);
-      },
-    );
-
-    if (mounted) setState(() => _isStarting = false);
-  }
-
-  Future<void> _stopListening() async {
-    await _speechService.stopListening();
-    if (mounted) setState(() => _isStarting = false);
-  }
-
-  void _selectLanguage(_VoiceLanguage language) {
-    if (_isListening || _isStarting || language == _selectedLanguage) return;
-    setState(() {
-      _selectedLanguage = language;
-      _fallbackFrom = null;
-      _recognizedText = '';
-      _error = null;
-    });
-  }
-
-  void _retryInitialization() {
-    setState(() {
-      _isInitializing = true;
-      _error = null;
-      _recognizedText = '';
-    });
-    unawaited(_initializeSpeech());
-  }
-
-  String _languageLabel(_VoiceLanguage language) => language == _VoiceLanguage.arabic
-      ? widget.l10n.readingsVoiceLanguageArabic
-      : widget.l10n.readingsVoiceLanguageEnglish;
+  String _languageLabel(VoiceLanguage language) => language == VoiceLanguage.arabic
+      ? l10n.readingsVoiceLanguageArabic
+      : l10n.readingsVoiceLanguageEnglish;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = widget.l10n;
-    final supportedLanguages = _supportedLanguages;
+    if (!Get.isRegistered<ReadingVoiceController>()) {
+      ReadingVoiceBinding(speechService: speechService).dependencies();
+    }
+    final controller = Get.find<ReadingVoiceController>()
+      ..ensureInitialized(Localizations.localeOf(context));
 
     return AppSurfaceCard(
       key: const ValueKey('reading-voice-input'),
@@ -227,86 +76,120 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
             ],
           ),
           const SizedBox(height: AppSpacing.medium),
-          if (_isInitializing) _buildInitializingState(),
-          if (!_isInitializing && !_speechService.isAvailable)
-            _buildFailureState(_error ?? _VoiceError.unavailable),
-          if (!_isInitializing && _speechService.isAvailable && supportedLanguages.isEmpty)
-            _buildMessage(
-              icon: Icons.language,
-              message: l10n.readingsVoiceLanguagesUnsupported,
-              isError: true,
-            ),
-          if (!_isInitializing && _speechService.isAvailable && supportedLanguages.isNotEmpty) ...[
-            if (supportedLanguages.length > 1) ...[
-              _buildLanguageSelector(supportedLanguages),
-              const SizedBox(height: AppSpacing.small),
-            ],
-            if (_selectedLanguage != null && _activeLocaleId != null)
-              _buildActiveLanguage(
-                _languageLabel(_selectedLanguage!),
-                _activeLocaleId!,
-              ),
-            if (_fallbackFrom != null && _selectedLanguage != null) ...[
-              const SizedBox(height: AppSpacing.small),
-              _buildMessage(
-                icon: Icons.info_outline,
-                message: l10n.readingsVoiceLanguageFallback(
-                  _languageLabel(_fallbackFrom!),
-                  _languageLabel(_selectedLanguage!),
-                ),
-              ),
-            ],
-            if (_isListening) ...[
-              const SizedBox(height: AppSpacing.small),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  l10n.readingsVoiceListening,
-                  style: AppTypography.textTheme.bodySmall?.copyWith(
-                    color: AppColorPalette.of(context).primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-            if (_error != null) ...[
-              const SizedBox(height: AppSpacing.small),
-              _buildErrorMessage(_error!),
-            ],
-            if (widget.resultError != null) ...[
-              const SizedBox(height: AppSpacing.small),
-              _buildMessage(
-                icon: Icons.error_outline,
-                message: widget.resultError!,
+          Obx(() {
+            final isInitializing = controller.isInitializing.value;
+            final supportedLanguages = controller.supportedLanguages;
+            final error = controller.error.value;
+
+            if (isInitializing) {
+              return _buildInitializingState(context);
+            }
+            if (!controller.isServiceAvailable) {
+              return _buildFailureState(context, controller, error ?? VoiceError.unavailable);
+            }
+            if (supportedLanguages.isEmpty) {
+              return _buildMessage(
+                context,
+                icon: Icons.language,
+                message: l10n.readingsVoiceLanguagesUnsupported,
                 isError: true,
-              ),
-            ],
-            const SizedBox(height: AppSpacing.medium),
-            AppButton(
-              key: const ValueKey('reading-voice-action'),
-              expand: true,
-              variant: _isListening ? AppButtonVariant.secondary : AppButtonVariant.primary,
-              isLoading: _isStarting,
-              onPressed: _isStarting
-                  ? null
-                  : _isListening
-                  ? _stopListening
-                  : _startListening,
-              leadingIcon: Icon(
-                _isListening ? Icons.stop_circle_outlined : Icons.mic,
-                size: 20,
-              ),
-              child: Text(_isListening ? l10n.readingsVoiceStop : l10n.readingsVoiceStart),
-            ),
-            const SizedBox(height: AppSpacing.medium),
-            _buildTranscript(),
-          ],
+              );
+            }
+
+            final selectedLanguage = controller.selectedLanguage.value;
+            final activeLocaleId = controller.activeLocaleId;
+            final fallbackFrom = controller.fallbackFrom.value;
+            final isListening = controller.isListening.value;
+            final isStarting = controller.isStarting.value;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (supportedLanguages.length > 1 && selectedLanguage != null) ...[
+                  _buildLanguageSelector(
+                    context,
+                    controller,
+                    supportedLanguages,
+                    selectedLanguage,
+                    isListening: isListening,
+                    isStarting: isStarting,
+                  ),
+                  const SizedBox(height: AppSpacing.small),
+                ],
+                if (selectedLanguage != null && activeLocaleId != null)
+                  _buildActiveLanguage(
+                    context,
+                    _languageLabel(selectedLanguage),
+                    activeLocaleId,
+                  ),
+                if (fallbackFrom != null && selectedLanguage != null) ...[
+                  const SizedBox(height: AppSpacing.small),
+                  _buildMessage(
+                    context,
+                    icon: Icons.info_outline,
+                    message: l10n.readingsVoiceLanguageFallback(
+                      _languageLabel(fallbackFrom),
+                      _languageLabel(selectedLanguage),
+                    ),
+                  ),
+                ],
+                if (isListening) ...[
+                  const SizedBox(height: AppSpacing.small),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      l10n.readingsVoiceListening,
+                      style: AppTypography.textTheme.bodySmall?.copyWith(
+                        color: AppColorPalette.of(context).primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+                if (error != null) ...[
+                  const SizedBox(height: AppSpacing.small),
+                  _buildErrorMessage(context, error),
+                ],
+                if (resultError != null) ...[
+                  const SizedBox(height: AppSpacing.small),
+                  _buildMessage(
+                    context,
+                    icon: Icons.error_outline,
+                    message: resultError!,
+                    isError: true,
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.medium),
+                AppButton(
+                  key: const ValueKey('reading-voice-action'),
+                  expand: true,
+                  variant: isListening ? AppButtonVariant.secondary : AppButtonVariant.primary,
+                  isLoading: isStarting,
+                  onPressed: isStarting
+                      ? null
+                      : isListening
+                      ? controller.stopListening
+                      : () => controller.startListening(
+                          onRecognitionStarted: onRecognitionStarted,
+                          onFinalResult: onFinalResult,
+                        ),
+                  leadingIcon: Icon(
+                    isListening ? Icons.stop_circle_outlined : Icons.mic,
+                    size: 20,
+                  ),
+                  child: Text(isListening ? l10n.readingsVoiceStop : l10n.readingsVoiceStart),
+                ),
+                const SizedBox(height: AppSpacing.medium),
+                _buildTranscript(context, controller),
+              ],
+            );
+          }),
         ],
       ),
     );
   }
 
-  Widget _buildInitializingState() => Row(
+  Widget _buildInitializingState(BuildContext context) => Row(
     children: [
       SizedBox.square(
         dimension: 20,
@@ -318,7 +201,7 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
       const SizedBox(width: AppSpacing.small),
       Expanded(
         child: Text(
-          widget.l10n.readingsVoiceInitializing,
+          l10n.readingsVoiceInitializing,
           style: AppTypography.textTheme.bodyMedium?.copyWith(
             color: AppColorPalette.of(context).onSurfaceVariant,
           ),
@@ -327,34 +210,40 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
     ],
   );
 
-  Widget _buildFailureState(_VoiceError error) => Column(
+  Widget _buildFailureState(
+    BuildContext context,
+    ReadingVoiceController controller,
+    VoiceError error,
+  ) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _buildErrorMessage(error),
+      _buildErrorMessage(context, error),
       const SizedBox(height: AppSpacing.small),
       AppButton(
         key: const ValueKey('reading-voice-retry'),
         variant: AppButtonVariant.text,
-        onPressed: _retryInitialization,
-        child: Text(widget.l10n.readingsVoiceRetry),
+        onPressed: controller.retryInitialization,
+        child: Text(l10n.readingsVoiceRetry),
       ),
     ],
   );
 
-  Widget _buildErrorMessage(_VoiceError error) {
+  Widget _buildErrorMessage(BuildContext context, VoiceError error) {
     final message = switch (error) {
-      _VoiceError.permissionDenied => widget.l10n.readingsVoicePermissionDenied,
-      _VoiceError.unavailable => widget.l10n.readingsVoiceUnavailable,
-      _VoiceError.recognition => widget.l10n.readingsVoiceError,
+      VoiceError.permissionDenied => l10n.readingsVoicePermissionDenied,
+      VoiceError.unavailable => l10n.readingsVoiceUnavailable,
+      VoiceError.recognition => l10n.readingsVoiceError,
     };
     return _buildMessage(
+      context,
       icon: Icons.error_outline,
       message: message,
       isError: true,
     );
   }
 
-  Widget _buildMessage({
+  Widget _buildMessage(
+    BuildContext context, {
     required IconData icon,
     required String message,
     bool isError = false,
@@ -391,22 +280,29 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
     ),
   );
 
-  Widget _buildLanguageSelector(List<_VoiceLanguage> languages) => Semantics(
-    label: widget.l10n.readingsVoiceLanguageSelector,
-    child: SegmentedButton<_VoiceLanguage>(
+  Widget _buildLanguageSelector(
+    BuildContext context,
+    ReadingVoiceController controller,
+    List<VoiceLanguage> languages,
+    VoiceLanguage selectedLanguage, {
+    required bool isListening,
+    required bool isStarting,
+  }) => Semantics(
+    label: l10n.readingsVoiceLanguageSelector,
+    child: SegmentedButton<VoiceLanguage>(
       key: const ValueKey('reading-voice-language-selector'),
       showSelectedIcon: false,
       segments: [
         for (final language in languages)
-          ButtonSegment<_VoiceLanguage>(
+          ButtonSegment<VoiceLanguage>(
             value: language,
             label: Text(_languageLabel(language)),
           ),
       ],
-      selected: {_selectedLanguage!},
-      onSelectionChanged: _isListening || _isStarting
+      selected: {selectedLanguage},
+      onSelectionChanged: isListening || isStarting
           ? null
-          : (selection) => _selectLanguage(selection.first),
+          : (selection) => controller.selectLanguage(selection.first),
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(Size.fromHeight(44)),
         textStyle: WidgetStatePropertyAll(AppTypography.textTheme.labelMedium),
@@ -432,11 +328,15 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
     ),
   );
 
-  Widget _buildActiveLanguage(String language, String localeId) => Semantics(
+  Widget _buildActiveLanguage(
+    BuildContext context,
+    String language,
+    String localeId,
+  ) => Semantics(
     key: const ValueKey('reading-voice-active-language'),
     liveRegion: true,
     child: Text(
-      widget.l10n.readingsVoiceActiveLanguage(language, localeId),
+      l10n.readingsVoiceActiveLanguage(language, localeId),
       textAlign: TextAlign.start,
       style: AppTypography.textTheme.labelMedium?.copyWith(
         color: AppColorPalette.of(context).onSurfaceVariant,
@@ -444,11 +344,11 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
     ),
   );
 
-  Widget _buildTranscript() => Column(
+  Widget _buildTranscript(BuildContext context, ReadingVoiceController controller) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
-        widget.l10n.readingsVoiceRecognizedText,
+        l10n.readingsVoiceRecognizedText,
         style: AppTypography.textTheme.labelLarge?.copyWith(
           color: AppColorPalette.of(context).primary,
         ),
@@ -466,14 +366,17 @@ class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
             borderRadius: const BorderRadius.all(AppShapeTokens.medium),
           ),
           alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            _recognizedText.isEmpty ? widget.l10n.readingsVoiceWaitingForText : _recognizedText,
-            style: AppTypography.textTheme.bodyMedium?.copyWith(
-              color: _recognizedText.isEmpty
-                  ? AppColorPalette.of(context).onSurfaceVariant
-                  : AppColorPalette.of(context).onSurface,
-            ),
-          ),
+          child: Obx(() {
+            final text = controller.recognizedText.value;
+            return Text(
+              text.isEmpty ? l10n.readingsVoiceWaitingForText : text,
+              style: AppTypography.textTheme.bodyMedium?.copyWith(
+                color: text.isEmpty
+                    ? AppColorPalette.of(context).onSurfaceVariant
+                    : AppColorPalette.of(context).onSurface,
+              ),
+            );
+          }),
         ),
       ),
     ],

@@ -67,7 +67,9 @@ class BudgetManagementHeader extends StatelessWidget {
               ),
             ),
             Text(
-              l10n.budgetManagementSubtitle,
+              Localizations.localeOf(context).languageCode == 'ar'
+                  ? 'مخطط الميزانية وجدول التشغيل اليومي للأجهزة'
+                  : 'Budget & Daily Appliance Schedule Planner',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.textTheme.bodySmall?.copyWith(
@@ -79,7 +81,7 @@ class BudgetManagementHeader extends StatelessWidget {
       ),
       const SizedBox(width: AppSpacing.small),
       AppIconButton(
-        icon: Icon(Icons.info_outline, size: 20),
+        icon: const Icon(Icons.info_outline, size: 20),
         tooltip: l10n.budgetInfoTooltip,
         foregroundColor: AppColorPalette.of(context).onSurfaceVariant,
         onPressed: () => ScaffoldMessenger.of(context).showSnackBar(

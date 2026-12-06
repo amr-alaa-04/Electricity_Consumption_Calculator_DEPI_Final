@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Electricity Consumption Calculator';
+  String get appTitle => 'Joule';
 
   @override
   String get showPassword => 'Show password';
@@ -152,7 +152,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tips to help avoid the next tier based on when high consumption appliances are used.';
 
   @override
-  String get onboardingBrandShort => 'Electricity Tracker';
+  String get onboardingBrandShort => 'Joule';
 
   @override
   String get onboardingBudgetMonthly => 'Estimated monthly budget';
@@ -279,7 +279,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAccountBackToLogin => 'Back to Login';
 
   @override
-  String get homeBrand => 'Electricity Tracker';
+  String get homeBrand => 'Joule';
 
   @override
   String get homeGovernment => 'Arab Republic of Egypt';
@@ -1057,7 +1057,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingHistoryDeleteUnavailable => 'Deleting readings is not available in this phase.';
 
   @override
-  String get analyticsBrandName => 'Electricity Consumption';
+  String get analyticsBrandName => 'Joule';
 
   @override
   String get analyticsTitle => 'Consumption and Appliance Analytics';
@@ -1810,10 +1810,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLoadError => 'Could not load Settings. Please try again later.';
 
   @override
-  String get tariffManagementTitle => 'Settings';
+  String get tariffManagementTitle => 'Tariff & Bill Calculator';
 
   @override
-  String get tariffManagementSubtitle => 'Customize your account and app preferences';
+  String get tariffManagementSubtitle => 'Egyptian residential progressive tiers (7 slabs)';
 
   @override
   String get tariffManagementNotificationsTooltip => 'Notifications';
@@ -1980,7 +1980,7 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   AppLocalizationsEnUs() : super('en_US');
 
   @override
-  String get appTitle => 'Electricity Consumption Calculator';
+  String get appTitle => 'Joule';
 
   @override
   String get showPassword => 'Show password';
@@ -2123,7 +2123,7 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
       'Tips to help avoid the next tier based on when high consumption appliances are used.';
 
   @override
-  String get onboardingBrandShort => 'Electricity Tracker';
+  String get onboardingBrandShort => 'Joule';
 
   @override
   String get onboardingBudgetMonthly => 'Estimated monthly budget';
@@ -2250,7 +2250,7 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   String get createAccountBackToLogin => 'Back to Login';
 
   @override
-  String get homeBrand => 'Electricity Tracker';
+  String get homeBrand => 'Joule';
 
   @override
   String get homeGovernment => 'Arab Republic of Egypt';
@@ -3028,7 +3028,7 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   String get readingHistoryDeleteUnavailable => 'Deleting readings is not available in this phase.';
 
   @override
-  String get analyticsBrandName => 'Electricity Consumption';
+  String get analyticsBrandName => 'Joule';
 
   @override
   String get analyticsTitle => 'Consumption and Appliance Analytics';
@@ -3781,10 +3781,10 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   String get settingsLoadError => 'Could not load Settings. Please try again later.';
 
   @override
-  String get tariffManagementTitle => 'Settings';
+  String get tariffManagementTitle => 'Tariff & Bill Calculator';
 
   @override
-  String get tariffManagementSubtitle => 'Customize your account and app preferences';
+  String get tariffManagementSubtitle => 'Egyptian residential progressive tiers (7 slabs)';
 
   @override
   String get tariffManagementNotificationsTooltip => 'Notifications';

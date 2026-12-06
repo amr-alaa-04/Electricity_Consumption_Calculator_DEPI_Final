@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../l10n/generated/app_localizations.dart';
+import '../../database/active_meter_controller.dart';
 import '../../theme/app_shape_tokens.dart';
 import '../../theme/app_typography.dart';
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
@@ -34,6 +38,120 @@ class AppBottomNavigationBar extends StatelessWidget {
        assert(currentIndex >= 0 && currentIndex < destinations.length),
        assert(height > 0),
        assert(iconSize > 0);
+
+  /// Builds the app's primary bottom navigation bar:
+  /// - 5 tabs (`Home`, `Readings`, `Appliances`, `Budget`, `Settings`) for Mechanical meters.
+  /// - 4 tabs (`Home`, `Appliances`, `Budget`, `Settings`) for Digital Prepaid meters.
+  static Widget primary(
+    BuildContext context, {
+    required int currentIndex,
+    Key? key,
+  }) {
+    if (!Get.isRegistered<ActiveMeterController>()) {
+      Get.put<ActiveMeterController>(ActiveMeterController(), permanent: true);
+    }
+    final meterCtrl = Get.find<ActiveMeterController>();
+    final l10n = AppLocalizations.of(context)!;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+
+    return Obx(() {
+      final isDigital = meterCtrl.isDigitalPrepaid;
+      if (isDigital) {
+        final safeIndex = switch (currentIndex) {
+          0 || 1 => 0,
+          2 => 1,
+          3 => 2,
+          4 => 3,
+          _ => 0,
+        };
+        return AppBottomNavigationBar(
+          key: key,
+          currentIndex: safeIndex,
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home),
+              label: l10n.homeNavHome,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.kitchen_outlined),
+              selectedIcon: const Icon(Icons.kitchen),
+              label: l10n.homeNavAppliances,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.account_balance_wallet_outlined),
+              selectedIcon: const Icon(Icons.account_balance_wallet),
+              label: isArabic ? 'الميزانية' : 'Budget',
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings),
+              label: l10n.homeNavSettings,
+            ),
+          ],
+          onDestinationSelected: (index) {
+            switch (index) {
+              case 0:
+                context.go('/main-home');
+              case 1:
+                context.go('/appliances');
+              case 2:
+                context.go('/budget');
+              case 3:
+                context.go('/settings');
+            }
+          },
+        );
+      }
+
+      final safeIndex = currentIndex.clamp(0, 4);
+      return AppBottomNavigationBar(
+        key: key,
+        currentIndex: safeIndex,
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: l10n.homeNavHome,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.speed_outlined),
+            selectedIcon: const Icon(Icons.speed),
+            label: l10n.homeNavReadings,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.kitchen_outlined),
+            selectedIcon: const Icon(Icons.kitchen),
+            label: l10n.homeNavAppliances,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.account_balance_wallet_outlined),
+            selectedIcon: const Icon(Icons.account_balance_wallet),
+            label: isArabic ? 'الميزانية' : 'Budget',
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings),
+            label: l10n.homeNavSettings,
+          ),
+        ],
+        onDestinationSelected: (index) {
+          switch (index) {
+            case 0:
+              context.go('/main-home');
+            case 1:
+              context.go('/reading-history');
+            case 2:
+              context.go('/appliances');
+            case 3:
+              context.go('/budget');
+            case 4:
+              context.go('/settings');
+          }
+        },
+      );
+    });
+  }
 
   /// Destinations to display. Use localized labels from the caller.
   final List<NavigationDestination> destinations;

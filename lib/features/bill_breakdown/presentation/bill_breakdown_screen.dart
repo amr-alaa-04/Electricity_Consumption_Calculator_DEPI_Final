@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/database/active_meter_controller.dart';
 import '../../../core/navigation/app_navigation.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
@@ -10,6 +13,7 @@ import '../domain/entities/bill_breakdown_summary.dart';
 import '../domain/entities/bill_saving_insight_data.dart';
 import '../domain/entities/bill_tariff_tier.dart';
 import '../domain/entities/bill_fees_breakdown_data.dart';
+import 'controllers/bill_breakdown_controller.dart';
 import 'widgets/bill_regulatory_disclaimer.dart';
 import 'widgets/bill_saving_insight.dart';
 import 'widgets/bill_summary_hero.dart';
@@ -22,21 +26,26 @@ import 'package:electricity_consumption_calculator/core/theme/app_color_palette.
 
 class BillBreakdownScreen extends StatelessWidget {
   const BillBreakdownScreen({
-    required this.summary,
-    required this.savingInsight,
-    required this.tariffTiers,
-    required this.fees,
+    this.summary,
+    this.savingInsight,
+    this.tariffTiers,
+    this.fees,
     super.key,
   });
 
-  final BillBreakdownSummary summary;
-  final BillSavingInsightData savingInsight;
-  final List<BillTariffTier> tariffTiers;
-  final BillFeesBreakdownData fees;
+  final BillBreakdownSummary? summary;
+  final BillSavingInsightData? savingInsight;
+  final List<BillTariffTier>? tariffTiers;
+  final BillFeesBreakdownData? fees;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    if (!Get.isRegistered<BillBreakdownController>()) {
+      BillBreakdownBinding().dependencies();
+    }
+    final controller = Get.find<BillBreakdownController>();
 
     return Scaffold(
       key: const ValueKey('bill-breakdown-screen'),
@@ -51,51 +60,107 @@ class BillBreakdownScreen extends StatelessWidget {
                 BillBreakdownHeader(
                   l10n: l10n,
                   onBackPressed: () => AppNavigation.popOrGo(context, '/analytics'),
-                  onPdfPressed: () {},
-                  onSharePressed: () {},
+                  onPdfPressed: () => _showBillExportDialog(
+                    context,
+                    controller.buildShareText(isArabic),
+                    isArabic: isArabic,
+                  ),
+                  onSharePressed: () async {
+                    final text = controller.buildShareText(isArabic);
+                    if (text.isEmpty) return;
+                    await Clipboard.setData(ClipboardData(text: text));
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            isArabic
+                                ? 'تم نسخ ملخص الفاتورة للمشاركة'
+                                : 'Bill summary copied for sharing',
+                          ),
+                        ),
+                      );
+                  },
                 ),
                 Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.medium,
-                      AppSpacing.small + AppSpacing.micro,
-                      AppSpacing.medium,
-                      AppSpacing.extraLarge,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        BillRegulatoryDisclaimer(l10n: l10n),
-                        const SizedBox(height: AppSpacing.medium),
-                        BillSummaryHero(l10n: l10n, summary: summary),
-                        const SizedBox(height: AppSpacing.medium),
-                        BillSavingInsight(l10n: l10n, data: savingInsight),
-                        const SizedBox(height: AppSpacing.large),
-                        _buildTariffBreakdown(context, l10n),
-                        const SizedBox(height: AppSpacing.medium),
-                        BillFeesBreakdown(
-                          l10n: l10n,
-                          data: fees,
-                          consumptionKwh: summary.usageKwh,
-                        ),
-                        BillBreakdownActions(
-                          l10n: l10n,
-                          onEditReading: () => context.push('/readings'),
-                          onSaveToHistory: () {
-                            ScaffoldMessenger.of(context)
-                              ..hideCurrentSnackBar()
-                              ..showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    l10n.billBreakdownHistoryUnavailable,
+                  child: Obx(() {
+                    if (summary == null && controller.isLoading.value) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final activeSummary = summary ?? controller.summary.value;
+                    final activeInsight =
+                        savingInsight ?? controller.savingInsight.value;
+                    final activeTiers =
+                        tariffTiers ?? controller.tariffTiers.toList();
+                    final activeFees = fees ?? controller.fees.value;
+
+                    if (activeSummary == null ||
+                        activeInsight == null ||
+                        activeFees == null) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.medium,
+                        AppSpacing.small + AppSpacing.micro,
+                        AppSpacing.medium,
+                        AppSpacing.extraLarge,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          BillRegulatoryDisclaimer(l10n: l10n),
+                          const SizedBox(height: AppSpacing.medium),
+                          BillSummaryHero(l10n: l10n, summary: activeSummary),
+                          const SizedBox(height: AppSpacing.medium),
+                          BillSavingInsight(l10n: l10n, data: activeInsight),
+                          const SizedBox(height: AppSpacing.large),
+                          _buildTariffBreakdown(context, l10n, activeTiers),
+                          const SizedBox(height: AppSpacing.medium),
+                          BillFeesBreakdown(
+                            l10n: l10n,
+                            data: activeFees,
+                            consumptionKwh: activeSummary.usageKwh,
+                          ),
+                          BillBreakdownActions(
+                            l10n: l10n,
+                            onEditReading: () {
+                              final isDigital =
+                                  Get.isRegistered<ActiveMeterController>() &&
+                                  Get.find<ActiveMeterController>()
+                                      .isDigitalPrepaid;
+                              if (isDigital) {
+                                context.go('/appliances');
+                              } else {
+                                context.push('/readings');
+                              }
+                            },
+                            onSaveToHistory: () async {
+                              final created = await controller.saveToHistory();
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context)
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      created
+                                          ? (isArabic
+                                                ? 'تم حفظ ملخص الفاتورة في السجل'
+                                                : 'Saved bill snapshot to history')
+                                          : (isArabic
+                                                ? 'أحدث قراءة محفوظة بالفعل في السجل'
+                                                : 'Latest reading is already saved in history'),
+                                    ),
                                   ),
-                                ),
-                              );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
+                                );
+                            },
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
                 ),
               ],
             ),
@@ -106,51 +171,49 @@ class BillBreakdownScreen extends StatelessWidget {
         heightFactor: 1,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 448),
-          child: AppBottomNavigationBar(
-            currentIndex: 2,
-            destinations: [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: l10n.homeNavHome,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.speed),
-                label: l10n.homeNavReadings,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.analytics),
-                label: l10n.homeNavAnalytics,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.kitchen_outlined),
-                label: l10n.homeNavAppliances,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                label: l10n.homeNavSettings,
-              ),
-            ],
-            onDestinationSelected: (index) {
-              if (index == 0) {
-                context.go('/main-home');
-              } else if (index == 1) {
-                context.go('/reading-history');
-              } else if (index == 2) {
-                context.go('/analytics');
-              } else if (index == 3) {
-                context.go('/appliances');
-              } else if (index == 4) {
-                context.go('/settings');
-              }
-            },
-          ),
+          child: AppBottomNavigationBar.primary(context, currentIndex: 3),
         ),
       ),
     );
   }
 
-  Widget _buildTariffBreakdown(BuildContext context, AppLocalizations l10n) => Column(
+  Future<void> _showBillExportDialog(
+    BuildContext context,
+    String billText, {
+    required bool isArabic,
+  }) async {
+    if (billText.isEmpty) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          isArabic
+              ? 'جول — تقرير الفاتورة التقديرية'
+              : 'Joule — Estimated Bill Report',
+        ),
+        content: SelectableText(billText),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: billText));
+              if (ctx.mounted) Navigator.of(ctx).pop();
+            },
+            child: Text(isArabic ? 'نسخ' : 'Copy'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(isArabic ? 'إغلاق' : 'Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTariffBreakdown(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<BillTariffTier> activeTiers,
+  ) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
@@ -192,11 +255,11 @@ class BillBreakdownScreen extends StatelessWidget {
         ),
       ),
       const SizedBox(height: AppSpacing.small + AppSpacing.micro),
-      for (var index = 0; index < tariffTiers.length; index++) ...[
+      for (var index = 0; index < activeTiers.length; index++) ...[
         if (index > 0) const SizedBox(height: AppSpacing.small + AppSpacing.micro),
         BillTariffTierCard(
           l10n: l10n,
-          tier: tariffTiers[index],
+          tier: activeTiers[index],
         ),
       ],
     ],

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/surfaces/app_surface_card.dart';
 import '../../../../core/widgets/surfaces/app_icon_tile.dart';
-import '../../data/home_dashboard_demo_data.dart';
+import '../controllers/home_dashboard_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
@@ -20,7 +21,11 @@ class HomeBudgetCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) {
+    final dash = Get.isRegistered<HomeDashboardController>()
+        ? Get.find<HomeDashboardController>()
+        : Get.put(HomeDashboardController());
+    return Semantics(
     button: true,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -30,7 +35,7 @@ class HomeBudgetCard extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.medium),
         borderRadius: const BorderRadius.all(AppShapeTokens.extraLarge),
         elevation: 1,
-        child: Column(
+        child: Obx(() => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             LayoutBuilder(
@@ -84,7 +89,7 @@ class HomeBudgetCard extends StatelessWidget {
               borderRadius: const BorderRadius.all(AppShapeTokens.pill),
               child: LinearProgressIndicator(
                 key: ValueKey('home-budget-progress'),
-                value: HomeDashboardDemoData.budgetProgress,
+                value: dash.budgetProgress.value,
                 minHeight: 10,
                 backgroundColor: AppColorPalette.of(context).surfaceContainerHigh,
                 valueColor: AlwaysStoppedAnimation(AppColorPalette.of(context).secondary),
@@ -102,7 +107,7 @@ class HomeBudgetCard extends StatelessWidget {
                       TextSpan(text: '${l10n.homeBudgetSpent}: '),
                       TextSpan(
                         text:
-                            '${HomeDashboardDemoData.budgetSpentEgp} ${l10n.homeCurrency} (${HomeDashboardDemoData.budgetPercent})',
+                            '${dash.budgetSpentEgp.value} ${l10n.homeCurrency} (${dash.budgetPercent.value})',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ],
@@ -118,7 +123,7 @@ class HomeBudgetCard extends StatelessWidget {
                     children: [
                       TextSpan(text: '${l10n.homeBudgetLimit}: '),
                       TextSpan(
-                        text: '${HomeDashboardDemoData.budgetLimitEgp} ${l10n.homeCurrency}',
+                        text: '${dash.budgetLimitEgp.value} ${l10n.homeCurrency}',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ],
@@ -147,7 +152,7 @@ class HomeBudgetCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${HomeDashboardDemoData.budgetRemainingEgp} ${l10n.homeCurrency}',
+                  '${dash.budgetRemainingEgp.value} ${l10n.homeCurrency}',
                   style: AppTypography.textTheme.titleLarge?.copyWith(
                     color: AppColorPalette.of(context).secondary,
                     fontWeight: FontWeight.w700,
@@ -156,10 +161,11 @@ class HomeBudgetCard extends StatelessWidget {
               ],
             ),
           ],
-        ),
+        )),
       ),
     ),
   );
+  }
 
   Widget _warningBadge(BuildContext context, String text) => DecoratedBox(
     decoration: BoxDecoration(

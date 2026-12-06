@@ -1,3 +1,4 @@
+import 'package:dartx/dartx.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_shape_tokens.dart';
@@ -60,7 +61,7 @@ class AnalyticsConsumptionChart extends StatelessWidget {
               ),
             )
           else
-            _DailyBars(l10n: l10n, points: dailyPoints),
+            RepaintBoundary(child: _DailyBars(l10n: l10n, points: dailyPoints)),
           const SizedBox(height: AppSpacing.small),
           Divider(height: 1, color: AppColorPalette.of(context).outlineVariant),
           const SizedBox(height: AppSpacing.small),
@@ -70,12 +71,8 @@ class AnalyticsConsumptionChart extends StatelessWidget {
     );
   }
 
-  DailyConsumptionPoint? get _peakPoint {
-    for (final point in dailyPoints) {
-      if (point.isHighlightedPeak) return point;
-    }
-    return null;
-  }
+  DailyConsumptionPoint? get _peakPoint =>
+      dailyPoints.firstOrNullWhere((point) => point.isHighlightedPeak);
 }
 
 class _PeriodSegments extends StatelessWidget {

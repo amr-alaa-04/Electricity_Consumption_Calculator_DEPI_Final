@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'حاسبة استهلاك الكهرباء';
+  String get appTitle => 'جول';
 
   @override
   String get showPassword => 'إظهار كلمة المرور';
@@ -151,7 +151,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'نصائح لتفادي القفز للشريحة التالية بناءً على مواعيد تشغيل الأجهزة الأعلى استهلاكًا.';
 
   @override
-  String get onboardingBrandShort => 'استهلاك الكهرباء';
+  String get onboardingBrandShort => 'جول';
 
   @override
   String get onboardingBudgetMonthly => 'الميزانية الشهرية المقدرة';
@@ -277,7 +277,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createAccountBackToLogin => 'العودة إلى تسجيل الدخول';
 
   @override
-  String get homeBrand => 'استهلاك الكهرباء';
+  String get homeBrand => 'جول';
 
   @override
   String get homeGovernment => 'الجمهورية المصرية';
@@ -1051,7 +1051,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readingHistoryDeleteUnavailable => 'حذف القراءة غير متاح في هذه المرحلة.';
 
   @override
-  String get analyticsBrandName => 'استهلاك الكهرباء';
+  String get analyticsBrandName => 'جول';
 
   @override
   String get analyticsTitle => 'تحليلات الاستهلاك والأجهزة';
@@ -1798,10 +1798,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLoadError => 'تعذر تحميل بيانات الإعدادات. حاول مرة أخرى لاحقاً.';
 
   @override
-  String get tariffManagementTitle => 'الإعدادات';
+  String get tariffManagementTitle => 'الشرائح وحاسبة الفاتورة';
 
   @override
-  String get tariffManagementSubtitle => 'تخصيص الحساب وتفضيلات التطبيق';
+  String get tariffManagementSubtitle => 'نظام الشرائح التصاعدي للاستخدام المنزلي (7 شرائح)';
 
   @override
   String get tariffManagementNotificationsTooltip => 'الإشعارات';
@@ -1968,7 +1968,7 @@ class AppLocalizationsArEg extends AppLocalizationsAr {
   AppLocalizationsArEg() : super('ar_EG');
 
   @override
-  String get appTitle => 'حاسبة استهلاك الكهرباء';
+  String get appTitle => 'جول';
 
   @override
   String get showPassword => 'إظهار كلمة المرور';
@@ -2110,7 +2110,7 @@ class AppLocalizationsArEg extends AppLocalizationsAr {
       'نصائح لتفادي القفز للشريحة التالية بناءً على مواعيد تشغيل الأجهزة الأعلى استهلاكًا.';
 
   @override
-  String get onboardingBrandShort => 'استهلاك الكهرباء';
+  String get onboardingBrandShort => 'جول';
 
   @override
   String get onboardingBudgetMonthly => 'الميزانية الشهرية المقدرة';
@@ -2236,7 +2236,7 @@ class AppLocalizationsArEg extends AppLocalizationsAr {
   String get createAccountBackToLogin => 'العودة إلى تسجيل الدخول';
 
   @override
-  String get homeBrand => 'استهلاك الكهرباء';
+  String get homeBrand => 'جول';
 
   @override
   String get homeGovernment => 'الجمهورية المصرية';
@@ -3010,7 +3010,7 @@ class AppLocalizationsArEg extends AppLocalizationsAr {
   String get readingHistoryDeleteUnavailable => 'حذف القراءة غير متاح في هذه المرحلة.';
 
   @override
-  String get analyticsBrandName => 'استهلاك الكهرباء';
+  String get analyticsBrandName => 'جول';
 
   @override
   String get analyticsTitle => 'تحليلات الاستهلاك والأجهزة';
@@ -3757,10 +3757,10 @@ class AppLocalizationsArEg extends AppLocalizationsAr {
   String get settingsLoadError => 'تعذر تحميل بيانات الإعدادات. حاول مرة أخرى لاحقاً.';
 
   @override
-  String get tariffManagementTitle => 'الإعدادات';
+  String get tariffManagementTitle => 'الشرائح وحاسبة الفاتورة';
 
   @override
-  String get tariffManagementSubtitle => 'تخصيص الحساب وتفضيلات التطبيق';
+  String get tariffManagementSubtitle => 'نظام الشرائح التصاعدي للاستخدام المنزلي (7 شرائح)';
 
   @override
   String get tariffManagementNotificationsTooltip => 'الإشعارات';

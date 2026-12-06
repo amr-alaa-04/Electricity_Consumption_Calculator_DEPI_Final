@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/surfaces/app_icon_tile.dart';
@@ -51,7 +53,19 @@ class _WelcomeLoginScreenState extends State<WelcomeLoginScreen> {
                         l10n: l10n,
                         rememberMe: _rememberMe,
                         onRememberMeChanged: (value) => setState(() => _rememberMe = value),
-                        onLoginPressed: () => context.go('/main-home'),
+                        onLoginPressed: () async {
+                          var hasMeter = false;
+                          if (Get.isRegistered<AppDatabase>()) {
+                            final meters = await Get.find<AppDatabase>()
+                                .meterDao
+                                .getAllMeters();
+                            hasMeter = meters.isNotEmpty;
+                          }
+                          if (!context.mounted) return;
+                          context.go(
+                            hasMeter ? '/meter-selection' : '/meter-setup',
+                          );
+                        },
                         onGuestPressed: () {},
                       ),
                       const SizedBox(height: AppSpacing.medium),

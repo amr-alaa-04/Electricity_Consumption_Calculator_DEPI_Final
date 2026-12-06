@@ -23,11 +23,12 @@ class TariffManagementModelCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppColorPalette.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final locale = Localizations.localeOf(context).toString();
     final format = NumberFormat.decimalPattern(locale);
-    final formattedDate = MaterialLocalizations.of(context).formatMediumDate(
-      data.effectiveDate,
-    );
+    final formattedDate = isArabic
+        ? 'التعريفة الرسمية (أغسطس 2024)'
+        : 'Aug 2024 Official Tariff';
 
     return AppSurfaceCard(
       key: const ValueKey('tariff-management-model-card'),
@@ -67,7 +68,9 @@ class TariffManagementModelCard extends StatelessWidget {
                             const SizedBox(width: AppSpacing.micro),
                             Flexible(
                               child: Text(
-                                l10n.tariffManagementActiveModel,
+                                isArabic
+                                    ? 'التعريفة الرسمية المعتمدة (للعرض فقط)'
+                                    : 'Official Regulated Tariff (Read-Only)',
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.textTheme.labelSmall?.copyWith(
@@ -262,6 +265,20 @@ class _UsageTrack extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.small),
+            Align(
+              alignment: AlignmentDirectional(
+                -1.0 + 2.0 * (data.currentConsumptionKwh / 650.0).clamp(0.0, 1.0),
+                0.0,
+              ),
+              child: Text(
+                '● ${l10n.tariffManagementUsageCurrentMarker}',
+                style: AppTypography.textTheme.labelSmall?.copyWith(
+                  color: palette.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.micro),
             Row(
               children: [
                 Expanded(
@@ -270,13 +287,6 @@ class _UsageTrack extends StatelessWidget {
                     style: AppTypography.textTheme.labelSmall?.copyWith(
                       color: palette.onSurfaceVariant,
                     ),
-                  ),
-                ),
-                Text(
-                  '● ${l10n.tariffManagementUsageCurrentMarker}',
-                  style: AppTypography.textTheme.labelSmall?.copyWith(
-                    color: palette.primary,
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Expanded(

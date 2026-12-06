@@ -1,0 +1,21 @@
+# YOLOv8 Dataset Configuration for Egyptian Mechanical Electricity Meter Digits
+# Class IDs 0 to 9 map directly to Eastern Arabic Numerals:
+# 0: ٠, 1: ١, 2: ٢, 3: ٣, 4: ٤, 5: ٥, 6: ٦, 7: ٧, 8: ٨, 9: ٩
+
+path: dataset # dataset root directory (relative to data.yaml or execution path)
+train: images/train
+val: images/val
+
+# Classes
+nc: 10
+names:
+  0: '0' # ٠
+  1: '1' # ١
+  2: '2' # ٢
+  3: '3' # ٣
+  4: '4' # ٤
+  5: '5' # ٥
+  6: '6' # ٦
+  7: '7' # ٧
+  8: '8' # ٨
+  9: '9' # ٩

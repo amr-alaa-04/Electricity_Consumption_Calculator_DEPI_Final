@@ -1,3 +1,4 @@
+import 'package:dartx/dartx.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/datasources/reading_history_demo_data_source.dart';
@@ -23,7 +24,7 @@ final readingHistoryRepositoryProvider = Provider<ReadingHistoryRepository>(
 final readingHistoryRecordsProvider = FutureProvider<List<ReadingRecord>>(
   (ref) async {
     final records = await ref.watch(readingHistoryRepositoryProvider).getReadingRecords();
-    return records.toList()..sort((a, b) => b.readingDate.compareTo(a.readingDate));
+    return records.sortedByDescending((record) => record.readingDate);
   },
 );
 

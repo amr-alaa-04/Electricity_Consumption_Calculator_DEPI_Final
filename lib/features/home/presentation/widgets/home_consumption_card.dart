@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../data/home_dashboard_demo_data.dart';
+import '../controllers/home_dashboard_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
@@ -12,8 +13,12 @@ class HomeConsumptionCard extends StatelessWidget {
 
   final AppLocalizations l10n;
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
+  Widget build(BuildContext context) {
+    final dash = Get.isRegistered<HomeDashboardController>()
+        ? Get.find<HomeDashboardController>()
+        : Get.put(HomeDashboardController());
+    return LayoutBuilder(
+    builder: (context, constraints) => Obx(() {
       final palette = AppColorPalette.of(context);
       final isDark = Theme.of(context).brightness == Brightness.dark;
       final header = Wrap(
@@ -42,8 +47,8 @@ class HomeConsumptionCard extends StatelessWidget {
           _heroPill(
             context,
             l10n.homeCurrentTierTemplate(
-              HomeDashboardDemoData.currentTierStartKwh,
-              HomeDashboardDemoData.currentTierEndKwh,
+              dash.tierStartKwh.value,
+              dash.tierEndKwh.value,
             ),
           ),
         ],
@@ -87,7 +92,7 @@ class HomeConsumptionCard extends StatelessWidget {
                   _heroMetric(
                     context,
                     l10n.homeTotalEnergy,
-                    HomeDashboardDemoData.currentConsumptionKwh,
+                    dash.currentConsumptionKwh.value,
                     l10n.homeEnergyUnit,
                   ),
                   const SizedBox(height: AppSpacing.small),
@@ -100,7 +105,7 @@ class HomeConsumptionCard extends StatelessWidget {
                   _heroMetric(
                     context,
                     l10n.homeEstimatedBill,
-                    HomeDashboardDemoData.estimatedBillEgp,
+                    dash.estimatedBillEgp.value,
                     l10n.homeCurrency,
                     accent: AppColorPalette.of(context).secondaryFixed,
                   ),
@@ -114,7 +119,7 @@ class HomeConsumptionCard extends StatelessWidget {
                     child: _heroMetric(
                       context,
                       l10n.homeTotalEnergy,
-                      HomeDashboardDemoData.currentConsumptionKwh,
+                      dash.currentConsumptionKwh.value,
                       l10n.homeEnergyUnit,
                     ),
                   ),
@@ -130,7 +135,7 @@ class HomeConsumptionCard extends StatelessWidget {
                     child: _heroMetric(
                       context,
                       l10n.homeEstimatedBill,
-                      HomeDashboardDemoData.estimatedBillEgp,
+                      dash.estimatedBillEgp.value,
                       l10n.homeCurrency,
                       accent: AppColorPalette.of(context).secondaryFixed,
                     ),
@@ -153,14 +158,14 @@ class HomeConsumptionCard extends StatelessWidget {
                 _heroPill(
                   context,
                   l10n.homeComparedPreviousTemplate(
-                    HomeDashboardDemoData.previousMonthChange,
+                    dash.previousMonthChange.value,
                   ),
                   icon: Icons.trending_up,
                   color: AppColorPalette.of(context).secondaryFixed,
                 ),
                 Text(
                   l10n.homeDaysRemainingTemplate(
-                    HomeDashboardDemoData.billingDaysRemaining,
+                    dash.billingDaysRemaining.value,
                   ),
                   style: AppTypography.textTheme.labelSmall?.copyWith(
                     color: isDark ? palette.onSurfaceVariant : palette.surfaceVariant,
@@ -171,8 +176,9 @@ class HomeConsumptionCard extends StatelessWidget {
           ],
         ),
       );
-    },
+    }),
   );
+  }
 
   Widget _heroMetric(
     BuildContext context,

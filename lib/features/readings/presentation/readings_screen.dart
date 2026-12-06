@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/navigation/app_navigation.dart';
@@ -7,9 +8,10 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/navigation/app_bottom_navigation_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../data/readings_demo_data.dart';
-import '../services/reading_number_parser.dart';
+import 'controllers/reading_scanner_controller.dart';
+import 'controllers/readings_controller.dart';
 import 'widgets/manual_reading_input.dart';
+import 'widgets/meter_switcher_sheet.dart';
 import 'widgets/reading_confirmation_card.dart';
 import 'widgets/reading_input_methods.dart';
 import 'widgets/reading_scanner_viewfinder.dart';
@@ -20,50 +22,19 @@ import 'widgets/readings_header.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
-class ReadingsScreen extends StatefulWidget {
+class ReadingsScreen extends StatelessWidget {
   const ReadingsScreen({this.initialInputMethod = ReadingInputMethod.camera, super.key});
 
   final ReadingInputMethod initialInputMethod;
 
   @override
-  State<ReadingsScreen> createState() => _ReadingsScreenState();
-}
-
-class _ReadingsScreenState extends State<ReadingsScreen> {
-  ReadingInputMethod _selectedInputMethod = ReadingInputMethod.camera;
-  String _acceptedReading = ReadingsDemoData.confirmedReading;
-  String? _voiceParsingError;
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedInputMethod = widget.initialInputMethod;
-  }
-
-  void _handleVoiceFinalResult(String transcript, AppLocalizations l10n) {
-    final result = const ReadingNumberParser().parse(transcript);
-    if (result.succeeded) {
-      setState(() {
-        _acceptedReading = result.value.toString();
-        _voiceParsingError = null;
-      });
-      return;
-    }
-
-    setState(
-      () => _voiceParsingError = switch (result.failureReason) {
-        ReadingNumberParseFailure.noNumberFound => l10n.readingsVoiceNoNumberDetected,
-        ReadingNumberParseFailure.multipleNumbersFound => l10n.readingsVoiceMultipleNumbersDetected,
-        ReadingNumberParseFailure.invalidDecimalExpression => l10n.readingsVoiceInvalidDecimal,
-        ReadingNumberParseFailure.numberOutOfRange => l10n.readingsVoiceInvalidNumber,
-        null => l10n.readingsVoiceInvalidNumber,
-      },
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
+    if (!Get.isRegistered<ReadingsController>()) {
+      ReadingsBinding(initialInputMethod: initialInputMethod).dependencies();
+    }
+    final controller = Get.find<ReadingsController>();
     final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       key: const ValueKey('readings-screen'),
       backgroundColor: AppColorPalette.of(context).background,
@@ -74,81 +45,293 @@ class _ReadingsScreenState extends State<ReadingsScreen> {
             constraints: const BoxConstraints(maxWidth: 448),
             child: Column(
               children: [
-                ReadingsHeader(
-                  l10n: l10n,
-                  meterNumber: ReadingsDemoData.activeMeterNumber,
-                  onBackPressed: () => AppNavigation.popOrGo(context, '/reading-history'),
-                  onHelpPressed: () {},
+                Obx(
+                  () => ReadingsHeader(
+                    l10n: l10n,
+                    meterName: controller.activeMeterName.value,
+                    onBackPressed: () =>
+                        AppNavigation.popOrGo(context, '/reading-history'),
+                    onHelpPressed: () {},
+                    onMeterSelectorPressed: () async {
+                      final switched = await MeterSwitcherSheet.show(context);
+                      if (switched == true) {
+                        await controller.refreshActiveMeter();
+                      }
+                    },
+                  ),
                 ),
                 Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.medium,
-                      AppSpacing.small,
-                      AppSpacing.medium,
-                      AppSpacing.large,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ReadingInputMethods(
-                          l10n: l10n,
-                          selectedMethod: _selectedInputMethod,
-                          onMethodSelected: (method) {
-                            setState(() {
-                              _selectedInputMethod = method;
-                              _voiceParsingError = null;
-                            });
-                          },
+                  child: Obx(() {
+                    if (controller.isDigitalPrepaidMeter) {
+                      final palette = AppColorPalette.of(context);
+                      final isArabic =
+                          Localizations.localeOf(context).languageCode == 'ar';
+                      return Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(AppSpacing.large),
+                          child: Container(
+                            key: const ValueKey('readings-digital-prepaid-banner'),
+                            padding: const EdgeInsets.all(AppSpacing.large),
+                            decoration: BoxDecoration(
+                              color: palette.secondaryContainer.withValues(
+                                alpha: 0.45,
+                              ),
+                              borderRadius: const BorderRadius.all(
+                                AppShapeTokens.extraLarge,
+                              ),
+                              border: Border.all(
+                                color: palette.secondary.withValues(alpha: 0.3),
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Center(
+                                  child: Container(
+                                    width: 56,
+                                    height: 56,
+                                    decoration: BoxDecoration(
+                                      color: palette.secondary.withValues(
+                                        alpha: 0.14,
+                                      ),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.credit_card_outlined,
+                                      color: palette.secondary,
+                                      size: 28,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.medium),
+                                Text(
+                                  isArabic
+                                      ? 'عداد ديجيتال (مسبق الدفع)'
+                                      : 'Digital Prepaid Meter',
+                                  textAlign: TextAlign.center,
+                                  style: AppTypography.textTheme.headlineSmall
+                                      ?.copyWith(
+                                        color: palette.secondary,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                                const SizedBox(height: AppSpacing.small),
+                                Text(
+                                  isArabic
+                                      ? 'هذا العداد يعمل بالكارت ولا يتطلب تسجيل قراءات دورية. يمكنك متابعة الأجهزة والميزانية مباشرة.'
+                                      : 'Periodic cumulative meter readings are not required for prepaid meters. Jump straight to Appliances or Budget.',
+                                  textAlign: TextAlign.center,
+                                  style: AppTypography.textTheme.bodyMedium
+                                      ?.copyWith(
+                                        color: palette.onSurfaceVariant,
+                                      ),
+                                ),
+                                const SizedBox(height: AppSpacing.large),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: OutlinedButton.icon(
+                                        onPressed: () =>
+                                            context.go('/appliances'),
+                                        icon: const Icon(
+                                          Icons.kitchen_outlined,
+                                          size: 18,
+                                        ),
+                                        label: Text(
+                                          isArabic ? 'الأجهزة' : 'Appliances',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppSpacing.small),
+                                    Expanded(
+                                      child: OutlinedButton.icon(
+                                        onPressed: () => context.go('/budget'),
+                                        icon: const Icon(
+                                          Icons.account_balance_wallet_outlined,
+                                          size: 18,
+                                        ),
+                                        label: Text(
+                                          isArabic ? 'الميزانية' : 'Budget',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.medium,
+                        AppSpacing.small,
+                        AppSpacing.medium,
+                        AppSpacing.large,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                        Obx(
+                          () => ReadingInputMethods(
+                            l10n: l10n,
+                            selectedMethod: controller.selectedInputMethod.value,
+                            onMethodSelected: controller.selectInputMethod,
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.medium),
-                        if (_selectedInputMethod == ReadingInputMethod.manual)
-                          ManualReadingInput(
-                            key: const ValueKey('manual-reading-input'),
+                        Obx(() {
+                          final method = controller.selectedInputMethod.value;
+                          if (method == ReadingInputMethod.manual) {
+                            return ManualReadingInput(
+                              key: const ValueKey('manual-reading-input'),
+                              l10n: l10n,
+                              onReadingConfirmed: controller.updateAcceptedReading,
+                            );
+                          }
+                          if (method == ReadingInputMethod.camera) {
+                            return Obx(
+                              () => ReadingScannerViewfinder(
+                                l10n: l10n,
+                                readingDigits: controller.detectedReadingDigits.value,
+                                readingFraction: controller.detectedReadingFraction.value,
+                                accuracyPercent: controller.ocrAccuracyPercent.value,
+                                ocrVersion: 'OCR v2.4',
+                                isProcessing: controller.isOcrProcessing.value,
+                                onFlashPressed: () {
+                                  if (Get.isRegistered<ReadingScannerController>()) {
+                                    Get.find<ReadingScannerController>().toggleFlash();
+                                  }
+                                },
+                                onRetakePressed: () => context.push('/meter-scanner'),
+                                onGalleryPressed: () async {
+                                  final palette = AppColorPalette.of(context);
+                                  final success = await controller.pickCropAndRecognize(
+                                    toolbarColor: palette.primary,
+                                    toolbarWidgetColor: palette.onPrimary,
+                                    activeControlsColor: palette.secondary,
+                                    cropTitle: l10n.readingsMethodCamera,
+                                  );
+                                  if (success == false && context.mounted) {
+                                    final isArabic =
+                                        Localizations.localeOf(context).languageCode == 'ar';
+                                    ScaffoldMessenger.of(context)
+                                      ..hideCurrentSnackBar()
+                                      ..showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            isArabic
+                                                ? 'الأرقام غير واضحة. يرجى اقتصاص منطقة أرقام العداد بدقة.'
+                                                : 'Digits unclear. Please re-crop tightly around the 6 meter digits.',
+                                          ),
+                                        ),
+                                      );
+                                  }
+                                },
+                              ),
+                            );
+                          }
+                          return ReadingVoiceInput(
                             l10n: l10n,
-                            onReadingConfirmed: (reading) {
-                              setState(() => _acceptedReading = reading);
-                            },
-                          )
-                        else if (_selectedInputMethod == ReadingInputMethod.camera)
-                          ReadingScannerViewfinder(
-                            l10n: l10n,
-                            readingDigits: ReadingsDemoData.detectedReadingDigits,
-                            readingFraction: ReadingsDemoData.detectedReadingFraction,
-                            accuracyPercent: ReadingsDemoData.ocrAccuracyPercent,
-                            ocrVersion: ReadingsDemoData.ocrVersion,
-                            onFlashPressed: () {},
-                            onRetakePressed: () {},
-                          )
-                        else
-                          ReadingVoiceInput(
-                            l10n: l10n,
-                            resultError: _voiceParsingError,
+                            resultError: controller.voiceParsingError.value,
                             onFinalResult: (transcript) =>
-                                _handleVoiceFinalResult(transcript, l10n),
-                            onRecognitionStarted: () => setState(
-                              () => _voiceParsingError = null,
-                            ),
-                          ),
+                                controller.handleVoiceFinalResult(transcript, l10n),
+                            onRecognitionStarted: controller.clearVoiceParsingError,
+                          );
+                        }),
                         const SizedBox(height: AppSpacing.medium),
-                        ReadingConfirmationCard(
-                          l10n: l10n,
-                          initialReading: _acceptedReading,
-                          previousReading: ReadingsDemoData.previousReading,
-                          consumptionDifference: ReadingsDemoData.consumptionDifference,
-                          consumptionTier: ReadingsDemoData.consumptionTier,
-                          previousReadingDate: ReadingsDemoData.previousReadingDate,
-                          initialRecordedAt: ReadingsDemoData.recordedAt,
-                          initialNotes: l10n.readingsSampleNotes,
+                        Obx(() {
+                          final palette = AppColorPalette.of(context);
+                          final isArabic =
+                              Localizations.localeOf(context).languageCode == 'ar';
+                          final isBaseline = controller.isNextReadingBaseline.value;
+                          final diff = controller.liveConsumptionDifference;
+                          final tier = controller.liveConsumptionTier;
+                          final cost = controller.liveEstimatedCostEgp;
+                          final tierText = isBaseline
+                              ? (isArabic
+                                    ? 'قراءة البداية (0.0 ج.م)'
+                                    : 'Baseline (0.0 EGP)')
+                              : (isArabic
+                                    ? 'الشريحة $tier (${cost.toStringAsFixed(1)} ج.م)'
+                                    : 'Tier $tier (${cost.toStringAsFixed(1)} EGP)');
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (isBaseline && !controller.isDigitalPrepaidMeter) ...[
+                                Container(
+                                  key: const ValueKey('reading-baseline-banner'),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.medium,
+                                    vertical: AppSpacing.small,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: palette.secondaryContainer.withValues(
+                                      alpha: 0.55,
+                                    ),
+                                    borderRadius: const BorderRadius.all(
+                                      AppShapeTokens.medium,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.flag_outlined,
+                                        size: 18,
+                                        color: palette.secondary,
+                                      ),
+                                      const SizedBox(width: AppSpacing.small),
+                                      Expanded(
+                                        child: Text(
+                                          isArabic
+                                              ? 'قراءة البداية — نقطة الانطلاق لحساب الاستهلاك القادم'
+                                              : 'Baseline Reading — Starting Point',
+                                          style: AppTypography.textTheme.labelMedium
+                                              ?.copyWith(
+                                                color: palette.secondary,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.small),
+                              ],
+                              ReadingConfirmationCard(
+                                key: controller.confirmationCardKey,
+                                l10n: l10n,
+                                initialReading: controller.acceptedReading.value,
+                                previousReading: controller
+                                    .previousReadingValue
+                                    .value
+                                    .toStringAsFixed(0),
+                                consumptionDifference: diff.toStringAsFixed(1),
+                                consumptionTier: tierText,
+                                previousReadingDate:
+                                    controller.previousReadingDate.value,
+                                initialRecordedAt: DateTime.now(),
+                                initialNotes: l10n.readingsSampleNotes,
+                              ),
+                            ],
+                          );
+                        }),
+                        const SizedBox(height: AppSpacing.medium),
+                        Obx(
+                          () => controller.selectedInputMethod.value != ReadingInputMethod.voice
+                              ? ReadingVoiceInputInvitation(
+                                  l10n: l10n,
+                                  onPressed: () =>
+                                      controller.selectInputMethod(ReadingInputMethod.voice),
+                                )
+                              : const SizedBox.shrink(),
                         ),
-                        const SizedBox(height: AppSpacing.medium),
-                        if (_selectedInputMethod != ReadingInputMethod.voice)
-                          ReadingVoiceInputInvitation(
-                            l10n: l10n,
-                            onPressed: () => setState(
-                              () => _selectedInputMethod = ReadingInputMethod.voice,
-                            ),
-                          ),
                         const SizedBox(height: AppSpacing.medium),
                         ReadingSafetyNotice(l10n: l10n),
                         const SizedBox(height: AppSpacing.medium),
@@ -157,12 +340,26 @@ class _ReadingsScreenState extends State<ReadingsScreen> {
                           child: AppButton(
                             key: const ValueKey('reading-review-confirm'),
                             expand: true,
-                            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(l10n.readingsConfirmationPreviewMessage),
-                              ),
-                            ),
-                            leadingIcon: Icon(Icons.task_alt, size: 20),
+                            onPressed: () async {
+                              final saved = await controller.saveConfirmedReading();
+                              if (!context.mounted) return;
+                              final isArabic =
+                                  Localizations.localeOf(context).languageCode == 'ar';
+                              ScaffoldMessenger.of(context)
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      saved
+                                          ? (isArabic
+                                                ? 'تم حفظ القراءة بنجاح'
+                                                : 'Reading saved')
+                                          : l10n.readingsVoiceInvalidNumber,
+                                    ),
+                                  ),
+                                );
+                            },
+                            leadingIcon: const Icon(Icons.task_alt, size: 20),
                             style: FilledButton.styleFrom(
                               minimumSize: const Size(0, 52),
                               padding: const EdgeInsets.symmetric(
@@ -191,7 +388,8 @@ class _ReadingsScreenState extends State<ReadingsScreen> {
                         ),
                       ],
                     ),
-                  ),
+                  );
+                  }),
                 ),
               ],
             ),
@@ -202,45 +400,7 @@ class _ReadingsScreenState extends State<ReadingsScreen> {
         heightFactor: 1,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 448),
-          child: AppBottomNavigationBar(
-            currentIndex: 1,
-            destinations: [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: l10n.homeNavHome,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.speed),
-                label: l10n.homeNavReadings,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.analytics_outlined),
-                label: l10n.homeNavAnalytics,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.kitchen_outlined),
-                label: l10n.homeNavAppliances,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                label: l10n.homeNavSettings,
-              ),
-            ],
-            onDestinationSelected: (index) {
-              if (index == 0) {
-                context.go('/main-home');
-              } else if (index == 2) {
-                context.go('/analytics');
-              } else if (index == 1) {
-                context.go('/reading-history');
-              } else if (index == 3) {
-                context.go('/appliances');
-              } else if (index == 4) {
-                context.go('/settings');
-              }
-            },
-          ),
+          child: AppBottomNavigationBar.primary(context, currentIndex: 1),
         ),
       ),
     );

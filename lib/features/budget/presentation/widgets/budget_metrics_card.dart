@@ -55,14 +55,20 @@ class BudgetMetricsCard extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.small),
         Expanded(
-          child: _MetricTile(
-            label: isOverBudget ? l10n.budgetMetricOverrun : l10n.budgetMetricAvailable,
-            amount: availableAmountEgp,
-            currency: l10n.budgetCurrencyUnit,
-            valueColor: isOverBudget
-                ? AppColorPalette.of(context).error
-                : AppColorPalette.of(context).secondary,
-          ),
+          child: () {
+            final effectiveOverBudget =
+                isOverBudget && metrics.spentEgp > budgetCapEgp;
+            return _MetricTile(
+              label: effectiveOverBudget
+                  ? l10n.budgetMetricOverrun
+                  : l10n.budgetMetricAvailable,
+              amount: availableAmountEgp,
+              currency: l10n.budgetCurrencyUnit,
+              valueColor: effectiveOverBudget
+                  ? AppColorPalette.of(context).error
+                  : AppColorPalette.of(context).secondary,
+            );
+          }(),
         ),
       ],
     ),

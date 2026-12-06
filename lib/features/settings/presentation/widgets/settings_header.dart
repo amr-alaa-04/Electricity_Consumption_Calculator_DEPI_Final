@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_shape_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/buttons/app_icon_button.dart';
 import '../../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
@@ -58,13 +57,6 @@ class SettingsHeader extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-          AppIconButton(
-            icon: Icon(Icons.notifications_none),
-            tooltip: l10n.settingsNotificationsAction,
-            onPressed: null,
-            foregroundColor: AppColorPalette.of(context).onSurfaceVariant,
-            iconSize: 24,
           ),
         ],
       ),

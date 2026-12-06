@@ -1,5 +1,6 @@
+import 'package:dartx/dartx.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/navigation/app_navigation.dart';
@@ -8,9 +9,9 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/navigation/app_bottom_navigation_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../appliances_providers.dart';
 import '../domain/entities/appliance_dashboard_data.dart';
 import '../domain/entities/appliance.dart';
+import 'controllers/appliances_controller.dart';
 import 'widgets/appliance_card.dart';
 import 'widgets/appliance_category_filters.dart';
 import 'widgets/appliance_dashboard_summary_card.dart';
@@ -19,30 +20,46 @@ import 'widgets/appliances_management_header.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
-class AppliancesManagementScreen extends ConsumerStatefulWidget {
+class AppliancesManagementScreen extends StatelessWidget {
   const AppliancesManagementScreen({super.key});
 
-  @override
-  ConsumerState<AppliancesManagementScreen> createState() => _AppliancesManagementScreenState();
-}
-
-class _AppliancesManagementScreenState extends ConsumerState<AppliancesManagementScreen> {
-  Future<void> _openApplianceForm({Appliance? appliance}) async {
+  Future<void> _openApplianceForm(
+    BuildContext context, {
+    Appliance? appliance,
+  }) async {
     final draft = await ApplianceFormBottomSheet.show(
       context,
       appliance: appliance,
     );
-    if (!mounted || draft == null) return;
-    final l10n = AppLocalizations.of(context)!;
+    if (!context.mounted || draft == null) return;
+    var saved = true;
+    if (Get.isRegistered<AppliancesController>()) {
+      saved = await Get.find<AppliancesController>().saveDraft(draft);
+    }
+    if (!context.mounted) return;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.appliancesDraftReadyFeedback)));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            saved
+                ? (isArabic ? 'تم حفظ الجهاز بنجاح' : 'Appliance saved')
+                : (isArabic
+                      ? 'تعذر حفظ الجهاز، تم التراجع'
+                      : 'Failed to save appliance; changes reverted'),
+          ),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!Get.isRegistered<AppliancesController>()) {
+      AppliancesBinding().dependencies();
+    }
+    final controller = Get.find<AppliancesController>();
     final l10n = AppLocalizations.of(context)!;
-    final dashboard = ref.watch(appliancesProvider);
 
     return Scaffold(
       key: const ValueKey('appliances-management-screen'),
@@ -57,41 +74,47 @@ class _AppliancesManagementScreenState extends ConsumerState<AppliancesManagemen
                 AppliancesManagementHeader(
                   l10n: l10n,
                   onBackPressed: () => AppNavigation.popOrGo(context, '/main-home'),
-                  onAddPressed: _openApplianceForm,
+                  onAddPressed: () => _openApplianceForm(context),
                 ),
                 Expanded(
-                  child: dashboard.when(
-                    loading: () => Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircularProgressIndicator(),
-                          const SizedBox(height: AppSpacing.small),
-                          Text(l10n.loading),
-                        ],
-                      ),
-                    ),
-                    error: (_, _) => Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(l10n.appliancesLoadError),
-                          const SizedBox(height: AppSpacing.small),
-                          TextButton.icon(
-                            onPressed: () => ref.invalidate(appliancesProvider),
-                            icon: Icon(Icons.refresh),
-                            label: Text(l10n.retry),
-                          ),
-                        ],
-                      ),
-                    ),
-                    data: (data) => _AppliancesContent(
+                  child: Obx(() {
+                    if (controller.isLoading.value) {
+                      return Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const CircularProgressIndicator(),
+                            const SizedBox(height: AppSpacing.small),
+                            Text(l10n.loading),
+                          ],
+                        ),
+                      );
+                    }
+                    final data = controller.dashboardData.value;
+                    if (controller.hasError.value || data == null) {
+                      return Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(l10n.appliancesLoadError),
+                            const SizedBox(height: AppSpacing.small),
+                            TextButton.icon(
+                              onPressed: controller.loadDashboardData,
+                              icon: const Icon(Icons.refresh),
+                              label: Text(l10n.retry),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    return _AppliancesContent(
                       l10n: l10n,
                       data: data,
-                      onAddPressed: () => _openApplianceForm(),
-                      onEditPressed: (appliance) => _openApplianceForm(appliance: appliance),
-                    ),
-                  ),
+                      onAddPressed: () => _openApplianceForm(context),
+                      onEditPressed: (appliance) =>
+                          _openApplianceForm(context, appliance: appliance),
+                    );
+                  }),
                 ),
               ],
             ),
@@ -102,41 +125,7 @@ class _AppliancesManagementScreenState extends ConsumerState<AppliancesManagemen
         heightFactor: 1,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 448),
-          child: AppBottomNavigationBar(
-            currentIndex: 3,
-            destinations: [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: l10n.homeNavHome,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.speed),
-                label: l10n.homeNavReadings,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.analytics_outlined),
-                selectedIcon: Icon(Icons.analytics),
-                label: l10n.homeNavAnalytics,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.kitchen_outlined),
-                selectedIcon: Icon(Icons.kitchen),
-                label: l10n.homeNavAppliances,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                label: l10n.homeNavSettings,
-              ),
-            ],
-            onDestinationSelected: (index) {
-              if (index == 0) context.go('/main-home');
-              if (index == 1) context.go('/reading-history');
-              if (index == 2) context.go('/analytics');
-              if (index == 3) context.go('/appliances');
-              if (index == 4) context.go('/settings');
-            },
-          ),
+          child: AppBottomNavigationBar.primary(context, currentIndex: 2),
         ),
       ),
     );
@@ -173,59 +162,86 @@ class _AppliancesContent extends StatelessWidget {
         final horizontalPadding = constraints.maxWidth < 360
             ? AppSpacing.mobileGutter
             : AppSpacing.gutter;
-        return SingleChildScrollView(
+        return CustomScrollView(
           key: const ValueKey('appliances-content-scroll'),
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            AppSpacing.small,
-            horizontalPadding,
-            AppSpacing.large,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ApplianceDashboardSummaryCard(
-                l10n: l10n,
-                summary: data.summary,
-                largestConsumerName: largestConsumer,
-                onAnalyzePressed: () {},
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                AppSpacing.small,
+                horizontalPadding,
+                0,
               ),
-              const SizedBox(height: AppSpacing.medium),
-              ApplianceCategoryFilters(l10n: l10n, appliances: data.appliances),
-              const SizedBox(height: AppSpacing.medium),
-              for (var index = 0; index < data.appliances.length; index++) ...[
-                ApplianceCard(
-                  l10n: l10n,
-                  appliance: data.appliances[index],
-                  onEditPressed: () => onEditPressed(data.appliances[index]),
-                ),
-                if (index != data.appliances.length - 1) const SizedBox(height: AppSpacing.small),
-              ],
-              const SizedBox(height: AppSpacing.medium),
-              AppButton(
-                key: const ValueKey('appliances-add-cta'),
-                onPressed: onAddPressed,
-                expand: true,
-                leadingIcon: Icon(Icons.add_circle_outline),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                  backgroundColor: AppColorPalette.of(context).primary,
-                  foregroundColor: AppColorPalette.of(context).onPrimary,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(AppShapeTokens.large),
-                  ),
-                ),
-                child: Flexible(
-                  child: Text(
-                    l10n.appliancesAddButton,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                  ),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ApplianceDashboardSummaryCard(
+                      l10n: l10n,
+                      summary: data.summary,
+                      largestConsumerName: largestConsumer,
+                      onAnalyzePressed: () => context.push('/budget'),
+                    ),
+                    const SizedBox(height: AppSpacing.medium),
+                    ApplianceCategoryFilters(l10n: l10n, appliances: data.appliances),
+                    const SizedBox(height: AppSpacing.medium),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+              sliver: SliverList.separated(
+                itemCount: data.appliances.length,
+                separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.small),
+                itemBuilder: (context, index) {
+                  final appliance = data.appliances[index];
+                  final controller = Get.find<AppliancesController>();
+                  return Obx(
+                    () => ApplianceCard(
+                      l10n: l10n,
+                      appliance: appliance,
+                      suggestedDailyHours:
+                          controller.suggestedDailyHoursByApplianceId[appliance.id],
+                      onEditPressed: () => onEditPressed(appliance),
+                    ),
+                  );
+                },
+              ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                AppSpacing.medium,
+                horizontalPadding,
+                AppSpacing.large,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: AppButton(
+                  key: const ValueKey('appliances-add-cta'),
+                  onPressed: onAddPressed,
+                  expand: true,
+                  leadingIcon: const Icon(Icons.add_circle_outline),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                    backgroundColor: AppColorPalette.of(context).primary,
+                    foregroundColor: AppColorPalette.of(context).onPrimary,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(AppShapeTokens.large),
+                    ),
+                  ),
+                  child: Flexible(
+                    child: Text(
+                      l10n.appliancesAddButton,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
@@ -244,7 +260,7 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.electrical_services_outlined, size: 40),
+          const Icon(Icons.electrical_services_outlined, size: 40),
           const SizedBox(height: AppSpacing.small),
           Text(
             l10n.appliancesEmptyTitle,
@@ -264,17 +280,14 @@ String _largestConsumerName(
   List<Appliance> appliances,
   String largestConsumerId,
 ) {
-  for (final appliance in appliances) {
-    if (appliance.id == largestConsumerId) {
-      return switch (appliance.id) {
-        'appliance-living-room-ac' => l10n.appliancesNameLivingRoomAc,
-        'appliance-refrigerator' => l10n.appliancesNameRefrigerator,
-        'appliance-water-heater' => l10n.appliancesNameWaterHeater,
-        'appliance-washing-machine' => l10n.appliancesNameWashingMachine,
-        'appliance-lighting-smart-tvs' => l10n.appliancesNameLightingAndTv,
-        _ => appliance.name,
-      };
-    }
-  }
-  return '';
+  final appliance = appliances.firstOrNullWhere((item) => item.id == largestConsumerId);
+  if (appliance == null) return '';
+  return switch (appliance.id) {
+    'appliance-living-room-ac' => l10n.appliancesNameLivingRoomAc,
+    'appliance-refrigerator' => l10n.appliancesNameRefrigerator,
+    'appliance-water-heater' => l10n.appliancesNameWaterHeater,
+    'appliance-washing-machine' => l10n.appliancesNameWashingMachine,
+    'appliance-lighting-smart-tvs' => l10n.appliancesNameLightingAndTv,
+    _ => appliance.name,
+  };
 }

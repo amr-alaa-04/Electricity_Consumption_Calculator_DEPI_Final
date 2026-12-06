@@ -81,17 +81,9 @@ class SettingsAboutSection extends StatelessWidget {
               color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
             ),
             _AboutRow(
-              icon: Icons.security,
-              title: l10n.settingsPrivacyTerms,
-            ),
-            Divider(
-              height: 1,
-              color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
-            ),
-            _AboutRow(
-              icon: Icons.help_center_outlined,
-              title: l10n.settingsHelpSupport,
-              subtitle: l10n.settingsHelpSupportDescription,
+              icon: Icons.bolt_rounded,
+              title: l10n.appTitle,
+              subtitle: l10n.welcomeSubtitle,
               trailing: data.appVersion,
             ),
           ],
@@ -168,14 +160,6 @@ class _AboutRow extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(width: 4),
-        Icon(
-          Directionality.of(context) == TextDirection.rtl
-              ? Icons.chevron_left
-              : Icons.chevron_right,
-          color: AppColorPalette.of(context).onSurfaceVariant,
-          size: 22,
-        ),
       ],
     ),
   );

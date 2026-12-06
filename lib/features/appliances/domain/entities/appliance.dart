@@ -22,6 +22,7 @@ final class Appliance {
     this.ratedCurrentAmperes,
     this.powerFactor,
     this.quantity = 1,
+    this.isLed = true,
     this.standbyPowerWatts,
     this.notes,
   }) : assert(id != ''),
@@ -59,6 +60,9 @@ final class Appliance {
 
   /// Number of identical appliances represented by this profile.
   final int quantity;
+
+  /// Whether a lighting appliance uses LED bulbs (vs. standard incandescent/CFL).
+  final bool isLed;
 
   /// Optional standby rating described by SRS FR-APP-005.
   final double? standbyPowerWatts;

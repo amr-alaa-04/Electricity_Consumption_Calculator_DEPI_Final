@@ -10,9 +10,14 @@ final class ApplianceFormDraft {
     required this.powerWatts,
     required this.operatingHoursPerDay,
     required this.operatingDaysPerMonth,
+    this.voltage = 220.0,
+    this.quantity = 1,
+    this.isLed = true,
     this.id,
   }) : assert(name != ''),
        assert(powerWatts >= 1 && powerWatts <= 10000),
+       assert(voltage >= 50 && voltage <= 500),
+       assert(quantity >= 1 && quantity <= 100),
        assert(operatingHoursPerDay >= 0 && operatingHoursPerDay <= 24),
        assert(operatingDaysPerMonth >= 1 && operatingDaysPerMonth <= 31);
 
@@ -21,6 +26,9 @@ final class ApplianceFormDraft {
   final String name;
   final ApplianceCategory category;
   final double powerWatts;
+  final double voltage;
+  final int quantity;
+  final bool isLed;
   final double operatingHoursPerDay;
   final int operatingDaysPerMonth;
 }

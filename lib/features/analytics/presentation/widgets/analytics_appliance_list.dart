@@ -20,13 +20,12 @@ class AnalyticsApplianceList extends StatelessWidget {
   final List<ApplianceConsumption> appliances;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (var index = 0; index < appliances.length; index++) ...[
-        if (index > 0) const SizedBox(height: AppSpacing.small + AppSpacing.micro),
-        _ApplianceRow(l10n: l10n, appliance: appliances[index]),
-      ],
-    ],
+  Widget build(BuildContext context) => ListView.separated(
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    itemCount: appliances.length,
+    separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.small + AppSpacing.micro),
+    itemBuilder: (context, index) => _ApplianceRow(l10n: l10n, appliance: appliances[index]),
   );
 }
 

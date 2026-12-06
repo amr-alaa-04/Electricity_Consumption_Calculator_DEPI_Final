@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en_US, this message translates to:
-  /// **'Electricity Consumption Calculator'**
+  /// **'Joule'**
   String get appTitle;
 
   /// No description provided for @showPassword.
@@ -359,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBrandShort.
   ///
   /// In en_US, this message translates to:
-  /// **'Electricity Tracker'**
+  /// **'Joule'**
   String get onboardingBrandShort;
 
   /// No description provided for @onboardingBudgetMonthly.
@@ -599,7 +599,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeBrand.
   ///
   /// In en_US, this message translates to:
-  /// **'Electricity Tracker'**
+  /// **'Joule'**
   String get homeBrand;
 
   /// No description provided for @homeGovernment.
@@ -1966,7 +1966,7 @@ abstract class AppLocalizations {
   /// No description provided for @analyticsBrandName.
   ///
   /// In en_US, this message translates to:
-  /// **'Electricity Consumption'**
+  /// **'Joule'**
   String get analyticsBrandName;
 
   /// No description provided for @analyticsTitle.
@@ -3334,13 +3334,13 @@ abstract class AppLocalizations {
   /// No description provided for @tariffManagementTitle.
   ///
   /// In en_US, this message translates to:
-  /// **'Settings'**
+  /// **'Tariff & Bill Calculator'**
   String get tariffManagementTitle;
 
   /// No description provided for @tariffManagementSubtitle.
   ///
   /// In en_US, this message translates to:
-  /// **'Customize your account and app preferences'**
+  /// **'Egyptian residential progressive tiers (7 slabs)'**
   String get tariffManagementSubtitle;
 
   /// No description provided for @tariffManagementNotificationsTooltip.

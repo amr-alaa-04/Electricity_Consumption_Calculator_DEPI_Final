@@ -11,75 +11,99 @@ class TariffManagementHeader extends StatelessWidget {
   const TariffManagementHeader({
     required this.l10n,
     required this.onBackPressed,
+    this.activeMeterName = '',
+    this.isDigitalPrepaid = false,
     super.key,
   });
 
   final AppLocalizations l10n;
   final VoidCallback onBackPressed;
+  final String activeMeterName;
+  final bool isDigitalPrepaid;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: AppColorPalette.of(context).surface,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.gutter,
-        vertical: AppSpacing.small,
-      ),
-      child: Row(
-        children: [
-          AppIconButton(
-            key: const ValueKey('tariff-management-back'),
-            icon: Transform.flip(
-              flipX: Directionality.of(context) == TextDirection.rtl,
-              child: const Icon(Icons.arrow_back),
+  Widget build(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final palette = AppColorPalette.of(context);
+    return Material(
+      color: palette.surface,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.gutter,
+          vertical: AppSpacing.small,
+        ),
+        child: Row(
+          children: [
+            AppIconButton(
+              key: const ValueKey('tariff-management-back'),
+              icon: Transform.flip(
+                flipX: Directionality.of(context) == TextDirection.rtl,
+                child: const Icon(Icons.arrow_back),
+              ),
+              tooltip: l10n.commonBack,
+              onPressed: onBackPressed,
             ),
-            tooltip: l10n.commonBack,
-            onPressed: onBackPressed,
-          ),
-          const SizedBox(width: AppSpacing.micro),
-          AppIconTile(
-            icon: Icons.bolt,
-            size: 40,
-            iconSize: 22,
-            backgroundColor: AppColorPalette.of(context).secondary.withValues(
-              alpha: 0.2,
+            const SizedBox(width: AppSpacing.micro),
+            AppIconTile(
+              icon: Icons.bolt,
+              size: 40,
+              iconSize: 22,
+              backgroundColor: palette.secondary.withValues(alpha: 0.2),
+              iconColor: palette.primary,
+              borderRadius: const BorderRadius.all(AppShapeTokens.pill),
             ),
-            iconColor: AppColorPalette.of(context).primary,
-            borderRadius: BorderRadius.all(AppShapeTokens.pill),
-          ),
-          const SizedBox(width: AppSpacing.small),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.tariffManagementTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.textTheme.headlineSmall?.copyWith(
-                    color: AppColorPalette.of(context).primary,
-                    fontWeight: FontWeight.w700,
+            const SizedBox(width: AppSpacing.small),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.tariffManagementTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.textTheme.headlineSmall?.copyWith(
+                      color: palette.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                Text(
-                  l10n.tariffManagementSubtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.textTheme.labelMedium?.copyWith(
-                    color: AppColorPalette.of(context).onSurfaceVariant,
+                  Text(
+                    l10n.tariffManagementSubtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.textTheme.labelMedium?.copyWith(
+                      color: palette.onSurfaceVariant,
+                    ),
                   ),
-                ),
-              ],
+                  if (activeMeterName.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.small,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: palette.secondaryContainer.withValues(alpha: 0.6),
+                        borderRadius: const BorderRadius.all(
+                          AppShapeTokens.pill,
+                        ),
+                      ),
+                      child: Text(
+                        '$activeMeterName • ${isDigitalPrepaid ? (isArabic ? 'ديجيتال مسبق الدفع' : 'Digital Prepaid') : (isArabic ? 'ميكانيكي' : 'Mechanical')}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.textTheme.labelSmall?.copyWith(
+                          color: palette.secondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
-          AppIconButton(
-            icon: const Icon(Icons.notifications_none),
-            tooltip: l10n.tariffManagementNotificationsTooltip,
-            onPressed: null,
-            foregroundColor: AppColorPalette.of(context).onSurfaceVariant,
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
