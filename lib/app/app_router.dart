@@ -4,9 +4,12 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/database/active_meter_controller.dart';
+import '../core/notifications/notification_service.dart';
 
+import '../features/auth/presentation/controllers/auth_controller.dart';
 import '../features/auth/presentation/create_account_screen.dart';
 import '../features/auth/presentation/welcome_login_screen.dart';
+import '../features/auth/presentation/widgets/budget_auth_guard.dart';
 import '../features/analytics/presentation/analytics_screen.dart';
 import '../features/appliances/presentation/appliances_management_screen.dart';
 import '../features/bill_breakdown/presentation/bill_breakdown_screen.dart';
@@ -25,8 +28,16 @@ import '../features/settings/presentation/settings_screen.dart';
 import '../features/tariff_management/presentation/tariff_management_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final isAuthenticated = Get.isRegistered<AuthController>() &&
+      Get.find<AuthController>().isAuthenticated.value;
+  final hasActiveMeter = Get.isRegistered<ActiveMeterController>() &&
+      Get.find<ActiveMeterController>().activeMeter.value != null;
+  final initialRoute = isAuthenticated
+      ? (hasActiveMeter ? '/main-home' : '/meter-setup')
+      : '/onboarding/track-your-electricity';
+
   final router = GoRouter(
-    initialLocation: '/onboarding/track-your-electricity',
+    initialLocation: initialRoute,
     routes: [
       GoRoute(
         path: '/',
@@ -102,7 +113,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/budget',
-        builder: (_, _) => const BudgetManagementScreen(),
+        builder: (_, _) => BudgetAuthGuard.isAuthorized()
+            ? const BudgetManagementScreen()
+            : const BudgetAuthGateScreen(),
       ),
       GoRoute(
         path: '/settings',
@@ -156,6 +169,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ),
   );
 
+  NotificationService.attachRouter(router);
   ref.onDispose(router.dispose);
   return router;
 });

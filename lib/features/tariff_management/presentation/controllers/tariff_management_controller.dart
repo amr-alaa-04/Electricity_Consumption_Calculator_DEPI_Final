@@ -6,6 +6,7 @@ import '../../../../core/database/active_meter_controller.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/entities/meter_entity.dart';
 import '../../../../core/database/entities/tariff_tier_entity.dart';
+import '../../../../core/notifications/notification_service.dart';
 import '../../../budget/services/egyptian_tariff_solver.dart';
 import '../../domain/entities/tariff_management_data.dart';
 import '../../domain/entities/tariff_tier.dart';
@@ -137,10 +138,23 @@ class TariffManagementController extends GetxController {
         solver = EgyptianTariffSolver.defaultEgyptianResidential;
       }
 
-      data.value = _buildSnapshot(
+      final snapshot = _buildSnapshot(
         cycleKwh: liveCycleKwh.value,
         solver: solver,
       );
+      data.value = snapshot;
+      if (meterId != null && liveCycleKwh.value > 0) {
+        final appSettings = await db.settingsDao.getSettings();
+        if (appSettings?.tariffAlertsEnabled ?? true) {
+          unawaited(
+            NotificationService.triggerTariffTierAlert(
+              meterId: meterId,
+              tierNumber: snapshot.activeTierNumber,
+              cycleKwh: liveCycleKwh.value,
+            ),
+          );
+        }
+      }
     } catch (_) {
       if (!isClosed) {
         hasError.value = true;

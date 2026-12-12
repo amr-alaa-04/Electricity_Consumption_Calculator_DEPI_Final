@@ -8,16 +8,19 @@ import '../../../core/database/active_meter_controller.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/entities/app_settings_entity.dart';
 import '../../../core/database/entities/budget_config_entity.dart';
+import '../../../core/notifications/notification_service.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/navigation/app_bottom_navigation_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../analytics/presentation/controllers/analytics_controller.dart';
 import '../../appliances/presentation/controllers/appliances_controller.dart';
+import '../../auth/presentation/controllers/auth_controller.dart';
 import '../../bill_breakdown/presentation/controllers/bill_breakdown_controller.dart';
 import '../../budget/presentation/controllers/budget_management_controller.dart';
 import '../../readings/presentation/controllers/readings_controller.dart';
 import '../../tariff_management/presentation/controllers/tariff_management_controller.dart';
+import '../domain/entities/settings_dashboard_data.dart';
 import '../settings_providers.dart';
 import '../../../app/app_preferences_controller.dart';
 import 'settings_control_selection.dart';
@@ -367,6 +370,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
     if (confirmed == true && mounted) {
+      if (Get.isRegistered<AuthController>()) {
+        await Get.find<AuthController>().logout();
+      }
+      if (!mounted) return;
       context.go('/welcome-login');
     }
   }
@@ -427,10 +434,59 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             final meterCtrl = Get.find<ActiveMeterController>();
                             final activeMeter = meterCtrl.activeMeter.value;
                             final isDigital = meterCtrl.isDigitalPrepaid;
+                            final isArabic =
+                                Localizations.localeOf(context).languageCode ==
+                                'ar';
+                            var profileData = data;
+                            if (Get.isRegistered<AuthController>()) {
+                              final auth = Get.find<AuthController>();
+                              final user = auth.currentUser.value;
+                              if (auth.isAuthenticated.value && user != null) {
+                                profileData = SettingsDashboardData(
+                                  profileInitials: user.initials,
+                                  profileName: user.fullName.isNotEmpty
+                                      ? user.fullName
+                                      : data.profileName,
+                                  profileEmail: user.email.isNotEmpty
+                                      ? user.email
+                                      : (user.phone.isNotEmpty
+                                            ? user.phone
+                                            : data.profileEmail),
+                                  isProfileVerified: true,
+                                  defaultMeterNumber: data.defaultMeterNumber,
+                                  isDefaultMeterActive:
+                                      data.isDefaultMeterActive,
+                                  tariffEffectivePeriod:
+                                      data.tariffEffectivePeriod,
+                                  activeTariffTier: data.activeTariffTier,
+                                  appVersion: data.appVersion,
+                                );
+                              } else if (auth.isGuest.value) {
+                                profileData = SettingsDashboardData(
+                                  profileInitials: 'GU',
+                                  profileName:
+                                      isArabic ? 'حساب ضيف' : 'Guest User',
+                                  profileEmail: isArabic
+                                      ? 'سجّل الدخول لفتح ميزة الميزانية'
+                                      : 'Sign in to unlock Budget',
+                                  isProfileVerified: false,
+                                  defaultMeterNumber: data.defaultMeterNumber,
+                                  isDefaultMeterActive:
+                                      data.isDefaultMeterActive,
+                                  tariffEffectivePeriod:
+                                      data.tariffEffectivePeriod,
+                                  activeTariffTier: data.activeTariffTier,
+                                  appVersion: data.appVersion,
+                                );
+                              }
+                            }
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                SettingsProfileCard(l10n: l10n, data: data),
+                                SettingsProfileCard(
+                                  l10n: l10n,
+                                  data: profileData,
+                                ),
                                 const SizedBox(height: AppSpacing.medium),
                                 const SettingsMetersSection(),
                                 const SizedBox(height: AppSpacing.medium),
@@ -483,18 +539,63 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                         budgetAlertsEnabled: value,
                                       ),
                                     );
+                                    unawaited(
+                                      NotificationService.syncBudgetAlerts(
+                                        enabled: value,
+                                        requestPermissionIfNeeded: true,
+                                      ),
+                                    );
                                   },
                                   onReadingReminderChanged: (value) {
                                     setState(
                                       () => _readingReminderEnabled = value,
                                     );
                                     unawaited(_persistNotificationSettings());
+                                    unawaited(
+                                      NotificationService.syncReadingReminder(
+                                        enabled: value,
+                                        requestPermissionIfNeeded: true,
+                                      ),
+                                    );
+                                  },
+                                  onTestNotificationPressed: () async {
+                                    final sent = await NotificationService
+                                        .showTestNotification(
+                                      isArabic: Localizations.localeOf(context)
+                                              .languageCode ==
+                                          'ar',
+                                    );
+                                    if (!context.mounted) return;
+                                    final ar = Localizations.localeOf(context)
+                                            .languageCode ==
+                                        'ar';
+                                    ScaffoldMessenger.of(context)
+                                      ..hideCurrentSnackBar()
+                                      ..showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            sent
+                                                ? (ar
+                                                    ? 'تم إرسال الإشعار التجريبي'
+                                                    : 'Test notification sent')
+                                                : (ar
+                                                    ? 'يرجى السماح بالإشعارات من إعدادات الجهاز'
+                                                    : 'Please allow notification permissions in device settings'),
+                                          ),
+                                        ),
+                                      );
                                   },
                                   onTariffAlertsChanged: (value) {
                                     setState(
                                       () => _tariffAlertsEnabled = value,
                                     );
                                     unawaited(_persistNotificationSettings());
+                                    unawaited(
+                                      NotificationService.syncTariffAlerts(
+                                        enabled: value,
+                                        requestPermissionIfNeeded: true,
+                                      ),
+                                    );
                                   },
                                   onKeepLast6MonthsChanged: (value) =>
                                       unawaited(_handleKeepLast6MonthsChanged(value)),

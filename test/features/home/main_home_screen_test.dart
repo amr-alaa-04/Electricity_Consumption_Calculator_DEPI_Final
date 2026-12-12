@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:electricity_consumption_calculator/core/storage/key_value_store.dart';
 import 'package:electricity_consumption_calculator/core/widgets/navigation/app_bottom_navigation_bar.dart';
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 import 'package:electricity_consumption_calculator/core/theme/app_theme.dart';
+import 'package:electricity_consumption_calculator/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:electricity_consumption_calculator/features/home/presentation/main_home_screen.dart';
 import 'package:electricity_consumption_calculator/l10n/generated/app_localizations.dart';
 import 'package:electricity_consumption_calculator/main.dart';
@@ -61,22 +63,42 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    Get.put<AuthController>(
+      AuthController(store: _MemoryKeyValueStore()),
+      permanent: true,
+    );
+
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await tester.pumpAndSettle();
     GoRouter.of(tester.element(find.byKey(const ValueKey('onboarding-next')))).go('/welcome-login');
     await tester.pumpAndSettle();
 
+    await tester.enterText(
+      find.byKey(const ValueKey('welcome-identifier')),
+      'user@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('welcome-password')),
+      'secret123',
+    );
     await tester.tap(find.byKey(const ValueKey('welcome-login-button')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('meter-setup-screen')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Home budget card opens Budget Management', (tester) async {
+  testWidgets('Home budget card opens Budget Management when authenticated', (tester) async {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+
+    final auth = Get.put<AuthController>(
+      AuthController(store: _MemoryKeyValueStore()),
+      permanent: true,
+    );
+    auth.isAuthenticated.value = true;
+    auth.isGuest.value = false;
 
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await tester.pumpAndSettle();
@@ -97,6 +119,38 @@ void main() {
       ).uri.path,
       '/budget',
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Guest user sees sign-in dialog when tapping Budget', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final auth = Get.put<AuthController>(
+      AuthController(store: _MemoryKeyValueStore()),
+      permanent: true,
+    );
+    await auth.enterGuestMode();
+
+    await tester.pumpWidget(const ProviderScope(child: MyApp()));
+    await tester.pumpAndSettle();
+    GoRouter.of(
+      tester.element(find.byKey(const ValueKey('onboarding-next'))),
+    ).go('/main-home');
+    await tester.pumpAndSettle();
+
+    final budgetCard = find.byKey(const ValueKey('home-budget-card'));
+    await tester.ensureVisible(budgetCard);
+    await tester.tap(budgetCard);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('budget-auth-required-dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('budget-auth-signin-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('welcome-login-screen')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -135,11 +189,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('/budget directly renders Budget Management', (tester) async {
+  testWidgets('/budget directly renders Budget Management when authenticated', (tester) async {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+
+    final auth = Get.put<AuthController>(
+      AuthController(store: _MemoryKeyValueStore()),
+      permanent: true,
+    );
+    auth.isAuthenticated.value = true;
+    auth.isGuest.value = false;
 
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await tester.pumpAndSettle();
@@ -159,6 +220,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+
+    final auth = Get.put<AuthController>(
+      AuthController(store: _MemoryKeyValueStore()),
+      permanent: true,
+    );
+    auth.isAuthenticated.value = true;
+    auth.isGuest.value = false;
 
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await tester.pumpAndSettle();
@@ -279,4 +347,21 @@ void main() {
     expect(find.byKey(const ValueKey('home-trend-card')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
+
+class _MemoryKeyValueStore implements KeyValueStore {
+  final Map<String, String> _values = {};
+
+  @override
+  Future<String?> read(String key) async => _values[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    _values[key] = value;
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    _values.remove(key);
+  }
 }

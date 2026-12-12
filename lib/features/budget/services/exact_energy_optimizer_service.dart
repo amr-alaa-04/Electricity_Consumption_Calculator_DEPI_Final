@@ -64,6 +64,17 @@ class HouseholdBaselineModel {
     this.remainingDaysInMonth = 30,
   });
 
+  /// Zero-assumption baseline when no hidden/unregistered appliances are assumed.
+  const HouseholdBaselineModel.zero({this.remainingDaysInMonth = 30})
+      : fridgesCount = 0,
+        routersCount = 0,
+        activeLampsCount = 0,
+        lampWatt = 0.0,
+        lampHoursPerDay = 0.0,
+        phonesCount = 0,
+        laptopsCount = 0,
+        standbyVampireLoadKwhPerDay = 0.0;
+
   final int fridgesCount;
   final int routersCount;
   final int activeLampsCount;

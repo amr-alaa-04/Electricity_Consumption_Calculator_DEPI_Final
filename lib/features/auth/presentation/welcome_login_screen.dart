@@ -7,6 +7,7 @@ import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/surfaces/app_icon_tile.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'controllers/auth_controller.dart';
 import 'widgets/welcome_login_form_card.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
@@ -19,11 +20,51 @@ class WelcomeLoginScreen extends StatefulWidget {
 }
 
 class _WelcomeLoginScreenState extends State<WelcomeLoginScreen> {
+  final _identifierController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _rememberMe = true;
+
+  AuthController get _authController => Get.isRegistered<AuthController>()
+      ? Get.find<AuthController>()
+      : Get.put<AuthController>(AuthController(), permanent: true);
+
+  @override
+  void dispose() {
+    _identifierController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _navigateAfterAuth() async {
+    var hasMeter = false;
+    if (Get.isRegistered<AppDatabase>()) {
+      final meters = await Get.find<AppDatabase>().meterDao.getAllMeters();
+      hasMeter = meters.isNotEmpty;
+    }
+    if (!mounted) return;
+    context.go(hasMeter ? '/meter-selection' : '/meter-setup');
+  }
+
+  Future<void> _handleLogin() async {
+    final success = await _authController.login(
+      identifier: _identifierController.text,
+      password: _passwordController.text,
+      rememberMe: _rememberMe,
+    );
+    if (!success || !mounted) return;
+    await _navigateAfterAuth();
+  }
+
+  Future<void> _handleGuest() async {
+    await _authController.enterGuestMode();
+    if (!mounted) return;
+    await _navigateAfterAuth();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final auth = _authController;
 
     return Scaffold(
       key: const ValueKey('welcome-login-screen'),
@@ -49,24 +90,19 @@ class _WelcomeLoginScreenState extends State<WelcomeLoginScreen> {
                     children: [
                       _header(context, l10n),
                       const SizedBox(height: AppSpacing.large),
-                      WelcomeLoginFormCard(
-                        l10n: l10n,
-                        rememberMe: _rememberMe,
-                        onRememberMeChanged: (value) => setState(() => _rememberMe = value),
-                        onLoginPressed: () async {
-                          var hasMeter = false;
-                          if (Get.isRegistered<AppDatabase>()) {
-                            final meters = await Get.find<AppDatabase>()
-                                .meterDao
-                                .getAllMeters();
-                            hasMeter = meters.isNotEmpty;
-                          }
-                          if (!context.mounted) return;
-                          context.go(
-                            hasMeter ? '/meter-selection' : '/meter-setup',
-                          );
-                        },
-                        onGuestPressed: () {},
+                      Obx(
+                        () => WelcomeLoginFormCard(
+                          l10n: l10n,
+                          rememberMe: _rememberMe,
+                          identifierController: _identifierController,
+                          passwordController: _passwordController,
+                          errorText: auth.errorMessage.value,
+                          isLoading: auth.isLoading.value,
+                          onRememberMeChanged: (value) =>
+                              setState(() => _rememberMe = value),
+                          onLoginPressed: _handleLogin,
+                          onGuestPressed: _handleGuest,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.medium),
                       _registerLink(l10n),

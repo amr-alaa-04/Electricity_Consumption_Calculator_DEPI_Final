@@ -21,6 +21,7 @@ class SettingsNotificationsSection extends StatelessWidget {
     this.isDigitalPrepaid = false,
     this.keepLast6MonthsOnly = true,
     this.onKeepLast6MonthsChanged,
+    this.onTestNotificationPressed,
     super.key,
   });
 
@@ -34,6 +35,7 @@ class SettingsNotificationsSection extends StatelessWidget {
   final bool isDigitalPrepaid;
   final bool keepLast6MonthsOnly;
   final ValueChanged<bool>? onKeepLast6MonthsChanged;
+  final VoidCallback? onTestNotificationPressed;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -73,6 +75,63 @@ class SettingsNotificationsSection extends StatelessWidget {
                 value: readingReminderEnabled,
                 onChanged: onReadingReminderChanged,
               ),
+              if (onTestNotificationPressed != null) ...[
+                Divider(
+                  height: 1,
+                  color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
+                ),
+                InkWell(
+                  key: const ValueKey('settings-test-notification-button'),
+                  onTap: onTestNotificationPressed,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.medium,
+                      vertical: AppSpacing.small + 2,
+                    ),
+                    child: Row(
+                      children: [
+                        AppIconTile(
+                          icon: Icons.notifications_outlined,
+                          backgroundColor: AppColorPalette.of(context).surfaceContainer,
+                        ),
+                        const SizedBox(width: AppSpacing.small + 4),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                Localizations.localeOf(context).languageCode == 'ar'
+                                    ? 'إرسال إشعار تجريبي'
+                                    : 'Send Test Notification',
+                                style: AppTypography.textTheme.bodyMedium?.copyWith(
+                                  color: AppColorPalette.of(context).primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                Localizations.localeOf(context).languageCode == 'ar'
+                                    ? 'تحقق من وصول تنبيه القراءة اليومية (8:00 صباحاً) فوراً'
+                                    : 'Verify daily 8:00 AM reading reminder delivery right now',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.textTheme.bodySmall?.copyWith(
+                                  color: AppColorPalette.of(context).onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.small),
+                        Icon(
+                          Icons.send_rounded,
+                          size: 18,
+                          color: AppColorPalette.of(context).primary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ],
             Divider(
               height: 1,

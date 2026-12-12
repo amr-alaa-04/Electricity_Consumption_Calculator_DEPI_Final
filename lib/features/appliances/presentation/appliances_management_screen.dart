@@ -1,7 +1,6 @@
 import 'package:dartx/dartx.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/navigation/app_navigation.dart';
 import '../../../core/theme/app_shape_tokens.dart';
@@ -9,6 +8,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/navigation/app_bottom_navigation_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../auth/presentation/widgets/budget_auth_guard.dart';
 import '../domain/entities/appliance_dashboard_data.dart';
 import '../domain/entities/appliance.dart';
 import 'controllers/appliances_controller.dart';
@@ -231,7 +231,10 @@ class _AppliancesContent extends StatelessWidget {
                       l10n: l10n,
                       summary: data.summary,
                       largestConsumerName: largestConsumer,
-                      onAnalyzePressed: () => context.push('/budget'),
+                      onAnalyzePressed: () => BudgetAuthGuard.navigateToBudget(
+                        context,
+                        push: true,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.medium),
                     ApplianceCategoryFilters(l10n: l10n, appliances: data.appliances),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../features/auth/presentation/widgets/budget_auth_guard.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../database/active_meter_controller.dart';
 import '../../theme/app_shape_tokens.dart';
@@ -96,7 +97,7 @@ class AppBottomNavigationBar extends StatelessWidget {
               case 1:
                 context.go('/appliances');
               case 2:
-                context.go('/budget');
+                BudgetAuthGuard.navigateToBudget(context);
               case 3:
                 context.go('/settings');
             }
@@ -144,7 +145,7 @@ class AppBottomNavigationBar extends StatelessWidget {
             case 2:
               context.go('/appliances');
             case 3:
-              context.go('/budget');
+              BudgetAuthGuard.navigateToBudget(context);
             case 4:
               context.go('/settings');
           }

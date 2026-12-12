@@ -4,11 +4,15 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
 import 'core/database/active_meter_controller.dart';
 import 'core/database/app_database.dart';
+import 'core/database/app_database_scope.dart';
 import 'core/logging/app_logger.dart';
+import 'core/notifications/notification_service.dart';
+import 'features/auth/presentation/controllers/auth_controller.dart';
 export 'app/app.dart' show MyApp;
 
 void main() {
@@ -26,17 +30,77 @@ void main() {
     return true;
   };
 
-  runZonedGuarded(
+  runZonedGuarded(    
     () async {
       WidgetsFlutterBinding.ensureInitialized();
+      const supabaseUrl = String.fromEnvironment(
+        'SUPABASE_URL',
+        defaultValue: 'https://jeytdlwpwwtduezxoutj.supabase.co',
+      );
+      const supabaseAnonKey = String.fromEnvironment(
+        'SUPABASE_ANON_KEY',
+        defaultValue: 'sb_publishable_k7JQbk7JHKCsvKeULK69Vg_pit2pVQk',
+      );
+      if (supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty) {
+        try {
+          await Supabase.initialize(
+            url: supabaseUrl,
+            anonKey: supabaseAnonKey,
+          );
+        } catch (error, stackTrace) {
+          appLogger.error(
+            'Supabase initialization failed; falling back to local auth',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+      }
+
       try {
-        final db = await AppDatabase.openAndInitialize();
+        await NotificationService.initialize();
+
+        final authController = Get.put<AuthController>(
+          AuthController(),
+          permanent: true,
+        );
+        await authController.restoreSession();
+
+        final initialScope = authController.currentScopeId;
+        AppDatabaseScope.setInitialScope(initialScope);
+        final db = await AppDatabase.openAndInitialize(
+          databaseName: AppDatabaseScope.databaseNameForScope(initialScope),
+        );
         Get.put<AppDatabase>(db, permanent: true);
         final activeMeterController = Get.put<ActiveMeterController>(
           ActiveMeterController(),
           permanent: true,
         );
         await activeMeterController.refreshMeter();
+
+        final settings = await db.settingsDao.getSettings();
+        final reminderEnabled = settings?.readingReminderEnabled ?? true;
+        final tariffAlertsEnabled = settings?.tariffAlertsEnabled ?? true;
+        final activeMeterId = activeMeterController.activeMeter.value?.id;
+        final budgetConfig = activeMeterId != null
+            ? await db.budgetDao.getBudgetForMeter(activeMeterId)
+            : null;
+        final budgetAlertsEnabled = budgetConfig == null
+            ? true
+            : (budgetConfig.preventiveAlert80 || budgetConfig.breachAlert100);
+
+        await NotificationService.syncBudgetAlerts(
+          enabled: budgetAlertsEnabled,
+        );
+        await NotificationService.syncTariffAlerts(
+          enabled: tariffAlertsEnabled,
+        );
+        if (reminderEnabled) {
+          await NotificationService.syncReadingReminder(
+            enabled: true,
+            requestPermissionIfNeeded: true,
+          );
+        }
+
         runApp(const ProviderScope(child: MyApp()));
       } catch (error, stackTrace) {
         appLogger.error(

@@ -11,6 +11,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import 'controllers/manual_reading_controller.dart';
 import 'controllers/reading_confirmation_controller.dart';
 import 'controllers/reading_scanner_controller.dart';
+import '../../auth/presentation/widgets/budget_auth_guard.dart';
 import 'controllers/readings_controller.dart';
 import 'widgets/manual_reading_input.dart';
 import 'widgets/meter_switcher_sheet.dart';
@@ -192,7 +193,8 @@ class _ReadingsScreenState extends State<ReadingsScreen> {
                                     const SizedBox(width: AppSpacing.small),
                                     Expanded(
                                       child: OutlinedButton.icon(
-                                        onPressed: () => context.go('/budget'),
+                                        onPressed: () =>
+                                    BudgetAuthGuard.navigateToBudget(context),
                                         icon: const Icon(
                                           Icons.account_balance_wallet_outlined,
                                           size: 18,

@@ -11,9 +11,28 @@ import '../../../../l10n/generated/app_localizations.dart';
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
 class CreateAccountFormCard extends StatelessWidget {
-  const CreateAccountFormCard({required this.l10n, super.key});
+  const CreateAccountFormCard({
+    required this.l10n,
+    this.fullNameController,
+    this.emailController,
+    this.phoneController,
+    this.passwordController,
+    this.confirmPasswordController,
+    this.errorText,
+    this.isLoading = false,
+    this.onSubmitPressed,
+    super.key,
+  });
 
   final AppLocalizations l10n;
+  final TextEditingController? fullNameController;
+  final TextEditingController? emailController;
+  final TextEditingController? phoneController;
+  final TextEditingController? passwordController;
+  final TextEditingController? confirmPasswordController;
+  final String? errorText;
+  final bool isLoading;
+  final VoidCallback? onSubmitPressed;
 
   @override
   Widget build(BuildContext context) => AppSurfaceCard(
@@ -35,53 +54,74 @@ class CreateAccountFormCard extends StatelessWidget {
         _fieldLabel(context, l10n.createAccountFullNameLabel),
         AppTextField(
           key: const ValueKey('create-account-full-name'),
+          controller: fullNameController,
           hintText: l10n.createAccountFullNameHint,
           keyboardType: TextInputType.name,
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
           autofillHints: [AutofillHints.name],
+          enabled: !isLoading,
           prefixIcon: Icon(Icons.person_outline),
         ),
         const SizedBox(height: AppSpacing.medium),
         _fieldLabel(context, l10n.createAccountEmailLabel),
         AppTextField(
           key: const ValueKey('create-account-email'),
+          controller: emailController,
           hintText: l10n.createAccountEmailHint,
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
           textDirection: TextDirection.ltr,
           autofillHints: [AutofillHints.email],
           autocorrect: false,
+          enabled: !isLoading,
           prefixIcon: Icon(Icons.mail_outline),
         ),
         const SizedBox(height: AppSpacing.medium),
         _fieldLabel(context, l10n.createAccountPhoneLabel),
         AppTextField(
           key: const ValueKey('create-account-phone'),
+          controller: phoneController,
           hintText: l10n.createAccountPhoneHint,
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.next,
           textDirection: TextDirection.ltr,
           autofillHints: [AutofillHints.telephoneNumber],
+          enabled: !isLoading,
           prefixIcon: Icon(Icons.phone_outlined),
         ),
         const SizedBox(height: AppSpacing.medium),
         _fieldLabel(context, l10n.welcomePasswordLabel),
         AppPasswordField(
           key: const ValueKey('create-account-password'),
+          controller: passwordController,
           hintText: l10n.createAccountPasswordHint,
+          enabled: !isLoading,
         ),
         const SizedBox(height: AppSpacing.medium),
         _fieldLabel(context, l10n.createAccountConfirmPasswordLabel),
         AppPasswordField(
           key: const ValueKey('create-account-confirm-password'),
+          controller: confirmPasswordController,
           hintText: l10n.createAccountConfirmPasswordHint,
+          enabled: !isLoading,
         ),
+        if (errorText != null && errorText!.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.small),
+          Text(
+            errorText!,
+            key: const ValueKey('create-account-error-text'),
+            style: AppTypography.textTheme.bodySmall?.copyWith(
+              color: AppColorPalette.of(context).error,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.large),
         AppButton(
           key: const ValueKey('create-account-submit'),
           expand: true,
-          onPressed: () {},
+          onPressed: isLoading ? null : onSubmitPressed,
           style: FilledButton.styleFrom(
             minimumSize: const Size(0, 52),
             backgroundColor: AppColorPalette.of(context).primaryContainer,

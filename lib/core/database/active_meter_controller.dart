@@ -34,6 +34,23 @@ class ActiveMeterController extends GetxController {
         await Get.find<AppDatabase>().meterDao.getActiveMeter();
   }
 
+  /// Re-binds the active meter stream after switching user/guest databases.
+  Future<void> rebindDatabase() async {
+    await _sub?.cancel();
+    _sub = null;
+    if (!Get.isRegistered<AppDatabase>()) {
+      activeMeter.value = null;
+      return;
+    }
+    _sub = Get.find<AppDatabase>().meterDao.watchActiveMeter().listen(
+      (meter) {
+        activeMeter.value = meter;
+      },
+      onError: (_) {},
+    );
+    await refreshMeter();
+  }
+
   @override
   void onClose() {
     _sub?.cancel();

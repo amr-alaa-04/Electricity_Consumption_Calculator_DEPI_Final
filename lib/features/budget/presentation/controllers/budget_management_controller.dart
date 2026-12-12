@@ -8,6 +8,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/entities/budget_config_entity.dart';
 import '../../../../core/database/entities/or_allocation_entity.dart';
 import '../../../../core/logging/app_logger.dart';
+import '../../../../core/notifications/notification_service.dart';
 import '../../../appliances/domain/entities/appliance.dart';
 import '../../../appliances/domain/entities/appliance_category.dart';
 import '../../../appliances/presentation/controllers/appliances_controller.dart';
@@ -126,7 +127,7 @@ class BudgetManagementController extends GetxController {
           ? ((spent / cap) * 100).round().clamp(0, 9999)
           : (spent > 0 ? 100 : 0);
       final remaining = cap - spent;
-      final status = (cap > 0 && spent > cap) || (cap <= 0 && spent > 0)
+      final status = (cap > 0 && spent > cap)
           ? BudgetStatus.critical
           : (cap > 0 && pct >= 80 ? BudgetStatus.warning : BudgetStatus.normal);
       return BudgetStatusScenario(
@@ -160,15 +161,28 @@ class BudgetManagementController extends GetxController {
   }
 
   BudgetEndOfCycleProjection get liveProjection {
+    final appliancesEmpty =
+        (_appliancesController?.dashboardData.value?.appliances ?? const [])
+            .isEmpty;
+    if (Get.isRegistered<AppDatabase>() &&
+        appliancesEmpty &&
+        (!hasLiveCycleReadings.value || currentCycleKwh.value <= 0)) {
+      final cap = effectiveCap;
+      return BudgetEndOfCycleProjection(
+        estimatedCostEgp: 0.0,
+        isWithinBudget: true,
+        estimatedSurplusEgp: cap > 0 ? cap : 0.0,
+      );
+    }
     final opt = optimizationResult.value;
     if (opt != null) {
       final cap = effectiveCap;
       final est = opt.projectedBillEgp;
-      final diff = cap - est;
+      final isWithin = cap <= 0 || est <= cap;
       return BudgetEndOfCycleProjection(
         estimatedCostEgp: est,
-        isWithinBudget: diff >= 0,
-        estimatedSurplusEgp: diff.abs(),
+        isWithinBudget: isWithin,
+        estimatedSurplusEgp: cap > 0 ? (cap - est).abs() : 0.0,
       );
     }
     if (hasLiveCycleReadings.value || Get.isRegistered<AppDatabase>()) {
@@ -184,11 +198,11 @@ class BudgetManagementController extends GetxController {
       final est = dailyBurnRateKwh.value > 0
           ? _tariffSolver.kwhToCost(projectedKwh)
           : currentCycleSpendEgp.value;
-      final diff = cap - est;
+      final isWithin = cap <= 0 || est <= cap;
       return BudgetEndOfCycleProjection(
         estimatedCostEgp: est,
-        isWithinBudget: diff >= 0,
-        estimatedSurplusEgp: diff.abs(),
+        isWithinBudget: isWithin,
+        estimatedSurplusEgp: cap > 0 ? (cap - est).abs() : 0.0,
       );
     }
     return monthlyBudget.value?.endOfCycleProjection ??
@@ -313,6 +327,32 @@ class BudgetManagementController extends GetxController {
     currentCycleKwh.value = totalKwh;
     currentCycleSpendEgp.value = _tariffSolver.kwhToCost(totalKwh);
     dailyBurnRateKwh.value = totalKwh / elapsedSinceCycleStart;
+
+    final cap = effectiveCap;
+    if (cap > 0 && currentCycleSpendEgp.value > 0) {
+      final ratio = currentCycleSpendEgp.value / cap;
+      if (ratio >= 1.0 &&
+          (effectiveAlerts[BudgetAlertThreshold.breach100] ?? true)) {
+        unawaited(
+          NotificationService.triggerBudgetThresholdAlert(
+            meterId: _activeMeterId,
+            percent: 100,
+            currentSpendEgp: currentCycleSpendEgp.value,
+            capEgp: cap,
+          ),
+        );
+      } else if (ratio >= 0.8 &&
+          (effectiveAlerts[BudgetAlertThreshold.preventive80] ?? true)) {
+        unawaited(
+          NotificationService.triggerBudgetThresholdAlert(
+            meterId: _activeMeterId,
+            percent: 80,
+            currentSpendEgp: currentCycleSpendEgp.value,
+            capEgp: cap,
+          ),
+        );
+      }
+    }
   }
 
   ({
@@ -446,26 +486,7 @@ class BudgetManagementController extends GetxController {
     final appliances =
         _appliancesController?.dashboardData.value?.appliances ?? const [];
     final mapped = mapAppliances(appliances);
-    final hasFridge = appliances.any((a) {
-      final lower = a.name.toLowerCase();
-      return a.category == ApplianceCategory.refrigeration ||
-          lower.contains('refrigerator') ||
-          lower.contains('fridge') ||
-          lower.contains('freezer') ||
-          lower.contains('ثلاجة') ||
-          lower.contains('فريزر');
-    });
-    final hasRouter = appliances.any((a) {
-      final lower = a.name.toLowerCase();
-      return lower.contains('router') ||
-          lower.contains('modem') ||
-          lower.contains('راوتر') ||
-          lower.contains('مودم');
-    });
-    final baseline = HouseholdBaselineModel(
-      fridgesCount: hasFridge ? 0 : 1,
-      routersCount: hasRouter ? 0 : 1,
-    );
+    const baseline = HouseholdBaselineModel.zero();
     unawaited(
       runBudgetOptimization(
         currentMeterKwh: currentCycleKwh.value,

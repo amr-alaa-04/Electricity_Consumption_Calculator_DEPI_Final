@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/database/active_meter_controller.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
@@ -9,6 +10,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../analytics/presentation/controllers/analytics_controller.dart';
 import '../../../appliances/presentation/controllers/appliances_controller.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../budget/presentation/controllers/budget_management_controller.dart';
 import '../../../readings/presentation/controllers/reading_history_controller.dart';
 import '../../../readings/presentation/controllers/readings_controller.dart';
@@ -24,65 +26,114 @@ class HomeProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final identity = Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColorPalette.of(context).surfaceContainer,
-              border: Border.all(
-                color: AppColorPalette.of(context).secondary.withValues(alpha: 0.35),
-                width: 2,
-              ),
-            ),
-            child: Center(
-              child: Text(
-                l10n.homeAvatarInitials,
-                style: AppTypography.textTheme.labelLarge?.copyWith(
-                  color: AppColorPalette.of(context).primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.small),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        l10n.homeGreeting,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.textTheme.headlineSmall?.copyWith(
-                          color: AppColorPalette.of(context).onSurface,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.micro),
-                    Icon(Icons.verified, color: AppColorPalette.of(context).secondary, size: 16),
-                  ],
-                ),
-                Text(
-                  l10n.homeGreetingDate,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.textTheme.labelMedium?.copyWith(
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? AppColorPalette.of(context).onSurfaceVariant
-                        : AppColorPalette.of(context).outline,
+      final locale = Localizations.localeOf(context);
+      final isArabic = locale.languageCode == 'ar';
+      final formattedDate = DateFormat.yMMMMEEEEd(
+        locale.toLanguageTag(),
+      ).format(DateTime.now());
+
+      Widget buildIdentity({
+        required String initials,
+        required String greeting,
+        required bool isVerified,
+      }) =>
+          Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColorPalette.of(context).surfaceContainer,
+                  border: Border.all(
+                    color: AppColorPalette.of(context)
+                        .secondary
+                        .withValues(alpha: 0.35),
+                    width: 2,
                   ),
                 ),
-              ],
-            ),
-          ),
-        ],
-      );
+                child: Center(
+                  child: Text(
+                    initials,
+                    style: AppTypography.textTheme.labelLarge?.copyWith(
+                      color: AppColorPalette.of(context).primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.small),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            greeting,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.textTheme.headlineSmall
+                                ?.copyWith(
+                                  color: AppColorPalette.of(context).onSurface,
+                                ),
+                          ),
+                        ),
+                        if (isVerified) ...[
+                          const SizedBox(width: AppSpacing.micro),
+                          Icon(
+                            Icons.verified,
+                            color: AppColorPalette.of(context).secondary,
+                            size: 16,
+                          ),
+                        ],
+                      ],
+                    ),
+                    Text(
+                      formattedDate,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.textTheme.labelMedium?.copyWith(
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColorPalette.of(context).onSurfaceVariant
+                            : AppColorPalette.of(context).outline,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+
+      final Widget identity = Get.isRegistered<AuthController>()
+          ? Obx(() {
+              final auth = Get.find<AuthController>();
+              final user = auth.currentUser.value;
+              if (auth.isAuthenticated.value && user != null) {
+                final displayName = user.fullName.isNotEmpty
+                    ? user.fullName
+                    : (user.email.isNotEmpty
+                          ? user.email.split('@').first
+                          : (isArabic ? 'مستخدم' : 'User'));
+                return buildIdentity(
+                  initials: user.initials,
+                  greeting:
+                      isArabic ? 'مرحباً، $displayName' : 'Hello, $displayName',
+                  isVerified: true,
+                );
+              }
+              return buildIdentity(
+                initials: 'GU',
+                greeting: isArabic ? 'مرحباً، ضيف' : 'Hello, Guest',
+                isVerified: false,
+              );
+            })
+          : buildIdentity(
+              initials: 'GU',
+              greeting: isArabic ? 'مرحباً، ضيف' : 'Hello, Guest',
+              isVerified: false,
+            );
       if (!Get.isRegistered<ActiveMeterController>()) {
         Get.put<ActiveMeterController>(ActiveMeterController(), permanent: true);
       }

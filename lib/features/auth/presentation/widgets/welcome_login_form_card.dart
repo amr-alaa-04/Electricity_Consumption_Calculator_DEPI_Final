@@ -17,6 +17,10 @@ class WelcomeLoginFormCard extends StatelessWidget {
     required this.onRememberMeChanged,
     required this.onLoginPressed,
     required this.onGuestPressed,
+    this.identifierController,
+    this.passwordController,
+    this.errorText,
+    this.isLoading = false,
     super.key,
   });
 
@@ -25,6 +29,10 @@ class WelcomeLoginFormCard extends StatelessWidget {
   final ValueChanged<bool> onRememberMeChanged;
   final VoidCallback onLoginPressed;
   final VoidCallback onGuestPressed;
+  final TextEditingController? identifierController;
+  final TextEditingController? passwordController;
+  final String? errorText;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) => AppSurfaceCard(
@@ -53,26 +61,41 @@ class WelcomeLoginFormCard extends StatelessWidget {
         _fieldLabel(context, l10n.welcomeIdentifierLabel),
         AppTextField(
           key: const ValueKey('welcome-identifier'),
+          controller: identifierController,
           hintText: l10n.welcomeIdentifierHint,
           keyboardType: TextInputType.text,
           textInputAction: TextInputAction.next,
           textDirection: TextDirection.ltr,
           autocorrect: false,
+          enabled: !isLoading,
           prefixIcon: Icon(Icons.mail_outline),
         ),
         const SizedBox(height: AppSpacing.medium),
         _fieldLabel(context, l10n.welcomePasswordLabel),
         AppPasswordField(
           key: const ValueKey('welcome-password'),
+          controller: passwordController,
           hintText: l10n.welcomePasswordHint,
+          enabled: !isLoading,
         ),
+        if (errorText != null && errorText!.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.small),
+          Text(
+            errorText!,
+            key: const ValueKey('welcome-error-text'),
+            style: AppTypography.textTheme.bodySmall?.copyWith(
+              color: AppColorPalette.of(context).error,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.small),
         _rememberAndForgot(context),
         const SizedBox(height: AppSpacing.small),
         AppButton(
           key: const ValueKey('welcome-login-button'),
           expand: true,
-          onPressed: onLoginPressed,
+          onPressed: isLoading ? null : onLoginPressed,
           trailingIcon: MediaQuery.sizeOf(context).width < 360
               ? null
               : Transform.flip(
@@ -101,7 +124,7 @@ class WelcomeLoginFormCard extends StatelessWidget {
           key: const ValueKey('welcome-guest-button'),
           variant: AppButtonVariant.outlined,
           expand: true,
-          onPressed: onGuestPressed,
+          onPressed: isLoading ? null : onGuestPressed,
           leadingIcon: MediaQuery.sizeOf(context).width < 360 ? null : Icon(Icons.bolt, size: 20),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, 50),

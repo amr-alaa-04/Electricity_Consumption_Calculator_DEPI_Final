@@ -32,7 +32,10 @@ class SettingsProfileCard extends StatelessWidget {
             Expanded(
               child: Row(
                 children: [
-                  _Avatar(initials: data.profileInitials),
+                  _Avatar(
+                    initials: data.profileInitials,
+                    isVerified: data.isProfileVerified,
+                  ),
                   const SizedBox(width: AppSpacing.small + 2),
                   Expanded(
                     child: Column(
@@ -106,9 +109,13 @@ class SettingsProfileCard extends StatelessWidget {
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.initials});
+  const _Avatar({
+    required this.initials,
+    required this.isVerified,
+  });
 
   final String initials;
+  final bool isVerified;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
@@ -133,22 +140,23 @@ class _Avatar extends StatelessWidget {
             ),
           ),
         ),
-        PositionedDirectional(
-          end: 0,
-          bottom: 0,
-          child: Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(
-              color: AppColorPalette.of(context).secondary,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: AppColorPalette.of(context).surfaceContainerLowest,
-                width: 2,
+        if (isVerified)
+          PositionedDirectional(
+            end: 0,
+            bottom: 0,
+            child: Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                color: AppColorPalette.of(context).secondary,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: AppColorPalette.of(context).surfaceContainerLowest,
+                  width: 2,
+                ),
               ),
             ),
           ),
-        ),
       ],
     ),
   );

@@ -3,8 +3,10 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/database/active_meter_controller.dart';
+import '../../../core/notifications/notification_center_sheet.dart';
 import '../../../core/theme/app_shape_tokens.dart';
 import '../../../core/widgets/navigation/app_bottom_navigation_bar.dart';
+import '../../auth/presentation/widgets/budget_auth_guard.dart';
 import 'controllers/home_dashboard_controller.dart';
 import 'widgets/home_disclaimer.dart';
 import 'widgets/home_header.dart';
@@ -47,7 +49,11 @@ class MainHomeScreen extends StatelessWidget {
                 width: contentWidth,
                 child: Column(
                   children: [
-                    HomeHeader(l10n: l10n, onNotificationsPressed: () {}),
+                    HomeHeader(
+                      l10n: l10n,
+                      onNotificationsPressed: () =>
+                          NotificationCenterSheet.show(context),
+                    ),
                     Expanded(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(
@@ -67,7 +73,10 @@ class MainHomeScreen extends StatelessWidget {
                             const SizedBox(height: AppSpacing.medium),
                             HomeBudgetCard(
                               l10n: l10n,
-                              onTap: () => context.push('/budget'),
+                              onTap: () => BudgetAuthGuard.navigateToBudget(
+                                context,
+                                push: true,
+                              ),
                             ),
                             const SizedBox(height: AppSpacing.medium),
                             Obx(
@@ -84,7 +93,8 @@ class MainHomeScreen extends StatelessWidget {
                                     context.push('/bill-breakdown'),
                                 onAppliancesPressed: () =>
                                     context.go('/appliances'),
-                                onBudgetPressed: () => context.go('/budget'),
+                                onBudgetPressed: () =>
+                                    BudgetAuthGuard.navigateToBudget(context),
                                 onTariffPressed: () =>
                                     context.push('/tariff-management'),
                               ),
