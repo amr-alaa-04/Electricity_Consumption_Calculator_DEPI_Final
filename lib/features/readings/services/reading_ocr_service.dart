@@ -60,12 +60,30 @@ class MeterDigitDetection {
     return buffer.toString();
   }
 
+  static const List<String> persianNumerals = [
+    '۰',
+    '۱',
+    '۲',
+    '۳',
+    '۴',
+    '۵',
+    '۶',
+    '۷',
+    '۸',
+    '۹',
+  ];
+
   static String convertToWestern(String text) {
     final buffer = StringBuffer();
     for (var i = 0; i < text.length; i++) {
       final ch = text[i];
       final idx = easternNumerals.indexOf(ch);
-      buffer.write(idx != -1 ? idx : ch);
+      if (idx != -1) {
+        buffer.write(idx);
+      } else {
+        final pIdx = persianNumerals.indexOf(ch);
+        buffer.write(pIdx != -1 ? pIdx : ch);
+      }
     }
     return buffer.toString();
   }
@@ -139,6 +157,7 @@ class MeterPreprocessedTensor {
     required double normW,
     required double normH,
   }) {
+    final safeGain = gain > 0 && gain.isFinite ? gain : 1.0;
     final boxCx = normCx * targetSize;
     final boxCy = normCy * targetSize;
     final boxW = normW * targetSize;
@@ -148,10 +167,10 @@ class MeterPreprocessedTensor {
     final unpadCy = boxCy - padY;
 
     return [
-      unpadCx / gain,
-      unpadCy / gain,
-      boxW / gain,
-      boxH / gain,
+      unpadCx / safeGain,
+      unpadCy / safeGain,
+      boxW / safeGain,
+      boxH / safeGain,
     ];
   }
 
@@ -186,17 +205,20 @@ class ReadingOcrService {
     this.confidenceThreshold = 0.25,
     this.iouThreshold = 0.45,
     this.maxDigits = 6,
-    YoloTensorRunner? tensorRunner,
+    this.tensorRunner,
   }) : _tensorRunner = tensorRunner;
 
   final String modelAssetPath;
   final double confidenceThreshold;
   final double iouThreshold;
   final int maxDigits;
+  final YoloTensorRunner? tensorRunner;
   YoloTensorRunner? _tensorRunner;
   Interpreter? _interpreter;
   int _modelInputSize = 320;
   bool _isInitialized = false;
+  bool _isDisposed = false;
+  Future<void>? _initFuture;
 
   bool get isInitialized => _isInitialized;
   bool get hasNativeRunner => _tensorRunner != null;
@@ -208,19 +230,28 @@ class ReadingOcrService {
     _isInitialized = true;
   }
 
-  Future<void> initialize() async {
-    if (_isInitialized) return;
+  Future<void> initialize() {
+    if (_isInitialized || _isDisposed) return Future<void>.value();
     if (_tensorRunner != null) {
       _isInitialized = true;
-      return;
+      return Future<void>.value();
     }
+    return _initFuture ??= _initializeInternal().whenComplete(() {
+      _initFuture = null;
+    });
+  }
 
+  Future<void> _initializeInternal() async {
     try {
       final options = InterpreterOptions()..threads = 4;
       final interpreter = await Interpreter.fromAsset(
         modelAssetPath,
         options: options,
       );
+      if (_isDisposed) {
+        interpreter.close();
+        return;
+      }
       interpreter.allocateTensors();
 
       final inputTensor = interpreter.getInputTensor(0);
@@ -229,6 +260,8 @@ class ReadingOcrService {
       final outputShape = outputTensor.shape;
       final inputType = inputTensor.type;
       final outputType = outputTensor.type;
+      final outputScale = outputTensor.params.scale;
+      final outputZeroPoint = outputTensor.params.zeroPoint;
       final isNchw = inputShape.length == 4 && inputShape[1] == 3;
       _modelInputSize = inputShape.length == 4
           ? (isNchw ? inputShape[2] : inputShape[1])
@@ -243,23 +276,28 @@ class ReadingOcrService {
           for (var i = 0; i < floatData.length; i++) {
             uint8Data[i] = (floatData[i] * 255.0).round().clamp(0, 255);
           }
-          inputFormatted = uint8Data.reshape(inputShape);
+          inputFormatted = uint8Data.reshape<int>(inputShape);
         } else {
-          inputFormatted = floatData.reshape(inputShape);
+          inputFormatted = floatData.reshape<double>(inputShape);
         }
 
         final outputCount = outputShape.reduce((a, b) => a * b);
         final Object outputFormatted;
         if (outputType == TensorType.uint8) {
-          outputFormatted = Uint8List(outputCount).reshape(outputShape);
+          outputFormatted = Uint8List(outputCount).reshape<int>(outputShape);
         } else {
-          outputFormatted = List<double>.filled(outputCount, 0.0).reshape(outputShape);
+          outputFormatted = List<double>.filled(outputCount, 0.0).reshape<double>(outputShape);
         }
 
         interpreter.run(inputFormatted, outputFormatted);
 
         final flattened = <double>[];
         _flattenOutput(outputFormatted, flattened);
+        if (outputType == TensorType.uint8 && outputScale > 0) {
+          for (var i = 0; i < flattened.length; i++) {
+            flattened[i] = (flattened[i] - outputZeroPoint) * outputScale;
+          }
+        }
         return (outputShape: outputShape, outputFlat: flattened);
       };
 
@@ -437,8 +475,8 @@ class ReadingOcrService {
     // Support post-NMS TFLite export layout: [1, N, 6] => [x1, y1, x2, y2, conf, classId]
     if (outputShape[2] == 6) {
       final numBoxes = outputShape[1];
-      final candidates = <MeterDigitDetection>[];
-      final size = preprocessed.targetSize.toDouble();
+      final rawBoxes = <({int classId, double conf, double cx, double cy, double w, double h})>[];
+      var usesPixelCoords = false;
 
       for (var i = 0; i < numBoxes; i++) {
         final base = i * 6;
@@ -458,10 +496,19 @@ class ReadingOcrService {
         final rawW = isCornerBox ? (x2 - x1) : x2;
         final rawH = isCornerBox ? (y2 - y1) : y2;
 
-        final normCx = rawCx > 1.0 ? rawCx / size : rawCx;
-        final normCy = rawCy > 1.0 ? rawCy / size : rawCy;
-        final normW = rawW > 1.0 ? rawW / size : rawW;
-        final normH = rawH > 1.0 ? rawH / size : rawH;
+        if (rawCx > 1.5 || rawCy > 1.5 || rawW > 1.5 || rawH > 1.5) {
+          usesPixelCoords = true;
+        }
+        rawBoxes.add((classId: classId, conf: conf, cx: rawCx, cy: rawCy, w: rawW, h: rawH));
+      }
+
+      final size = preprocessed.targetSize.toDouble();
+      final candidates = <MeterDigitDetection>[];
+      for (final b in rawBoxes) {
+        final normCx = usesPixelCoords ? b.cx / size : b.cx;
+        final normCy = usesPixelCoords ? b.cy / size : b.cy;
+        final normW = usesPixelCoords ? b.w / size : b.w;
+        final normH = usesPixelCoords ? b.h / size : b.h;
 
         final origBox = preprocessed.mapBoxToOriginal(
           normCx: normCx,
@@ -476,9 +523,9 @@ class ReadingOcrService {
 
         candidates.add(
           MeterDigitDetection(
-            classId: classId,
-            className: classId.toString(),
-            confidence: conf,
+            classId: b.classId,
+            className: b.classId.toString(),
+            confidence: b.conf,
             xCenter: origCx / preprocessed.originalWidth,
             yCenter: origCy / preprocessed.originalHeight,
             width: origW / preprocessed.originalWidth,
@@ -499,8 +546,9 @@ class ReadingOcrService {
     final numAnchors = isChannelFirst ? outputShape[2] : outputShape[1];
     final hasObjectness = numChannels == 15;
     const numClasses = 10;
-    final candidates = <MeterDigitDetection>[];
+    final rawAnchors = <({int classId, double conf, double cx, double cy, double w, double h})>[];
     final topRaw = <({int classId, double confidence, double x})>[];
+    var usesPixelCoords = false;
 
     for (var anchor = 0; anchor < numAnchors; anchor++) {
       double readAt(int channel) {
@@ -534,12 +582,19 @@ class ReadingOcrService {
       }
 
       if (maxClassProb < confidenceThreshold) continue;
+      if (cx > 1.5 || cy > 1.5 || w > 1.5 || h > 1.5) {
+        usesPixelCoords = true;
+      }
+      rawAnchors.add((classId: bestClassId, conf: maxClassProb, cx: cx, cy: cy, w: w, h: h));
+    }
 
-      final size = preprocessed.targetSize.toDouble();
-      final normCx = cx > 1.0 ? cx / size : cx;
-      final normCy = cy > 1.0 ? cy / size : cy;
-      final normW = w > 1.0 ? w / size : w;
-      final normH = h > 1.0 ? h / size : h;
+    final size = preprocessed.targetSize.toDouble();
+    final candidates = <MeterDigitDetection>[];
+    for (final b in rawAnchors) {
+      final normCx = usesPixelCoords ? b.cx / size : b.cx;
+      final normCy = usesPixelCoords ? b.cy / size : b.cy;
+      final normW = usesPixelCoords ? b.w / size : b.w;
+      final normH = usesPixelCoords ? b.h / size : b.h;
 
       final origBox = preprocessed.mapBoxToOriginal(
         normCx: normCx,
@@ -555,9 +610,9 @@ class ReadingOcrService {
 
       candidates.add(
         MeterDigitDetection(
-          classId: bestClassId,
-          className: bestClassId.toString(),
-          confidence: maxClassProb,
+          classId: b.classId,
+          className: b.classId.toString(),
+          confidence: b.conf,
           xCenter: origCx / preprocessed.originalWidth,
           yCenter: origCy / preprocessed.originalHeight,
           width: origW / preprocessed.originalWidth,
@@ -594,12 +649,26 @@ class ReadingOcrService {
 
       for (var j = i + 1; j < sorted.length; j++) {
         if (suppressed[j]) continue;
-        if (_calculateIoU(current.rect, sorted[j].rect) > iouThresh) {
+        final other = sorted[j];
+        if (_calculateIoU(current.rect, other.rect) > iouThresh ||
+            _hasStrongHorizontalOverlap(current.rect, other.rect)) {
           suppressed[j] = true;
         }
       }
     }
     return keep;
+  }
+
+  bool _hasStrongHorizontalOverlap(Rect a, Rect b) {
+    final overlapX = (a.right < b.right ? a.right : b.right) -
+        (a.left > b.left ? a.left : b.left);
+    if (overlapX <= 0) return false;
+    final minW = a.width < b.width ? a.width : b.width;
+    if (minW <= 0) return false;
+    final xRatio = overlapX / minW;
+    if (xRatio < 0.65) return false;
+    final maxH = a.height > b.height ? a.height : b.height;
+    return (a.center.dy - b.center.dy).abs() <= maxH * 0.6;
   }
 
   double _calculateIoU(Rect a, Rect b) {
@@ -652,6 +721,7 @@ class ReadingOcrService {
   }
 
   void dispose() {
+    _isDisposed = true;
     _interpreter?.close();
     _interpreter = null;
     _tensorRunner = null;
@@ -760,7 +830,7 @@ class _CameraFrameRequest {
       return null;
     }
 
-    if (image.format.group == ImageFormatGroup.bgra8888 || image.planes.length == 1) {
+    if (image.format.group == ImageFormatGroup.bgra8888) {
       final p0 = image.planes[0];
       return _CameraFrameRequest(
         width: image.width,

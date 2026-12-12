@@ -45,6 +45,8 @@ class _TariffDateRangeBillCardState extends State<TariffDateRangeBillCard> {
     unawaited(_loadReadings());
   }
 
+  int _loadGeneration = 0;
+
   @override
   void dispose() {
     _meterWorker?.dispose();
@@ -53,7 +55,7 @@ class _TariffDateRangeBillCardState extends State<TariffDateRangeBillCard> {
 
   void _applyPreset(_RangePreset preset, {bool fetch = true}) {
     final now = DateTime.now();
-    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
     if (preset == _RangePreset.currentCycle) {
       _fromDate = DateTime(now.year, now.month, 1);
       _toDate = todayEnd;
@@ -70,14 +72,17 @@ class _TariffDateRangeBillCardState extends State<TariffDateRangeBillCard> {
 
   Future<void> _pickCustomRange() async {
     final now = DateTime.now();
+    final firstDate = DateTime(now.year - 1, now.month, now.day);
+    final lastDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+    final clampedStart = _fromDate.isBefore(firstDate) ? firstDate : _fromDate;
+    final clampedEnd = _toDate.isAfter(lastDate)
+        ? lastDate
+        : (_toDate.isBefore(clampedStart) ? clampedStart : _toDate);
     final picked = await showDateRangePicker(
       context: context,
-      firstDate: now.subtract(const Duration(days: 365)),
-      lastDate: now,
-      initialDateRange: DateTimeRange(
-        start: _fromDate,
-        end: _toDate.isAfter(now) ? now : _toDate,
-      ),
+      firstDate: firstDate,
+      lastDate: lastDate,
+      initialDateRange: DateTimeRange(start: clampedStart, end: clampedEnd),
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -94,6 +99,7 @@ class _TariffDateRangeBillCardState extends State<TariffDateRangeBillCard> {
         23,
         59,
         59,
+        999,
       );
     });
     await _loadReadings();
@@ -101,6 +107,7 @@ class _TariffDateRangeBillCardState extends State<TariffDateRangeBillCard> {
 
   Future<void> _loadReadings() async {
     if (!Get.isRegistered<AppDatabase>()) return;
+    final generation = ++_loadGeneration;
     if (mounted) setState(() => _isLoading = true);
     try {
       final db = Get.find<AppDatabase>();
@@ -109,23 +116,38 @@ class _TariffDateRangeBillCardState extends State<TariffDateRangeBillCard> {
               await db.meterDao.getActiveMeter())
           : await db.meterDao.getActiveMeter();
       final meterId = activeMeter?.id;
-      final all = await db.readingDao.getAllReadings();
+      if (meterId == null) {
+        if (mounted && generation == _loadGeneration) {
+          setState(() => _rangeReadings = const []);
+        }
+        return;
+      }
+      if (_preset == _RangePreset.currentCycle) {
+        final config = await db.budgetDao.getBudgetForMeter(meterId);
+        final cycleDay = (config?.billingCycleStartDay ?? 1).clamp(1, 28);
+        final now = DateTime.now();
+        _fromDate = now.day >= cycleDay
+            ? DateTime(now.year, now.month, cycleDay)
+            : DateTime(now.year, now.month - 1, cycleDay);
+      }
+      final all = await db.readingDao.getReadingsByMeter(meterId);
       final fromMs = _fromDate.millisecondsSinceEpoch;
       final toMs = _toDate.millisecondsSinceEpoch;
       final filtered =
           all
-              .where(
-                (r) =>
-                    (meterId == null || r.meterId == meterId) &&
-                    r.readingDate >= fromMs &&
-                    r.readingDate <= toMs,
-              )
+              .where((r) => r.readingDate >= fromMs && r.readingDate <= toMs)
               .toList()
             ..sort((a, b) => a.readingDate.compareTo(b.readingDate));
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() => _rangeReadings = filtered);
+    } catch (_) {
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _rangeReadings = const []);
+      }
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -139,21 +161,17 @@ class _TariffDateRangeBillCardState extends State<TariffDateRangeBillCard> {
         _rangeReadings.isNotEmpty ? _rangeReadings.first.currentReading : 0.0;
     final endMeter =
         _rangeReadings.isNotEmpty ? _rangeReadings.last.currentReading : 0.0;
-    final totalKwh = _rangeReadings.fold<double>(
-      0.0,
-      (sum, r) => sum + r.consumptionDifference,
-    );
-    final totalCost = _rangeReadings.fold<double>(
-      0.0,
-      (sum, r) => sum + r.estimatedBillCostEgp,
-    );
+    final totalKwh = _rangeReadings.length >= 2
+        ? max(0.0, endMeter - startMeter)
+        : _rangeReadings.fold<double>(
+            0.0,
+            (sum, r) => sum + max(0.0, r.consumptionDifference),
+          );
+    const solver = EgyptianTariffSolver.defaultEgyptianResidential;
+    final totalCost = solver.kwhToCost(totalKwh);
     final daysCount = max(1, _toDate.difference(_fromDate).inDays + 1);
     final avgDailyKwh = totalKwh / daysCount;
-    final tier =
-        EgyptianTariffSolver.defaultEgyptianResidential.tierIndexForKwh(
-          totalKwh,
-        ) +
-        1;
+    final tier = solver.tierIndexForKwh(totalKwh) + 1;
 
     return AppSurfaceCard(
       key: const ValueKey('tariff-date-range-card'),

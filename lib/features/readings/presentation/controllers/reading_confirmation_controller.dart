@@ -52,10 +52,12 @@ class ReadingConfirmationController extends GetxController {
   }) {
     if (_lastInitialReading != initialReading) {
       _lastInitialReading = initialReading;
-      readingController.value = TextEditingValue(
-        text: initialReading,
-        selection: TextSelection.collapsed(offset: initialReading.length),
-      );
+      if (readingController.text != initialReading) {
+        readingController.value = TextEditingValue(
+          text: initialReading,
+          selection: TextSelection.collapsed(offset: initialReading.length),
+        );
+      }
     }
     if (_lastInitialNotes != initialNotes && notesController.text == _lastInitialNotes) {
       _lastInitialNotes = initialNotes;

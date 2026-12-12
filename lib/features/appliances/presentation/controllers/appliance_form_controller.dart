@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -51,7 +52,7 @@ class ApplianceFormController extends GetxController {
       text: _formatNumber(appliance?.ratedVoltageVolts ?? 220.0),
     );
     ampsController = TextEditingController();
-    notesController = TextEditingController();
+    notesController = TextEditingController(text: appliance?.notes ?? '');
     category = Rxn<ApplianceCategory>(appliance?.category ?? prefill?.category);
     quantity = RxInt(appliance?.quantity ?? 1);
     isLed = RxBool(appliance?.isLed ?? true);
@@ -62,6 +63,7 @@ class ApplianceFormController extends GetxController {
   final ImagePicker _imagePicker = ImagePicker();
   final ApplianceVisualRecognitionService _recognitionService =
       ApplianceVisualRecognitionService();
+  CancelToken? _identifyCancelToken;
 
   final formKey = GlobalKey<FormState>();
   late final TextEditingController nameController;
@@ -115,7 +117,7 @@ class ApplianceFormController extends GetxController {
     try {
       return await _recognitionService.pingGemini();
     } finally {
-      isTestingAi.value = false;
+      if (!isClosed) isTestingAi.value = false;
     }
   }
 
@@ -133,20 +135,38 @@ class ApplianceFormController extends GetxController {
     ImageSource source, {
     required bool isArabic,
   }) async {
-    if (isIdentifying.value) return;
-    final picked = await _imagePicker.pickImage(
-      source: source,
-      imageQuality: 65,
-      maxWidth: 512,
-      maxHeight: 512,
-    );
-    if (picked == null) return;
+    if (isIdentifying.value || isClosed) return;
+    XFile? picked;
+    try {
+      picked = await _imagePicker.pickImage(
+        source: source,
+        imageQuality: 65,
+        maxWidth: 512,
+        maxHeight: 512,
+      );
+    } catch (error) {
+      if (!isClosed) {
+        lastDebugReason.value = error.toString();
+        identificationMessage.value = isArabic
+            ? 'تعذر الوصول إلى الكاميرا أو المعرض'
+            : 'Unable to access camera or gallery';
+      }
+      return;
+    }
+    if (picked == null || isClosed) return;
 
     isIdentifying.value = true;
     identificationMessage.value = null;
     lastDebugReason.value = null;
+    _identifyCancelToken?.cancel('Replaced by new request');
+    final cancelToken = CancelToken();
+    _identifyCancelToken = cancelToken;
     try {
-      final result = await _recognitionService.identifyFromImage(picked.path);
+      final result = await _recognitionService.identifyFromImage(
+        picked.path,
+        cancelToken: cancelToken,
+      );
+      if (isClosed) return;
       lastDebugReason.value = _recognitionService.lastErrorReason;
       if (result == null || !result.isAppliance) {
         identificationSource.value = null;
@@ -171,7 +191,7 @@ class ApplianceFormController extends GetxController {
       selectedPresetId.value = result.matchedPresetId;
       selectedVariantId.value = null;
     } finally {
-      isIdentifying.value = false;
+      if (!isClosed) isIdentifying.value = false;
     }
   }
 
@@ -228,22 +248,37 @@ class ApplianceFormController extends GetxController {
   }
 
   ApplianceFormDraft? buildValidatedDraft() {
-    if (!formKey.currentState!.validate()) return null;
+    if (formKey.currentState?.validate() != true) return null;
+    final selectedCategory = category.value;
+    final power = AppNumberField.tryParse(powerController.text);
+    final hours = AppNumberField.tryParse(hoursController.text);
+    final days = AppNumberField.tryParse(daysController.text);
+    if (selectedCategory == null ||
+        power == null ||
+        hours == null ||
+        days == null) {
+      return null;
+    }
+    final trimmedNotes = notesController.text.trim();
     return ApplianceFormDraft(
       id: appliance?.id,
       name: nameController.text.trim(),
-      category: category.value!,
-      powerWatts: AppNumberField.tryParse(powerController.text)!,
-      voltage: AppNumberField.tryParse(voltageController.text) ?? 220.0,
-      quantity: quantity.value,
+      category: selectedCategory,
+      powerWatts: power.clamp(1.0, 10000.0),
+      voltage: (AppNumberField.tryParse(voltageController.text) ?? 220.0)
+          .clamp(50.0, 500.0),
+      quantity: quantity.value.clamp(1, 100),
       isLed: isLed.value,
-      operatingHoursPerDay: AppNumberField.tryParse(hoursController.text)!,
-      operatingDaysPerMonth: AppNumberField.tryParse(daysController.text)!.toInt(),
+      operatingHoursPerDay: hours.clamp(0.0, 24.0),
+      operatingDaysPerMonth: days.toInt().clamp(1, 31),
+      notes: trimmedNotes.isEmpty ? null : trimmedNotes,
     );
   }
 
   @override
   void onClose() {
+    _identifyCancelToken?.cancel('Controller closed');
+    _recognitionService.dispose();
     nameController.dispose();
     powerController.dispose();
     hoursController.dispose();

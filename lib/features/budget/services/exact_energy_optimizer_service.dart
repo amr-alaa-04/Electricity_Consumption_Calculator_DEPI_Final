@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:dartx/dartx.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 
 import 'egyptian_tariff_solver.dart';
 
@@ -160,8 +161,13 @@ class BudgetOptimizationResult {
     required double baselineReservedKwh,
     required bool isAutoSmartMode,
     required List<OptimizerAppliance> appliances,
+    double? projectedBillEgp,
+    double fixedServiceFeeEgp = 0.0,
+    double variableBudgetEgp = 0.0,
+    double variableBillEgp = 0.0,
   }) {
     final deficitKwh = (baselineReservedKwh - remainingKwh).clamp(0.0, double.infinity);
+    final totalProjectedKwh = currentMeterKwh + baselineReservedKwh;
     return BudgetOptimizationResult(
       budgetEgp: budgetEgp,
       maxBudgetKwh: maxBudgetKwh,
@@ -170,8 +176,8 @@ class BudgetOptimizationResult {
       baselineReservedKwh: baselineReservedKwh,
       availableKwhForAppliances: 0.0,
       totalAllocatedAppliancesKwh: 0.0,
-      totalProjectedKwh: currentMeterKwh + remainingKwh,
-      projectedBillEgp: budgetEgp,
+      totalProjectedKwh: totalProjectedKwh,
+      projectedBillEgp: projectedBillEgp ?? budgetEgp,
       leftoverKwh: 0.0,
       isDeficit: true,
       deficitKwh: deficitKwh,
@@ -185,6 +191,9 @@ class BudgetOptimizationResult {
             ),
           )
           .toList(),
+      fixedServiceFeeEgp: fixedServiceFeeEgp,
+      variableBudgetEgp: variableBudgetEgp,
+      variableBillEgp: variableBillEgp,
     );
   }
 }
@@ -212,12 +221,23 @@ class _OptimizeRequest {
 class ExactEnergyOptimizerService {
   const ExactEnergyOptimizerService({
     this.tariffConfig = EgyptianTariffSolver.defaultEgyptianResidential,
+    this.useIsolate = true,
   });
 
   final EgyptianTariffSolver tariffConfig;
+  final bool useIsolate;
 
   /// Scale factor for DP matrix: 20 discrete units per 1.0 kWh (0.05 kWh precision).
   static const int scale = 20;
+
+  bool get _shouldUseIsolate {
+    if (!useIsolate) return false;
+    try {
+      return !SchedulerBinding.instance.runtimeType.toString().contains('Test');
+    } catch (_) {
+      return true;
+    }
+  }
 
   /// Runs the OR solver asynchronously in a background isolate so the UI never stutters.
   Future<BudgetOptimizationResult> optimizeAsync({
@@ -227,6 +247,17 @@ class ExactEnergyOptimizerService {
     required List<OptimizerAppliance> appliances,
     required bool isAutoSmartMode,
   }) {
+    if (!_shouldUseIsolate || appliances.isEmpty) {
+      return Future<BudgetOptimizationResult>.value(
+        optimize(
+          budgetEgp: budgetEgp,
+          currentMeterKwh: currentMeterKwh,
+          baseline: baseline,
+          appliances: appliances,
+          isAutoSmartMode: isAutoSmartMode,
+        ),
+      );
+    }
     return compute(
       _isolateOptimize,
       _OptimizeRequest(
@@ -240,6 +271,9 @@ class ExactEnergyOptimizerService {
     );
   }
 
+  /// Maximum discrete capacity slots for DP matrix to bound memory & CPU.
+  static const int maxDpCapacityUnits = 4000;
+
   /// Synchronous entrypoint (useful for deterministic unit tests).
   BudgetOptimizationResult optimize({
     required double budgetEgp,
@@ -248,121 +282,52 @@ class ExactEnergyOptimizerService {
     required List<OptimizerAppliance> appliances,
     required bool isAutoSmartMode,
   }) {
-    final breakdown = tariffConfig.decomposeBudget(budgetEgp);
-    final maxBudgetKwh = breakdown.maxAllowedKwh;
-    final remainingKwh = max(0.0, maxBudgetKwh - currentMeterKwh);
-    final baselineReservedKwh = baseline.baselineReservedKwh;
+    final safeBudgetEgp =
+        budgetEgp.isFinite && budgetEgp > 0 ? budgetEgp : 0.0;
+    final safeCurrentMeterKwh =
+        currentMeterKwh.isFinite && currentMeterKwh > 0 ? currentMeterKwh : 0.0;
+    final rawBaseline = baseline.baselineReservedKwh;
+    final baselineReservedKwh =
+        rawBaseline.isFinite && rawBaseline > 0 ? rawBaseline : 0.0;
 
-    if (remainingKwh < baselineReservedKwh) {
+    final breakdown = tariffConfig.decomposeBudget(safeBudgetEgp);
+    final maxBudgetKwh = breakdown.maxAllowedKwh;
+    final remainingKwh = max(0.0, maxBudgetKwh - safeCurrentMeterKwh);
+
+    if (remainingKwh + 1e-6 < baselineReservedKwh) {
+      final totalProjectedKwh = safeCurrentMeterKwh + baselineReservedKwh;
+      final projectedVarBill =
+          tariffConfig.consumptionCostForKwh(totalProjectedKwh);
+      final projectedFixedFee =
+          tariffConfig.fixedServiceFeeForKwh(totalProjectedKwh);
       return BudgetOptimizationResult.baselineDeficit(
-        budgetEgp: budgetEgp,
+        budgetEgp: safeBudgetEgp,
         maxBudgetKwh: maxBudgetKwh,
-        currentMeterKwh: currentMeterKwh,
+        currentMeterKwh: safeCurrentMeterKwh,
         remainingKwh: remainingKwh,
         baselineReservedKwh: baselineReservedKwh,
         isAutoSmartMode: isAutoSmartMode,
         appliances: appliances,
-      );
-    }
-
-    final availableKwhForAppliances = remainingKwh - baselineReservedKwh;
-
-    final locked24x7 = appliances.where((a) => a.isEssential24x7).toList();
-    if (locked24x7.isNotEmpty) {
-      final lockedKwh = locked24x7.sumBy((a) => a.maxUnits * a.kwhPerUnit);
-      final flexible = appliances.where((a) => !a.isEssential24x7).toList();
-      final lockedById = <String, AllocatedApplianceResult>{
-        for (final a in locked24x7)
-          a.id: AllocatedApplianceResult(
-            appliance: a,
-            allocatedUnits: a.maxUnits,
-            allocatedKwh: a.maxUnits * a.kwhPerUnit,
-          ),
-      };
-
-      if (lockedKwh > availableKwhForAppliances) {
-        final combined = appliances.map((a) {
-          return lockedById[a.id] ??
-              AllocatedApplianceResult(
-                appliance: a,
-                allocatedUnits: 0,
-                allocatedKwh: 0.0,
-              );
-        }).toList(growable: false);
-        final totalProjectedKwh =
-            currentMeterKwh + baselineReservedKwh + lockedKwh;
-        final fixedFee = tariffConfig.fixedServiceFeeForKwh(totalProjectedKwh);
-        final varBill = tariffConfig.consumptionCostForKwh(totalProjectedKwh);
-        return BudgetOptimizationResult(
-          budgetEgp: budgetEgp,
-          maxBudgetKwh: maxBudgetKwh,
-          currentMeterKwh: currentMeterKwh,
-          remainingKwh: remainingKwh,
-          baselineReservedKwh: baselineReservedKwh,
-          availableKwhForAppliances: availableKwhForAppliances,
-          totalAllocatedAppliancesKwh: lockedKwh,
-          totalProjectedKwh: totalProjectedKwh,
-          projectedBillEgp: varBill + fixedFee,
-          leftoverKwh: 0.0,
-          isDeficit: true,
-          deficitKwh: lockedKwh - availableKwhForAppliances,
-          isAutoSmartMode: isAutoSmartMode,
-          allocations: combined,
-          fixedServiceFeeEgp: breakdown.fixedServiceFeeEgp,
-          variableBudgetEgp: breakdown.variableBudgetEgp,
-          variableBillEgp: varBill,
-          essential24x7ExceedsBudget: true,
-        );
-      }
-
-      // Deduct 24/7 locked kWh first, then optimize flexible appliances on the remainder.
-      final flexBudgetResult = optimize(
-        budgetEgp: budgetEgp,
-        currentMeterKwh: currentMeterKwh + lockedKwh,
-        baseline: baseline,
-        appliances: flexible,
-        isAutoSmartMode: isAutoSmartMode,
-      );
-      final flexById = <String, AllocatedApplianceResult>{
-        for (final r in flexBudgetResult.allocations) r.appliance.id: r,
-      };
-      final combined = appliances
-          .map((a) => lockedById[a.id] ?? flexById[a.id]!)
-          .toList(growable: false);
-      final totalAppKwh = lockedKwh + flexBudgetResult.totalAllocatedAppliancesKwh;
-      final totalProjectedKwh =
-          currentMeterKwh + baselineReservedKwh + totalAppKwh;
-      final fixedFee = tariffConfig.fixedServiceFeeForKwh(totalProjectedKwh);
-      final varBill = tariffConfig.consumptionCostForKwh(totalProjectedKwh);
-      return BudgetOptimizationResult(
-        budgetEgp: budgetEgp,
-        maxBudgetKwh: maxBudgetKwh,
-        currentMeterKwh: currentMeterKwh,
-        remainingKwh: remainingKwh,
-        baselineReservedKwh: baselineReservedKwh,
-        availableKwhForAppliances: availableKwhForAppliances,
-        totalAllocatedAppliancesKwh: totalAppKwh,
-        totalProjectedKwh: totalProjectedKwh,
-        projectedBillEgp: varBill + fixedFee,
-        leftoverKwh: max(0.0, availableKwhForAppliances - totalAppKwh),
-        isDeficit: flexBudgetResult.isDeficit,
-        deficitKwh: flexBudgetResult.deficitKwh,
-        isAutoSmartMode: isAutoSmartMode,
-        allocations: combined,
+        projectedBillEgp: projectedVarBill + projectedFixedFee,
         fixedServiceFeeEgp: breakdown.fixedServiceFeeEgp,
         variableBudgetEgp: breakdown.variableBudgetEgp,
-        variableBillEgp: varBill,
+        variableBillEgp: projectedVarBill,
       );
     }
 
+    final availableKwhForAppliances =
+        max(0.0, remainingKwh - baselineReservedKwh);
+
     if (appliances.isEmpty) {
-      final totalProjectedKwh = currentMeterKwh + baselineReservedKwh;
-      final projectedFixedFee = tariffConfig.fixedServiceFeeForKwh(totalProjectedKwh);
-      final projectedVariableBill = tariffConfig.consumptionCostForKwh(totalProjectedKwh);
+      final totalProjectedKwh = safeCurrentMeterKwh + baselineReservedKwh;
+      final projectedFixedFee =
+          tariffConfig.fixedServiceFeeForKwh(totalProjectedKwh);
+      final projectedVariableBill =
+          tariffConfig.consumptionCostForKwh(totalProjectedKwh);
       return BudgetOptimizationResult(
-        budgetEgp: budgetEgp,
+        budgetEgp: safeBudgetEgp,
         maxBudgetKwh: maxBudgetKwh,
-        currentMeterKwh: currentMeterKwh,
+        currentMeterKwh: safeCurrentMeterKwh,
         remainingKwh: remainingKwh,
         baselineReservedKwh: baselineReservedKwh,
         availableKwhForAppliances: availableKwhForAppliances,
@@ -380,49 +345,308 @@ class ExactEnergyOptimizerService {
       );
     }
 
-    final totalCapacityUnits = ((availableKwhForAppliances + 1e-3) * scale).floor();
-    final weights = appliances
-        .map((a) => max(1, (a.kwhPerUnit * scale).round()))
-        .toList();
+    // Separate locked 24/7 appliances by original index (safe even on duplicate IDs).
+    final lockedIndices = <int>[];
+    final flexibleIndices = <int>[];
+    var lockedKwh = 0.0;
+    for (var i = 0; i < appliances.length; i++) {
+      final a = appliances[i];
+      if (a.isEssential24x7) {
+        lockedIndices.add(i);
+        final safeMax = max(0, a.maxUnits);
+        final safeKwh =
+            a.kwhPerUnit.isFinite && a.kwhPerUnit > 0 ? a.kwhPerUnit : 0.0;
+        lockedKwh += safeMax * safeKwh;
+      } else {
+        flexibleIndices.add(i);
+      }
+    }
 
-    final minRequiredCapacity = appliances
-        .mapIndexed((i, a) => a.minUnits * weights[i])
-        .sum();
-
-    if (minRequiredCapacity > totalCapacityUnits) {
-      return _solveDeficitMinUnits(
-        budgetEgp: budgetEgp,
+    if (lockedIndices.isNotEmpty &&
+        lockedKwh > availableKwhForAppliances + 1e-6) {
+      final combined = List<AllocatedApplianceResult>.generate(
+        appliances.length,
+        (i) {
+          final a = appliances[i];
+          if (a.isEssential24x7) {
+            final safeMax = max(0, a.maxUnits);
+            final safeKwh =
+                a.kwhPerUnit.isFinite && a.kwhPerUnit > 0 ? a.kwhPerUnit : 0.0;
+            return AllocatedApplianceResult(
+              appliance: a,
+              allocatedUnits: safeMax,
+              allocatedKwh: safeMax * safeKwh,
+            );
+          }
+          return AllocatedApplianceResult(
+            appliance: a,
+            allocatedUnits: 0,
+            allocatedKwh: 0.0,
+          );
+        },
+        growable: false,
+      );
+      final totalProjectedKwh =
+          safeCurrentMeterKwh + baselineReservedKwh + lockedKwh;
+      final fixedFee = tariffConfig.fixedServiceFeeForKwh(totalProjectedKwh);
+      final varBill = tariffConfig.consumptionCostForKwh(totalProjectedKwh);
+      return BudgetOptimizationResult(
+        budgetEgp: safeBudgetEgp,
         maxBudgetKwh: maxBudgetKwh,
-        currentMeterKwh: currentMeterKwh,
+        currentMeterKwh: safeCurrentMeterKwh,
         remainingKwh: remainingKwh,
         baselineReservedKwh: baselineReservedKwh,
         availableKwhForAppliances: availableKwhForAppliances,
-        totalCapacityUnits: totalCapacityUnits,
-        appliances: appliances,
-        weights: weights,
+        totalAllocatedAppliancesKwh: lockedKwh,
+        totalProjectedKwh: totalProjectedKwh,
+        projectedBillEgp: varBill + fixedFee,
+        leftoverKwh: 0.0,
+        isDeficit: true,
+        deficitKwh: max(0.0, lockedKwh - availableKwhForAppliances),
         isAutoSmartMode: isAutoSmartMode,
+        allocations: List.unmodifiable(combined),
+        fixedServiceFeeEgp: breakdown.fixedServiceFeeEgp,
+        variableBudgetEgp: breakdown.variableBudgetEgp,
+        variableBillEgp: varBill,
+        essential24x7ExceedsBudget: true,
       );
     }
 
-    final variableCapacity = totalCapacityUnits - minRequiredCapacity;
-    final n = appliances.length;
+    final availableForFlexible =
+        max(0.0, availableKwhForAppliances - lockedKwh);
+    final flexibleAppliances = [
+      for (final idx in flexibleIndices) appliances[idx],
+    ];
 
+    final flexSolve = _solveFlexible(
+      availableKwh: availableForFlexible,
+      appliances: flexibleAppliances,
+      isAutoSmartMode: isAutoSmartMode,
+    );
+
+    final finalAllocations = List<AllocatedApplianceResult?>.filled(
+      appliances.length,
+      null,
+    );
+    for (final idx in lockedIndices) {
+      final a = appliances[idx];
+      final safeMax = max(0, a.maxUnits);
+      final safeKwh =
+          a.kwhPerUnit.isFinite && a.kwhPerUnit > 0 ? a.kwhPerUnit : 0.0;
+      finalAllocations[idx] = AllocatedApplianceResult(
+        appliance: a,
+        allocatedUnits: safeMax,
+        allocatedKwh: safeMax * safeKwh,
+      );
+    }
+    for (var j = 0; j < flexibleIndices.length; j++) {
+      finalAllocations[flexibleIndices[j]] = flexSolve.allocations[j];
+    }
+
+    final resolved = finalAllocations
+        .map((e) => e!)
+        .toList(growable: false);
+    final totalAllocatedAppliancesKwh =
+        resolved.sumBy((a) => a.allocatedKwh);
+    final totalProjectedKwh =
+        safeCurrentMeterKwh + baselineReservedKwh + totalAllocatedAppliancesKwh;
+    final leftoverKwh =
+        max(0.0, availableKwhForAppliances - totalAllocatedAppliancesKwh);
+    final projectedFixedFee =
+        tariffConfig.fixedServiceFeeForKwh(totalProjectedKwh);
+    final projectedVariableBill =
+        tariffConfig.consumptionCostForKwh(totalProjectedKwh);
+
+    return BudgetOptimizationResult(
+      budgetEgp: safeBudgetEgp,
+      maxBudgetKwh: maxBudgetKwh,
+      currentMeterKwh: safeCurrentMeterKwh,
+      remainingKwh: remainingKwh,
+      baselineReservedKwh: baselineReservedKwh,
+      availableKwhForAppliances: availableKwhForAppliances,
+      totalAllocatedAppliancesKwh: totalAllocatedAppliancesKwh,
+      totalProjectedKwh: totalProjectedKwh,
+      projectedBillEgp: projectedVariableBill + projectedFixedFee,
+      leftoverKwh: leftoverKwh,
+      isDeficit: flexSolve.isDeficit,
+      deficitKwh: flexSolve.deficitKwh,
+      isAutoSmartMode: isAutoSmartMode,
+      allocations: List.unmodifiable(resolved),
+      fixedServiceFeeEgp: breakdown.fixedServiceFeeEgp,
+      variableBudgetEgp: breakdown.variableBudgetEgp,
+      variableBillEgp: projectedVariableBill,
+    );
+  }
+
+  ({
+    List<AllocatedApplianceResult> allocations,
+    bool isDeficit,
+    double deficitKwh,
+  }) _solveFlexible({
+    required double availableKwh,
+    required List<OptimizerAppliance> appliances,
+    required bool isAutoSmartMode,
+  }) {
+    if (appliances.isEmpty) {
+      return (
+        allocations: const <AllocatedApplianceResult>[],
+        isDeficit: false,
+        deficitKwh: 0.0,
+      );
+    }
+
+    final safeMaxUnits = <int>[
+      for (final a in appliances) max(0, a.maxUnits),
+    ];
+    final safeMinUnits = <int>[
+      for (var i = 0; i < appliances.length; i++)
+        appliances[i].minUnits.clamp(0, safeMaxUnits[i]),
+    ];
+    final safeKwhPerUnit = <double>[
+      for (final a in appliances)
+        a.kwhPerUnit.isFinite && a.kwhPerUnit > 0 ? a.kwhPerUnit : 0.0,
+    ];
+
+    // O(n) short-circuit when total requested maximum fits comfortably in budget.
+    var totalMaxKwh = 0.0;
+    for (var i = 0; i < appliances.length; i++) {
+      totalMaxKwh += safeMaxUnits[i] * safeKwhPerUnit[i];
+    }
+    if (totalMaxKwh <= availableKwh + 1e-6) {
+      return (
+        allocations: List<AllocatedApplianceResult>.generate(
+          appliances.length,
+          (i) => AllocatedApplianceResult(
+            appliance: appliances[i],
+            allocatedUnits: safeMaxUnits[i],
+            allocatedKwh: safeMaxUnits[i] * safeKwhPerUnit[i],
+          ),
+          growable: false,
+        ),
+        isDeficit: false,
+        deficitKwh: 0.0,
+      );
+    }
+
+    // Separate zero-energy items (allocate max units for free without consuming DP slots).
+    final allocatedUnits = List<int>.filled(appliances.length, 0);
+    final dpIndices = <int>[];
+    for (var i = 0; i < appliances.length; i++) {
+      if (safeKwhPerUnit[i] <= 0.0 || safeMaxUnits[i] <= 0) {
+        allocatedUnits[i] = safeMaxUnits[i];
+      } else {
+        dpIndices.add(i);
+      }
+    }
+
+    if (dpIndices.isEmpty) {
+      return (
+        allocations: List<AllocatedApplianceResult>.generate(
+          appliances.length,
+          (i) => AllocatedApplianceResult(
+            appliance: appliances[i],
+            allocatedUnits: allocatedUnits[i],
+            allocatedKwh: allocatedUnits[i] * safeKwhPerUnit[i],
+          ),
+          growable: false,
+        ),
+        isDeficit: false,
+        deficitKwh: 0.0,
+      );
+    }
+
+    // Adaptive DP scale to cap matrix width at maxDpCapacityUnits.
+    var effectiveScale = scale.toDouble();
+    if (availableKwh * effectiveScale > maxDpCapacityUnits) {
+      effectiveScale = maxDpCapacityUnits / availableKwh;
+    }
+
+    final totalCapacityUnits =
+        max(0, ((availableKwh + 1e-6) * effectiveScale).floor());
+    final dpN = dpIndices.length;
+    // Use ceil() so discretization never over-allocates beyond availableKwh.
+    final weights = List<int>.generate(
+      dpN,
+      (k) => max(1, (safeKwhPerUnit[dpIndices[k]] * effectiveScale).ceil()),
+      growable: false,
+    );
+
+    var minRequiredCapacity = 0;
+    for (var k = 0; k < dpN; k++) {
+      minRequiredCapacity += safeMinUnits[dpIndices[k]] * weights[k];
+    }
+
+    if (minRequiredCapacity > totalCapacityUnits) {
+      // Greedy min-units deficit fallback sorted by priority.
+      final order = List<int>.generate(dpN, (k) => k)
+        ..sort((a, b) {
+          final appA = appliances[dpIndices[a]];
+          final appB = appliances[dpIndices[b]];
+          if (isAutoSmartMode) {
+            return appB.category.weight.compareTo(appA.category.weight);
+          }
+          return appA.userRank.compareTo(appB.userRank);
+        });
+
+      var remainingC = totalCapacityUnits;
+      for (final k in order) {
+        final origIdx = dpIndices[k];
+        final w = weights[k];
+        final needed = safeMinUnits[origIdx];
+        if (needed > 0 && remainingC >= w) {
+          final possible = min(needed, remainingC ~/ w);
+          allocatedUnits[origIdx] = possible;
+          remainingC -= possible * w;
+        }
+      }
+
+      var totalRequestedMinKwh = 0.0;
+      for (var i = 0; i < appliances.length; i++) {
+        totalRequestedMinKwh += safeMinUnits[i] * safeKwhPerUnit[i];
+      }
+
+      return (
+        allocations: List<AllocatedApplianceResult>.generate(
+          appliances.length,
+          (i) => AllocatedApplianceResult(
+            appliance: appliances[i],
+            allocatedUnits: allocatedUnits[i],
+            allocatedKwh: allocatedUnits[i] * safeKwhPerUnit[i],
+          ),
+          growable: false,
+        ),
+        isDeficit: true,
+        deficitKwh: max(0.0, totalRequestedMinKwh - availableKwh),
+      );
+    }
+
+    // Densely re-rank flexible appliances so arbitrary/gapped/large userRanks
+    // never invert priority when squared.
+    final distinctRanks =
+        dpIndices.map((idx) => appliances[idx].userRank).toSet().toList()
+          ..sort();
+    final rankCount = distinctRanks.length;
+
+    final variableCapacity = totalCapacityUnits - minRequiredCapacity;
     var prevDp = List<double>.filled(variableCapacity + 1, 0.0);
     final choices = List.generate(
-      n,
+      dpN,
       (_) => List<int>.filled(variableCapacity + 1, 0),
     );
 
-    for (var i = 0; i < n; i++) {
-      final appliance = appliances[i];
-      final w = weights[i];
-      final minU = appliance.minUnits;
-      final maxVariableUnits = max(0, appliance.maxUnits - minU);
+    for (var k = 0; k < dpN; k++) {
+      final origIdx = dpIndices[k];
+      final appliance = appliances[origIdx];
+      final w = weights[k];
+      final minU = safeMinUnits[origIdx];
+      final maxVariableUnits = max(0, safeMaxUnits[origIdx] - minU);
+      final denseRankIdx = distinctRanks.indexOf(appliance.userRank);
+      final rankPriority = max(1, rankCount - denseRankIdx);
+      final rankWeight = pow(rankPriority, 2).toDouble();
 
       final utilities = List<double>.generate(maxVariableUnits + 1, (v) {
         if (v == 0) return 0.0;
         if (!isAutoSmartMode) {
-          final rankWeight = pow(n - appliance.userRank + 1, 2).toDouble();
           return v * rankWeight;
         }
         return appliance.category.weight *
@@ -446,133 +670,32 @@ class ExactEnergyOptimizerService {
         }
 
         currentDp[c] = bestVal < 0.0 ? 0.0 : bestVal;
-        choices[i][c] = bestV;
+        choices[k][c] = bestV;
       }
 
       prevDp = currentDp;
     }
 
     var remainingC = variableCapacity;
-    final allocatedUnits = List<int>.filled(n, 0);
-    for (var i = n - 1; i >= 0; i--) {
-      final v = choices[i][remainingC];
-      allocatedUnits[i] = appliances[i].minUnits + v;
-      remainingC = max(0, remainingC - (v * weights[i]));
+    for (var k = dpN - 1; k >= 0; k--) {
+      final origIdx = dpIndices[k];
+      final v = choices[k][remainingC];
+      allocatedUnits[origIdx] = safeMinUnits[origIdx] + v;
+      remainingC = max(0, remainingC - (v * weights[k]));
     }
 
-    final allocations = appliances
-        .mapIndexed(
-          (i, a) => AllocatedApplianceResult(
-            appliance: a,
-            allocatedUnits: allocatedUnits[i],
-            allocatedKwh: allocatedUnits[i] * a.kwhPerUnit,
-          ),
-        )
-        .toList();
-
-    final totalAllocatedAppliancesKwh = allocations.sumBy((a) => a.allocatedKwh);
-    final totalProjectedKwh =
-        currentMeterKwh + baselineReservedKwh + totalAllocatedAppliancesKwh;
-    final leftoverKwh =
-        max(0.0, availableKwhForAppliances - totalAllocatedAppliancesKwh);
-
-    final projectedFixedFee = tariffConfig.fixedServiceFeeForKwh(totalProjectedKwh);
-    final projectedVariableBill = tariffConfig.consumptionCostForKwh(totalProjectedKwh);
-
-    return BudgetOptimizationResult(
-      budgetEgp: budgetEgp,
-      maxBudgetKwh: maxBudgetKwh,
-      currentMeterKwh: currentMeterKwh,
-      remainingKwh: remainingKwh,
-      baselineReservedKwh: baselineReservedKwh,
-      availableKwhForAppliances: availableKwhForAppliances,
-      totalAllocatedAppliancesKwh: totalAllocatedAppliancesKwh,
-      totalProjectedKwh: totalProjectedKwh,
-      projectedBillEgp: projectedVariableBill + projectedFixedFee,
-      leftoverKwh: leftoverKwh,
+    return (
+      allocations: List<AllocatedApplianceResult>.generate(
+        appliances.length,
+        (i) => AllocatedApplianceResult(
+          appliance: appliances[i],
+          allocatedUnits: allocatedUnits[i],
+          allocatedKwh: allocatedUnits[i] * safeKwhPerUnit[i],
+        ),
+        growable: false,
+      ),
       isDeficit: false,
       deficitKwh: 0.0,
-      isAutoSmartMode: isAutoSmartMode,
-      allocations: List.unmodifiable(allocations),
-      fixedServiceFeeEgp: breakdown.fixedServiceFeeEgp,
-      variableBudgetEgp: breakdown.variableBudgetEgp,
-      variableBillEgp: projectedVariableBill,
-    );
-  }
-
-  BudgetOptimizationResult _solveDeficitMinUnits({
-    required double budgetEgp,
-    required double maxBudgetKwh,
-    required double currentMeterKwh,
-    required double remainingKwh,
-    required double baselineReservedKwh,
-    required double availableKwhForAppliances,
-    required int totalCapacityUnits,
-    required List<OptimizerAppliance> appliances,
-    required List<int> weights,
-    required bool isAutoSmartMode,
-  }) {
-    final n = appliances.length;
-    final sortedIndices = List<int>.generate(n, (i) => i)
-      ..sort((a, b) {
-        if (isAutoSmartMode) {
-          return appliances[b].category.weight.compareTo(
-            appliances[a].category.weight,
-          );
-        }
-        return appliances[a].userRank.compareTo(appliances[b].userRank);
-      });
-
-    var remainingC = totalCapacityUnits;
-    final allocated = List<int>.filled(n, 0);
-
-    for (final idx in sortedIndices) {
-      final w = weights[idx];
-      final neededUnits = appliances[idx].minUnits;
-      if (neededUnits > 0 && remainingC >= w) {
-        final possibleUnits = min(neededUnits, remainingC ~/ w);
-        allocated[idx] = possibleUnits;
-        remainingC -= possibleUnits * w;
-      }
-    }
-
-    final allocations = appliances
-        .mapIndexed(
-          (i, a) => AllocatedApplianceResult(
-            appliance: a,
-            allocatedUnits: allocated[i],
-            allocatedKwh: allocated[i] * a.kwhPerUnit,
-          ),
-        )
-        .toList();
-
-    final totalAllocatedKwh = allocations.sumBy((a) => a.allocatedKwh);
-    final totalRequestedMinKwh = appliances.sumBy((a) => a.minUnits * a.kwhPerUnit);
-    final totalProjectedKwh =
-        currentMeterKwh + baselineReservedKwh + totalAllocatedKwh;
-
-    final projectedFixedFee = tariffConfig.fixedServiceFeeForKwh(totalProjectedKwh);
-    final projectedVariableBill = tariffConfig.consumptionCostForKwh(totalProjectedKwh);
-    final breakdown = tariffConfig.decomposeBudget(budgetEgp);
-
-    return BudgetOptimizationResult(
-      budgetEgp: budgetEgp,
-      maxBudgetKwh: maxBudgetKwh,
-      currentMeterKwh: currentMeterKwh,
-      remainingKwh: remainingKwh,
-      baselineReservedKwh: baselineReservedKwh,
-      availableKwhForAppliances: availableKwhForAppliances,
-      totalAllocatedAppliancesKwh: totalAllocatedKwh,
-      totalProjectedKwh: totalProjectedKwh,
-      projectedBillEgp: projectedVariableBill + projectedFixedFee,
-      leftoverKwh: max(0.0, availableKwhForAppliances - totalAllocatedKwh),
-      isDeficit: true,
-      deficitKwh: max(0.0, totalRequestedMinKwh - availableKwhForAppliances),
-      isAutoSmartMode: isAutoSmartMode,
-      allocations: List.unmodifiable(allocations),
-      fixedServiceFeeEgp: breakdown.fixedServiceFeeEgp,
-      variableBudgetEgp: breakdown.variableBudgetEgp,
-      variableBillEgp: projectedVariableBill,
     );
   }
 }

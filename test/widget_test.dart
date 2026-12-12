@@ -32,8 +32,8 @@ void main() {
 
     final arabic = await AppLocalizations.delegate.load(const Locale('ar', 'EG'));
     final english = await AppLocalizations.delegate.load(const Locale('en', 'US'));
-    expect(arabic.appTitle, 'حاسبة استهلاك الكهرباء');
-    expect(english.appTitle, 'Electricity Consumption Calculator');
+    expect(arabic.appTitle, 'جول');
+    expect(english.appTitle, 'Joule');
   });
 
   testWidgets('onboarding next opens the bill estimate screen', (
@@ -56,7 +56,7 @@ void main() {
     final skip = tester.widget<TextButton>(
       find.byKey(const ValueKey('onboarding-skip')),
     );
-    expect(skip.onPressed, isNull);
+    expect(skip.onPressed, isNotNull);
     expect(tester.takeException(), isNull);
   });
 

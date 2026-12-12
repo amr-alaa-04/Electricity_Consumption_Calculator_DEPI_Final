@@ -94,20 +94,28 @@ class _VersionRow extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final dateFormat = DateFormat('MMMM yyyy', locale);
     final title = switch (version.kind) {
-      TariffVersionKind.reference => l10n.tariffManagementReferenceVersionTemplate(
-        dateFormat.format(version.periodStart!),
-        dateFormat.format(version.periodEnd!),
-      ),
+      TariffVersionKind.reference =>
+        (version.periodStart != null && version.periodEnd != null)
+            ? l10n.tariffManagementReferenceVersionTemplate(
+                dateFormat.format(version.periodStart!),
+                dateFormat.format(version.periodEnd!),
+              )
+            : l10n.tariffManagementPersonalVersionTemplate(
+                version.year ?? DateTime.now().year,
+              ),
       TariffVersionKind.personal => l10n.tariffManagementPersonalVersionTemplate(
-        version.year!,
+        version.year ?? DateTime.now().year,
       ),
     };
     final details = switch (version.kind) {
-      TariffVersionKind.reference => l10n.tariffManagementReferenceDetailsTemplate(
-        version.tierCount,
-        version.minimumRateEgp!.toStringAsFixed(2),
-        version.maximumRateEgp!.toStringAsFixed(2),
-      ),
+      TariffVersionKind.reference =>
+        (version.minimumRateEgp != null && version.maximumRateEgp != null)
+            ? l10n.tariffManagementReferenceDetailsTemplate(
+                version.tierCount,
+                version.minimumRateEgp!.toStringAsFixed(2),
+                version.maximumRateEgp!.toStringAsFixed(2),
+              )
+            : l10n.tariffManagementPersonalDetailsTemplate(version.tierCount),
       TariffVersionKind.personal => l10n.tariffManagementPersonalDetailsTemplate(
         version.tierCount,
       ),

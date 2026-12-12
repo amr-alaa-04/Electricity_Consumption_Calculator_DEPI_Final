@@ -64,6 +64,10 @@ class HomeBudgetCard extends StatelessWidget {
                     ),
                   ],
                 );
+                final showWarning = dash.showBudgetWarning.value;
+                if (!showWarning) {
+                  return title;
+                }
                 final warning = _warningBadge(context, l10n.homeBudgetWarning);
                 if (constraints.maxWidth < 360) {
                   return Column(

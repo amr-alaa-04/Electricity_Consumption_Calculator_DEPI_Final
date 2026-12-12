@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 import 'package:electricity_consumption_calculator/core/theme/app_theme.dart';
 import 'package:electricity_consumption_calculator/core/widgets/surfaces/app_surface_card.dart';
 import 'package:electricity_consumption_calculator/features/appliances/domain/entities/appliance_management_summary.dart';
 import 'package:electricity_consumption_calculator/features/appliances/presentation/widgets/appliance_dashboard_summary_card.dart';
-import 'package:electricity_consumption_calculator/features/home/data/home_dashboard_demo_data.dart';
+import 'package:electricity_consumption_calculator/features/home/presentation/controllers/home_dashboard_controller.dart';
 import 'package:electricity_consumption_calculator/features/home/presentation/widgets/home_consumption_card.dart';
 import 'package:electricity_consumption_calculator/features/onboarding/data/onboarding_demo_data.dart';
 import 'package:electricity_consumption_calculator/features/onboarding/presentation/onboarding_track_electricity_screen.dart';
@@ -92,10 +93,11 @@ void main() {
     expect(title.style?.color, palette.secondaryFixed);
     final metricLabel = tester.widget<Text>(find.text(l10n.homeTotalEnergy));
     expect(metricLabel.style?.color, palette.onSurfaceVariant);
+    final dash = Get.find<HomeDashboardController>();
     final value = tester.widget<Text>(
       find.descendant(
         of: find.byType(HomeConsumptionCard),
-        matching: find.text(HomeDashboardDemoData.currentConsumptionKwh),
+        matching: find.text(dash.currentConsumptionKwh.value),
       ),
     );
     expect(value.style?.color, palette.onSurface);

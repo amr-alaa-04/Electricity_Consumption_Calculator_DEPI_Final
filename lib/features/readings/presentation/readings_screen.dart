@@ -8,6 +8,8 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/navigation/app_bottom_navigation_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'controllers/manual_reading_controller.dart';
+import 'controllers/reading_confirmation_controller.dart';
 import 'controllers/reading_scanner_controller.dart';
 import 'controllers/readings_controller.dart';
 import 'widgets/manual_reading_input.dart';
@@ -22,15 +24,57 @@ import 'widgets/readings_header.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
-class ReadingsScreen extends StatelessWidget {
+class ReadingsScreen extends StatefulWidget {
   const ReadingsScreen({this.initialInputMethod = ReadingInputMethod.camera, super.key});
 
   final ReadingInputMethod initialInputMethod;
 
   @override
+  State<ReadingsScreen> createState() => _ReadingsScreenState();
+}
+
+class _ReadingsScreenState extends State<ReadingsScreen> {
+  bool _ownsController = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (Get.isRegistered<ReadingsController>()) {
+      Get.find<ReadingsController>().selectInputMethod(widget.initialInputMethod);
+    } else {
+      ReadingsBinding(initialInputMethod: widget.initialInputMethod).dependencies();
+      _ownsController = true;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ReadingsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialInputMethod != widget.initialInputMethod &&
+        Get.isRegistered<ReadingsController>()) {
+      Get.find<ReadingsController>().selectInputMethod(widget.initialInputMethod);
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_ownsController && Get.isRegistered<ReadingsController>()) {
+      Get.delete<ReadingsController>(force: true);
+    }
+    if (Get.isRegistered<ReadingConfirmationController>()) {
+      Get.delete<ReadingConfirmationController>(force: true);
+    }
+    if (Get.isRegistered<ManualReadingController>()) {
+      Get.delete<ManualReadingController>(force: true);
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (!Get.isRegistered<ReadingsController>()) {
-      ReadingsBinding(initialInputMethod: initialInputMethod).dependencies();
+      ReadingsBinding(initialInputMethod: widget.initialInputMethod).dependencies();
+      _ownsController = true;
     }
     final controller = Get.find<ReadingsController>();
     final l10n = AppLocalizations.of(context)!;
@@ -202,7 +246,7 @@ class ReadingsScreen extends StatelessWidget {
                                 readingDigits: controller.detectedReadingDigits.value,
                                 readingFraction: controller.detectedReadingFraction.value,
                                 accuracyPercent: controller.ocrAccuracyPercent.value,
-                                ocrVersion: 'OCR v2.4',
+                                ocrVersion: '2.4',
                                 isProcessing: controller.isOcrProcessing.value,
                                 onFlashPressed: () {
                                   if (Get.isRegistered<ReadingScannerController>()) {
@@ -318,6 +362,7 @@ class ReadingsScreen extends StatelessWidget {
                                     controller.previousReadingDate.value,
                                 initialRecordedAt: DateTime.now(),
                                 initialNotes: l10n.readingsSampleNotes,
+                                onReadingChanged: controller.updateAcceptedReading,
                               ),
                             ],
                           );

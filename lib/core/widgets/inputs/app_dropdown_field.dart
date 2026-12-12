@@ -37,9 +37,13 @@ class _AppDropdownFieldState<T> extends State<AppDropdownField<T>> {
     super.didUpdateWidget(oldWidget);
 
     final currentSelection = _fieldKey.currentState?.value;
+    final normalized = _normalizedInitialValue();
     if (currentSelection != null &&
         widget.items.where((item) => item.value == currentSelection).length != 1) {
       // Reset FormField state so a removed selection cannot reach validation.
+      _fieldKey = GlobalKey<FormFieldState<T>>();
+    } else if (oldWidget.value != widget.value && currentSelection != normalized) {
+      // Sync FormField state when parent updates value programmatically (e.g. presets / AI).
       _fieldKey = GlobalKey<FormFieldState<T>>();
     }
   }

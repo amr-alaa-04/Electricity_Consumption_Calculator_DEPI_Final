@@ -8,6 +8,12 @@ final class AppPreferences {
   final ThemeMode themeMode;
   final Locale? locale;
 
-  AppPreferences copyWith({ThemeMode? themeMode, Locale? locale}) =>
-      AppPreferences(themeMode: themeMode ?? this.themeMode, locale: locale ?? this.locale);
+  AppPreferences copyWith({
+    ThemeMode? themeMode,
+    Locale? locale,
+    bool clearLocale = false,
+  }) => AppPreferences(
+    themeMode: themeMode ?? this.themeMode,
+    locale: clearLocale ? null : (locale ?? this.locale),
+  );
 }

@@ -4,7 +4,16 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'key_value_store.dart';
 
 final keyValueStoreProvider = Provider<KeyValueStore>(
-  (ref) => SecureKeyValueStore(const FlutterSecureStorage()),
+  (ref) => SecureKeyValueStore(
+    const FlutterSecureStorage(
+      aOptions: AndroidOptions(
+        resetOnError: true,
+      ),
+      iOptions: IOSOptions(
+        accessibility: KeychainAccessibility.first_unlock_this_device,
+      ),
+    ),
+  ),
 );
 
 final class SecureKeyValueStore implements KeyValueStore {

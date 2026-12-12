@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/database/active_meter_controller.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/entities/meter_entity.dart';
 import '../../../core/theme/app_color_palette.dart';
@@ -42,15 +43,22 @@ class _MeterSelectionScreenState extends State<MeterSelectionScreen> {
       if (mounted) setState(() => _isLoading = false);
       return;
     }
-    final list = await Get.find<AppDatabase>().meterDao.getAllMeters();
-    if (!mounted) return;
-    setState(() {
-      _meters = list;
-      _isLoading = false;
-    });
+    try {
+      final list = await Get.find<AppDatabase>().meterDao.getAllMeters();
+      if (!mounted) return;
+      setState(() {
+        _meters = list;
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
-  void _refreshDependentControllers() {
+  Future<void> _refreshDependentControllers() async {
+    if (Get.isRegistered<ActiveMeterController>()) {
+      await Get.find<ActiveMeterController>().refreshMeter();
+    }
     if (Get.isRegistered<ReadingsController>()) {
       unawaited(Get.find<ReadingsController>().refreshActiveMeter());
     } else {
@@ -71,6 +79,7 @@ class _MeterSelectionScreenState extends State<MeterSelectionScreen> {
 
   Future<void> _selectMeter(MeterEntity meter) async {
     if (_isActivating) return;
+    final previous = _meters;
     setState(() {
       _isActivating = true;
       _meters = _meters
@@ -89,11 +98,14 @@ class _MeterSelectionScreenState extends State<MeterSelectionScreen> {
     try {
       if (meter.id != null && Get.isRegistered<AppDatabase>()) {
         final db = Get.find<AppDatabase>();
-        await db.meterDao.deactivateAllMeters();
-        await db.meterDao.activateMeterById(meter.id!);
+        await db.activateMeterAtomically(meter.id!);
       }
-      _refreshDependentControllers();
+      await _refreshDependentControllers();
       if (mounted) context.go('/main-home');
+    } catch (_) {
+      if (mounted) {
+        setState(() => _meters = previous);
+      }
     } finally {
       if (mounted) setState(() => _isActivating = false);
     }

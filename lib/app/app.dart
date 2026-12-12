@@ -13,19 +13,7 @@ class MyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final preferenceState = ref.watch(appPreferencesProvider);
     final preferences = preferenceState.asData?.value;
-    if (preferenceState.isLoading) {
-      debugPrint('[THEME_DIAG] appPreferencesProvider state=Loading');
-    } else if (preferenceState.hasError) {
-      debugPrint('[THEME_DIAG] appPreferencesProvider state=Error error=${preferenceState.error}');
-    } else if (preferences != null) {
-      debugPrint(
-        '[THEME_DIAG] appPreferencesProvider state=Data themeMode=${preferences.themeMode.name} locale=${preferences.locale ?? 'null'}',
-      );
-    }
     final selectedThemeMode = preferences?.themeMode ?? ThemeMode.light;
-    debugPrint(
-      '[THEME_DIAG] root MaterialApp themeMode=${selectedThemeMode.name} darkThemeSelected=${selectedThemeMode == ThemeMode.dark}',
-    );
     return MaterialApp.router(
       title: 'Joule',
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,

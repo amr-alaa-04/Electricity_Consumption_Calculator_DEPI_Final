@@ -20,9 +20,12 @@ class ActiveMeterController extends GetxController {
   void onInit() {
     super.onInit();
     if (!Get.isRegistered<AppDatabase>()) return;
-    _sub = Get.find<AppDatabase>().meterDao.watchActiveMeter().listen((meter) {
-      activeMeter.value = meter;
-    });
+    _sub = Get.find<AppDatabase>().meterDao.watchActiveMeter().listen(
+      (meter) {
+        activeMeter.value = meter;
+      },
+      onError: (_) {},
+    );
   }
 
   Future<void> refreshMeter() async {

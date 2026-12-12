@@ -14,8 +14,10 @@ import '../../../core/widgets/navigation/app_bottom_navigation_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../analytics/presentation/controllers/analytics_controller.dart';
 import '../../appliances/presentation/controllers/appliances_controller.dart';
+import '../../bill_breakdown/presentation/controllers/bill_breakdown_controller.dart';
 import '../../budget/presentation/controllers/budget_management_controller.dart';
 import '../../readings/presentation/controllers/readings_controller.dart';
+import '../../tariff_management/presentation/controllers/tariff_management_controller.dart';
 import '../settings_providers.dart';
 import '../../../app/app_preferences_controller.dart';
 import 'settings_control_selection.dart';
@@ -43,6 +45,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _tariffAlertsEnabled = true;
   bool _keepLast6MonthsOnly = true;
   int _billingCycleStartDay = 1;
+  bool _isLoadingSettings = true;
   AppSettingsEntity? _persistedSettings;
   Worker? _activeMeterWorker;
 
@@ -67,15 +70,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _loadPersistedSettings() async {
-    if (!Get.isRegistered<AppDatabase>()) return;
-    final settings = await Get.find<AppDatabase>().settingsDao.getSettings();
-    if (!mounted || settings == null) return;
-    setState(() {
-      _persistedSettings = settings;
-      _readingReminderEnabled = settings.readingReminderEnabled;
-      _tariffAlertsEnabled = settings.tariffAlertsEnabled;
-      _keepLast6MonthsOnly = settings.keepLast6MonthsOnly;
-    });
+    if (!Get.isRegistered<AppDatabase>()) {
+      _isLoadingSettings = false;
+      return;
+    }
+    try {
+      final settings = await Get.find<AppDatabase>().settingsDao.getSettings();
+      if (!mounted) return;
+      if (settings != null) {
+        setState(() {
+          _persistedSettings = settings;
+          _readingReminderEnabled = settings.readingReminderEnabled;
+          _tariffAlertsEnabled = settings.tariffAlertsEnabled;
+          _keepLast6MonthsOnly = settings.keepLast6MonthsOnly;
+        });
+      }
+    } finally {
+      _isLoadingSettings = false;
+    }
   }
 
   Future<void> _loadActiveMeterBudgetSettings() async {
@@ -83,7 +95,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final db = Get.find<AppDatabase>();
     final meter = Get.find<ActiveMeterController>().activeMeter.value ??
         await db.meterDao.getActiveMeter();
-    if (meter?.id == null) return;
+    if (meter?.id == null) {
+      if (!mounted) return;
+      setState(() {
+        _billingCycleStartDay = 1;
+        _budgetAlertsEnabled = true;
+      });
+      return;
+    }
     final config = await db.budgetDao.getBudgetForMeter(meter!.id!);
     if (!mounted) return;
     setState(() {
@@ -104,10 +123,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (meter?.id == null) return;
     final meterId = meter!.id!;
     final existing = await db.budgetDao.getBudgetForMeter(meterId);
-    final alertsEnabled = budgetAlertsEnabled ?? _budgetAlertsEnabled;
     final cycleDay = (billingCycleStartDay ?? _billingCycleStartDay).clamp(1, 28);
+    // Preserve granular 80%/100% alert preferences when only cycle day changes.
+    final preventive80 = budgetAlertsEnabled ?? (existing?.preventiveAlert80 ?? true);
+    final breach100 = budgetAlertsEnabled ?? (existing?.breachAlert100 ?? true);
 
-    await db.budgetDao.upsertBudgetConfig(
+    await db.safeSaveBudgetConfig(
       BudgetConfigEntity(
         id: existing?.id,
         meterId: meterId,
@@ -115,8 +136,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         billingCycleStartDay: cycleDay,
         optimizationMode: existing?.optimizationMode ?? 'balanced',
         isAutoSmartMode: existing?.isAutoSmartMode ?? true,
-        preventiveAlert80: alertsEnabled,
-        breachAlert100: alertsEnabled,
+        preventiveAlert80: preventive80,
+        breachAlert100: breach100,
       ),
     );
 
@@ -128,6 +149,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
     if (Get.isRegistered<BudgetManagementController>()) {
       unawaited(Get.find<BudgetManagementController>().loadBudget());
+    }
+    if (Get.isRegistered<BillBreakdownController>()) {
+      unawaited(Get.find<BillBreakdownController>().loadLiveBill());
+    }
+    if (Get.isRegistered<TariffManagementController>()) {
+      unawaited(Get.find<TariffManagementController>().loadTariffData());
     }
   }
 
@@ -177,7 +204,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _persistNotificationSettings() async {
     if (!Get.isRegistered<AppDatabase>()) return;
     final db = Get.find<AppDatabase>();
-    final base = _persistedSettings ??
+    // Always merge with the latest persisted row so we never clobber
+    // themeMode, localeCode, or activeMeterId if toggled before init finishes.
+    final latestDbSettings =
+        _isLoadingSettings ? await db.settingsDao.getSettings() : null;
+    final base =
+        latestDbSettings ??
+        _persistedSettings ??
+        await db.settingsDao.getSettings() ??
         const AppSettingsEntity(
           id: 1,
           themeMode: 'light',
@@ -200,6 +234,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (_keepLast6MonthsOnly) {
       await db.enforceSixMonthRetention();
     }
+  }
+
+  Future<void> _handleKeepLast6MonthsChanged(bool value) async {
+    if (value) {
+      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(
+            isArabic
+                ? 'تفعيل الحذف التلقائي؟'
+                : 'Enable 6-Month Retention?',
+          ),
+          content: Text(
+            isArabic
+                ? 'سيؤدي تفعيل هذا الخيار إلى حذف جميع القراءات الأقدم من 6 أشهر عبر كل العدادات فوراً.'
+                : 'Enabling this will immediately delete all readings older than 6 months across all meters.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(isArabic ? 'إلغاء' : 'Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(isArabic ? 'تفعيل' : 'Enable'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+    }
+    setState(() => _keepLast6MonthsOnly = value);
+    await _persistNotificationSettings();
   }
 
   Future<void> _confirmAndResetActiveMeterData() async {
@@ -239,6 +307,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (confirmed != true) return;
 
     await db.clearMeterData(activeMeter!.id!);
+    if (Get.isRegistered<ActiveMeterController>()) {
+      await Get.find<ActiveMeterController>().refreshMeter();
+    }
     if (Get.isRegistered<ReadingsController>()) {
       unawaited(Get.find<ReadingsController>().refreshActiveMeter());
     }
@@ -250,6 +321,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
     if (Get.isRegistered<AnalyticsController>()) {
       unawaited(Get.find<AnalyticsController>().loadDashboardData());
+    }
+    if (Get.isRegistered<BillBreakdownController>()) {
+      unawaited(Get.find<BillBreakdownController>().loadLiveBill());
+    }
+    if (Get.isRegistered<TariffManagementController>()) {
+      unawaited(Get.find<TariffManagementController>().loadTariffData());
     }
     await _loadActiveMeterBudgetSettings();
     if (!mounted) return;
@@ -419,12 +496,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     );
                                     unawaited(_persistNotificationSettings());
                                   },
-                                  onKeepLast6MonthsChanged: (value) {
-                                    setState(
-                                      () => _keepLast6MonthsOnly = value,
-                                    );
-                                    unawaited(_persistNotificationSettings());
-                                  },
+                                  onKeepLast6MonthsChanged: (value) =>
+                                      unawaited(_handleKeepLast6MonthsChanged(value)),
                                 ),
                                 const SizedBox(height: AppSpacing.medium),
                                 SettingsAboutSection(l10n: l10n, data: data),

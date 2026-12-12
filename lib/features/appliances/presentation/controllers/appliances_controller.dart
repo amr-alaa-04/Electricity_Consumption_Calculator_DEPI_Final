@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:dartx/dartx.dart';
 import 'package:get/get.dart';
 
+import '../../../../core/database/active_meter_controller.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/entities/or_allocation_entity.dart';
 import '../../../analytics/presentation/controllers/analytics_controller.dart';
+import '../../../bill_breakdown/presentation/controllers/bill_breakdown_controller.dart';
 import '../../../budget/presentation/controllers/budget_management_controller.dart';
 import '../../../budget/services/egyptian_tariff_solver.dart';
+import '../../../tariff_management/presentation/controllers/tariff_management_controller.dart';
 import '../../data/datasources/appliance_demo_data_source.dart';
 import '../../data/repositories/demo_appliance_repository.dart';
 import '../../data/repositories/floor_appliance_repository.dart';
@@ -19,14 +22,14 @@ import '../../domain/repositories/appliance_repository.dart';
 
 /// Binding that lazily registers [AppliancesController].
 class AppliancesBinding extends Bindings {
-  AppliancesBinding({ApplianceRepository? repository}) : _repository = repository;
+  AppliancesBinding({this.repository});
 
-  final ApplianceRepository? _repository;
+  final ApplianceRepository? repository;
 
   @override
   void dependencies() {
     Get.lazyPut<AppliancesController>(
-      () => AppliancesController(repository: _repository),
+      () => AppliancesController(repository: repository),
     );
   }
 }
@@ -45,6 +48,7 @@ class AppliancesController extends GetxController {
   final ApplianceRepository _repository;
   StreamSubscription<ApplianceDashboardData>? _dashboardSubscription;
   StreamSubscription<List<OrAllocationEntity>>? _allocationsSubscription;
+  Worker? _meterWorker;
 
   final isLoading = true.obs;
   final hasError = false.obs;
@@ -54,6 +58,13 @@ class AppliancesController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    if (_repository is FloorApplianceRepository &&
+        Get.isRegistered<ActiveMeterController>()) {
+      _meterWorker = ever(
+        Get.find<ActiveMeterController>().activeMeter,
+        (_) => unawaited(refreshForActiveMeter()),
+      );
+    }
     _subscribeOrLoad();
   }
 
@@ -62,21 +73,25 @@ class AppliancesController extends GetxController {
     _dashboardSubscription = null;
     await _allocationsSubscription?.cancel();
     _allocationsSubscription = null;
+    if (isClosed) return;
     suggestedDailyHoursByApplianceId.clear();
     _subscribeOrLoad();
   }
 
   void _subscribeOrLoad() {
+    if (isClosed) return;
     final repo = _repository;
     if (repo is FloorApplianceRepository) {
       isLoading.value = true;
       _dashboardSubscription = repo.watchDashboardData().listen(
         (data) {
+          if (isClosed) return;
           dashboardData.value = data;
           hasError.value = false;
           isLoading.value = false;
         },
         onError: (_) {
+          if (isClosed) return;
           hasError.value = true;
           isLoading.value = false;
         },
@@ -89,24 +104,32 @@ class AppliancesController extends GetxController {
 
   Future<void> _watchOrAllocations() async {
     if (!Get.isRegistered<AppDatabase>()) return;
-    final db = Get.find<AppDatabase>();
-    final meter = await db.meterDao.getActiveMeter();
-    final config = await db.budgetDao.getBudgetForMeter(meter?.id ?? 1);
-    final configId = config?.id;
-    if (configId == null || isClosed) return;
-    _allocationsSubscription = db.budgetDao.watchAllocations(configId).listen((
-      rows,
-    ) {
-      final mapped = <String, double>{};
-      for (final row in rows) {
-        mapped['${row.applianceId}'] = row.allocatedUnits / 30.0;
-      }
-      suggestedDailyHoursByApplianceId.assignAll(mapped);
-    });
+    try {
+      final db = Get.find<AppDatabase>();
+      final meter = await db.meterDao.getActiveMeter();
+      final meterId = meter?.id;
+      if (meterId == null || isClosed) return;
+      await _allocationsSubscription?.cancel();
+      if (isClosed) return;
+      _allocationsSubscription = db.budgetDao
+          .watchAllocationsByMeter(meterId)
+          .listen(
+            (rows) {
+              if (isClosed) return;
+              final mapped = <String, double>{};
+              for (final row in rows) {
+                mapped['${row.applianceId}'] = row.allocatedUnits / 30.0;
+              }
+              suggestedDailyHoursByApplianceId.assignAll(mapped);
+            },
+            onError: (_) {},
+          );
+    } catch (_) {}
   }
 
   @override
   void onClose() {
+    _meterWorker?.dispose();
     _dashboardSubscription?.cancel();
     _allocationsSubscription?.cancel();
     super.onClose();
@@ -134,6 +157,7 @@ class AppliancesController extends GetxController {
       operatingDaysPerMonth: draft.operatingDaysPerMonth,
       monthlyConsumptionKwh: kwh,
       monthlyEstimatedCostEgp: cost,
+      notes: draft.notes,
     );
 
     final currentList = List<Appliance>.from(previous?.appliances ?? const []);
@@ -150,13 +174,11 @@ class AppliancesController extends GetxController {
       final repo = _repository;
       if (repo is FloorApplianceRepository) {
         await repo.saveDraft(draft);
-      } else {
-        await loadDashboardData();
       }
       _notifyDependentControllers();
       return true;
     } catch (_) {
-      dashboardData.value = previous;
+      if (!isClosed) dashboardData.value = previous;
       return false;
     }
   }
@@ -176,7 +198,7 @@ class AppliancesController extends GetxController {
       _notifyDependentControllers();
       return true;
     } catch (_) {
-      dashboardData.value = previous;
+      if (!isClosed) dashboardData.value = previous;
       return false;
     }
   }
@@ -188,6 +210,12 @@ class AppliancesController extends GetxController {
     if (Get.isRegistered<BudgetManagementController>()) {
       unawaited(Get.find<BudgetManagementController>().loadBudget());
     }
+    if (Get.isRegistered<BillBreakdownController>()) {
+      unawaited(Get.find<BillBreakdownController>().loadLiveBill());
+    }
+    if (Get.isRegistered<TariffManagementController>()) {
+      unawaited(Get.find<TariffManagementController>().loadTariffData());
+    }
   }
 
   ApplianceDashboardData _recomputeDashboard(List<Appliance> appliances) {
@@ -196,13 +224,14 @@ class AppliancesController extends GetxController {
         EgyptianTariffSolver.defaultEgyptianResidential.kwhToCost(totalKwh);
     final largest = appliances.maxBy((a) => a.monthlyConsumptionKwh);
     final share = (totalKwh > 0 && largest != null)
-        ? ((largest.monthlyConsumptionKwh / totalKwh) * 100).round()
+        ? ((largest.monthlyConsumptionKwh / totalKwh) * 100).round().clamp(0, 100)
         : 0;
     final tier =
-        EgyptianTariffSolver.defaultEgyptianResidential.tierIndexForKwh(
-          totalKwh,
-        ) +
-        1;
+        (EgyptianTariffSolver.defaultEgyptianResidential.tierIndexForKwh(
+                  totalKwh,
+                ) +
+                1)
+            .clamp(1, 7);
     return ApplianceDashboardData(
       summary: ApplianceManagementSummary(
         activeApplianceCount: appliances.length,
@@ -210,7 +239,7 @@ class AppliancesController extends GetxController {
         totalMonthlyConsumptionKwh: totalKwh,
         estimatedMonthlyCostEgp: totalCost,
         tariffTierNumber: tier,
-        largestConsumerApplianceId: largest?.id ?? '',
+        largestConsumerApplianceId: largest?.id ?? 'none',
         largestConsumerSharePercent: share,
       ),
       appliances: appliances,
@@ -221,11 +250,13 @@ class AppliancesController extends GetxController {
     isLoading.value = true;
     hasError.value = false;
     try {
-      dashboardData.value = await _repository.getDashboardData();
+      final loaded = await _repository.getDashboardData();
+      if (isClosed) return;
+      dashboardData.value = loaded;
     } catch (_) {
-      hasError.value = true;
+      if (!isClosed) hasError.value = true;
     } finally {
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
     }
   }
 }

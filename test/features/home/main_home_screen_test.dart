@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:electricity_consumption_calculator/core/widgets/navigation/app_bottom_navigation_bar.dart';
@@ -11,6 +12,7 @@ import 'package:electricity_consumption_calculator/l10n/generated/app_localizati
 import 'package:electricity_consumption_calculator/main.dart';
 
 void main() {
+  tearDown(Get.reset);
   testWidgets('Home scaffold uses the active theme background role', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -53,7 +55,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Login navigates to Main Home', (tester) async {
+  testWidgets('Login navigates to Meter Setup when no meters exist', (tester) async {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -66,8 +68,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('welcome-login-button')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('main-home-screen')), findsOneWidget);
-    expect(find.byKey(const ValueKey('home-budget-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('meter-setup-screen')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -91,9 +92,9 @@ void main() {
 
     expect(find.byKey(const ValueKey('budget-management-screen')), findsOneWidget);
     expect(
-      GoRouter.of(
+      GoRouterState.of(
         tester.element(find.byKey(const ValueKey('budget-management-screen'))),
-      ).routeInformationProvider.value.uri.path,
+      ).uri.path,
       '/budget',
     );
     expect(tester.takeException(), isNull);
@@ -171,63 +172,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('reading-history-screen')), findsOneWidget);
 
-    await tester.tap(find.text('Analytics').last);
+    await tester.tap(find.text('Budget').last);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('analytics-screen')), findsOneWidget);
+    expect(find.byKey(const ValueKey('budget-management-screen')), findsOneWidget);
     expect(
-      GoRouter.of(
-        tester.element(find.byKey(const ValueKey('analytics-screen'))),
-      ).routeInformationProvider.value.uri.path,
-      '/analytics',
+      GoRouterState.of(
+        tester.element(find.byKey(const ValueKey('budget-management-screen'))),
+      ).uri.path,
+      '/budget',
     );
-    final analyticsNavigation = tester.widget<AppBottomNavigationBar>(
+    final budgetNavigation = tester.widget<AppBottomNavigationBar>(
       find.byType(AppBottomNavigationBar),
     );
-    expect(analyticsNavigation.currentIndex, 2);
+    expect(budgetNavigation.currentIndex, 3);
 
-    // Analytics -> Readings tab opens Screen 16.
+    // Budget -> Readings tab opens Screen 16.
     await tester.tap(find.text('Readings').last);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('reading-history-screen')), findsOneWidget);
 
     // Screen 16 -> Add Reading opens Screen 14.
     final addReading = find.byKey(const ValueKey('reading-history-add-reading'));
-    await tester.ensureVisible(addReading);
+    await tester.scrollUntilVisible(
+      addReading,
+      300,
+      scrollable: find.descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+    await tester.pumpAndSettle();
     await tester.tap(addReading);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const ValueKey('readings-screen')), findsOneWidget);
 
-    // Screen 14 -> Analytics -> Simulator -> Screen 19.
-    await tester.tap(find.text('Analytics').last);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    // Analytics route -> Simulator -> Screen 19 -> Edit Reading -> Screen 14.
+    GoRouter.of(
+      tester.element(find.byKey(const ValueKey('readings-screen'))),
+    ).go('/analytics');
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('analytics-screen')), findsOneWidget);
-    expect(
-      tester.widget<AppBottomNavigationBar>(find.byType(AppBottomNavigationBar)).currentIndex,
-      2,
-    );
     final simulatorCta = find.byKey(
       const ValueKey('analytics-savings-teaser-cta'),
     );
     await tester.ensureVisible(simulatorCta);
     await tester.tap(simulatorCta);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('bill-breakdown-screen')), findsOneWidget);
-
-    // Screen 19 -> Analytics -> Screen 19 -> Edit Reading -> Screen 14.
-    await tester.tap(find.text('Analytics').last);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('analytics-screen')), findsOneWidget);
-    expect(
-      tester.widget<AppBottomNavigationBar>(find.byType(AppBottomNavigationBar)).currentIndex,
-      2,
-    );
-    final secondSimulatorCta = find.byKey(
-      const ValueKey('analytics-savings-teaser-cta'),
-    );
-    await tester.ensureVisible(secondSimulatorCta);
-    await tester.tap(secondSimulatorCta);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('bill-breakdown-screen')), findsOneWidget);
 
@@ -244,13 +235,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const ValueKey('reading-history-screen')), findsOneWidget);
 
-    // Screen 16 -> Home and Home -> Analytics both remain available.
+    // Screen 16 -> Home and Home -> Budget both remain available.
     await tester.tap(find.text('Home').last);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('main-home-screen')), findsOneWidget);
-    await tester.tap(find.text('Analytics').last);
+    await tester.tap(find.text('Budget').last);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('analytics-screen')), findsOneWidget);
+    expect(find.byKey(const ValueKey('budget-management-screen')), findsOneWidget);
 
     await tester.tap(find.text('Home').last);
     await tester.pumpAndSettle();

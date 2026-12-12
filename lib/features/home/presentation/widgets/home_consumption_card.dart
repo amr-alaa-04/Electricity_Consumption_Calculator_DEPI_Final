@@ -160,7 +160,9 @@ class HomeConsumptionCard extends StatelessWidget {
                   l10n.homeComparedPreviousTemplate(
                     dash.previousMonthChange.value,
                   ),
-                  icon: Icons.trending_up,
+                  icon: dash.previousMonthChange.value.startsWith('-')
+                      ? Icons.trending_down
+                      : Icons.trending_up,
                   color: AppColorPalette.of(context).secondaryFixed,
                 ),
                 Text(

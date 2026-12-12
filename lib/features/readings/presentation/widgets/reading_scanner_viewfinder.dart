@@ -10,7 +10,7 @@ import '../controllers/reading_scanner_controller.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
-class ReadingScannerViewfinder extends StatelessWidget {
+class ReadingScannerViewfinder extends StatefulWidget {
   const ReadingScannerViewfinder({
     required this.l10n,
     required this.readingDigits,
@@ -35,9 +35,44 @@ class ReadingScannerViewfinder extends StatelessWidget {
   final bool isProcessing;
 
   @override
+  State<ReadingScannerViewfinder> createState() => _ReadingScannerViewfinderState();
+}
+
+class _ReadingScannerViewfinderState extends State<ReadingScannerViewfinder> {
+  bool _ownsController = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!Get.isRegistered<ReadingScannerController>()) {
+      ReadingScannerBinding().dependencies();
+      _ownsController = true;
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_ownsController && Get.isRegistered<ReadingScannerController>()) {
+      Get.delete<ReadingScannerController>();
+    }
+    super.dispose();
+  }
+
+  AppLocalizations get l10n => widget.l10n;
+  String get readingDigits => widget.readingDigits;
+  String get readingFraction => widget.readingFraction;
+  int get accuracyPercent => widget.accuracyPercent;
+  String get ocrVersion => widget.ocrVersion;
+  VoidCallback get onFlashPressed => widget.onFlashPressed;
+  VoidCallback get onRetakePressed => widget.onRetakePressed;
+  VoidCallback? get onGalleryPressed => widget.onGalleryPressed;
+  bool get isProcessing => widget.isProcessing;
+
+  @override
   Widget build(BuildContext context) {
     if (!Get.isRegistered<ReadingScannerController>()) {
       ReadingScannerBinding().dependencies();
+      _ownsController = true;
     }
     final controller = Get.find<ReadingScannerController>();
     final palette = AppColorPalette.of(context);
@@ -235,11 +270,15 @@ class ReadingScannerViewfinder extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.micro),
-              Text(
-                l10n.readingsDetectedMeterScreen,
-                style: AppTypography.textTheme.labelSmall?.copyWith(
-                  color: AppColorPalette.of(context).secondaryFixed,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: Text(
+                  l10n.readingsDetectedMeterScreen,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.textTheme.labelSmall?.copyWith(
+                    color: AppColorPalette.of(context).secondaryFixed,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -300,10 +339,7 @@ class ReadingScannerViewfinder extends StatelessWidget {
 
   Widget _flashButton(BuildContext context, ReadingScannerController controller) => AppButton(
     variant: AppButtonVariant.outlined,
-    onPressed: () {
-      controller.toggleTorch();
-      onFlashPressed();
-    },
+    onPressed: onFlashPressed,
     leadingIcon: const Icon(Icons.flash_on, size: 15),
     preserveCustomBackground: true,
     style: OutlinedButton.styleFrom(

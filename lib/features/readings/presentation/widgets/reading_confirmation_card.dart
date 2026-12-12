@@ -22,6 +22,7 @@ class ReadingConfirmationCard extends StatelessWidget {
     required this.previousReadingDate,
     required this.initialRecordedAt,
     required this.initialNotes,
+    this.onReadingChanged,
     super.key,
   });
 
@@ -33,6 +34,7 @@ class ReadingConfirmationCard extends StatelessWidget {
   final DateTime previousReadingDate;
   final DateTime initialRecordedAt;
   final String initialNotes;
+  final ValueChanged<String>? onReadingChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +116,7 @@ class ReadingConfirmationCard extends StatelessWidget {
   ) => TextField(
     key: const ValueKey('reading-current-value'),
     controller: readingController,
+    onChanged: onReadingChanged,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     textDirection: TextDirection.ltr,
     textAlign: TextAlign.end,

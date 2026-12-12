@@ -280,7 +280,9 @@ class _NavigationItem extends StatelessWidget {
               children: [
                 IconTheme.merge(
                   data: IconThemeData(color: foregroundColor, size: iconSize),
-                  child: destination.icon,
+                  child: selected
+                      ? (destination.selectedIcon ?? destination.icon)
+                      : destination.icon,
                 ),
                 const SizedBox(height: AppSpacing.micro),
                 Text(

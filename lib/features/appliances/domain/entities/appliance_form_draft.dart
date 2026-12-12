@@ -13,6 +13,7 @@ final class ApplianceFormDraft {
     this.voltage = 220.0,
     this.quantity = 1,
     this.isLed = true,
+    this.notes,
     this.id,
   }) : assert(name != ''),
        assert(powerWatts >= 1 && powerWatts <= 10000),
@@ -31,4 +32,5 @@ final class ApplianceFormDraft {
   final bool isLed;
   final double operatingHoursPerDay;
   final int operatingDaysPerMonth;
+  final String? notes;
 }

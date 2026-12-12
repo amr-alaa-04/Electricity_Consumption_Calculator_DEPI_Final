@@ -24,15 +24,32 @@ class TariffBracket {
     'customer_service_charge': customerServiceCharge,
   };
 
-  factory TariffBracket.fromJson(Map<String, dynamic> json) => TariffBracket(
-    fromKwh: (json['from_kwh'] as num).toDouble(),
-    toKwh: json['to_kwh'] == null
+  factory TariffBracket.fromJson(Map<String, dynamic> json) {
+    final fromRaw = json['from_kwh'];
+    final toRaw = json['to_kwh'];
+    final rateRaw = json['rate_per_kwh'];
+    final feeRaw = json['customer_service_charge'];
+    final fromKwh = fromRaw is num
+        ? fromRaw.toDouble()
+        : double.tryParse(fromRaw?.toString() ?? '') ?? 0.0;
+    final toKwh = toRaw == null || toRaw.toString().toLowerCase() == 'infinity'
         ? double.infinity
-        : (json['to_kwh'] as num).toDouble(),
-    ratePerKwh: (json['rate_per_kwh'] as num).toDouble(),
-    customerServiceCharge:
-        (json['customer_service_charge'] as num?)?.toDouble() ?? 0.0,
-  );
+        : (toRaw is num
+              ? toRaw.toDouble()
+              : double.tryParse(toRaw.toString()) ?? double.infinity);
+    final ratePerKwh = rateRaw is num
+        ? rateRaw.toDouble()
+        : double.tryParse(rateRaw?.toString() ?? '') ?? 0.0;
+    final fee = feeRaw is num
+        ? feeRaw.toDouble()
+        : double.tryParse(feeRaw?.toString() ?? '') ?? 0.0;
+    return TariffBracket(
+      fromKwh: fromKwh.isFinite && fromKwh >= 0 ? fromKwh : 0.0,
+      toKwh: toKwh.isNaN || toKwh < 0 ? double.infinity : toKwh,
+      ratePerKwh: ratePerKwh.isFinite && ratePerKwh >= 0 ? ratePerKwh : 0.0,
+      customerServiceCharge: fee.isFinite && fee >= 0 ? fee : 0.0,
+    );
+  }
 }
 
 /// Result of decomposing a monthly utility budget into Fixed Utility Fees +
@@ -83,26 +100,32 @@ class EgyptianTariffSolver {
   factory EgyptianTariffSolver.fromTariffTiers(List<TariffTier> tariffTiers) {
     if (tariffTiers.isEmpty) return defaultEgyptianResidential;
     final brackets = <TariffBracket>[];
+    var previousEnd = 0.0;
     for (var i = 0; i < tariffTiers.length; i++) {
       final t = tariffTiers[i];
       final fallbackFee = i < defaultTiers.length
           ? defaultTiers[i].customerServiceCharge
           : defaultTiers.last.customerServiceCharge;
+      final fromKwh = i == 0 ? 0.0 : previousEnd;
+      final toKwh = t.rangeEndKwh == null ? double.infinity : t.rangeEndKwh!.toDouble();
       brackets.add(
         TariffBracket(
-          fromKwh: (t.rangeStartKwh ?? 0).toDouble(),
-          toKwh: t.rangeEndKwh == null ? double.infinity : t.rangeEndKwh!.toDouble(),
-          ratePerKwh: t.rateEgpPerKwh,
+          fromKwh: fromKwh,
+          toKwh: toKwh,
+          ratePerKwh: t.rateEgpPerKwh.isFinite && t.rateEgpPerKwh >= 0 ? t.rateEgpPerKwh : 0.0,
           customerServiceCharge: fallbackFee,
         ),
       );
+      if (toKwh.isFinite) {
+        previousEnd = toKwh;
+      }
     }
     return EgyptianTariffSolver(tiers: List.unmodifiable(brackets));
   }
 
-  /// Returns the 1-based tier index for [kwh].
+  /// Returns the 0-based tier index for [kwh].
   int tierIndexForKwh(double kwh) {
-    if (kwh <= 0.0 || tiers.isEmpty) return 0;
+    if (!kwh.isFinite || kwh <= 0.0 || tiers.isEmpty) return 0;
     for (var i = 0; i < tiers.length; i++) {
       if (kwh <= tiers[i].toKwh) return i;
     }
@@ -111,34 +134,41 @@ class EgyptianTariffSolver {
 
   /// Returns the fixed monthly customer service fee (EGP) for [kwh] from [tiers].
   double fixedServiceFeeForKwh(double kwh) {
-    if (kwh <= 0.0 || tiers.isEmpty) return 0.0;
+    if (!kwh.isFinite || kwh <= 0.0 || tiers.isEmpty) return 0.0;
     return tiers[tierIndexForKwh(kwh)].customerServiceCharge;
   }
 
   /// Computes only the variable energy consumption cost (excluding fixed service fees)
   /// using the active [tiers] rates.
   double consumptionCostForKwh(double kwh) {
-    if (kwh <= 0.0 || tiers.isEmpty) return 0.0;
+    if (!kwh.isFinite || kwh <= 0.0 || tiers.isEmpty) return 0.0;
 
     if (tiers.length >= 7) {
-      if (kwh <= 100.0) {
-        final tier1Kwh = kwh > 50.0 ? 50.0 : kwh;
+      final t1End = tiers[0].toKwh.isFinite ? tiers[0].toKwh : 50.0;
+      final t2End = tiers[1].toKwh.isFinite ? tiers[1].toKwh : 100.0;
+      final t3End = tiers[2].toKwh.isFinite ? tiers[2].toKwh : 200.0;
+      final t4End = tiers[3].toKwh.isFinite ? tiers[3].toKwh : 350.0;
+      final t5End = tiers[4].toKwh.isFinite ? tiers[4].toKwh : 650.0;
+      final t6End = tiers[5].toKwh.isFinite ? tiers[5].toKwh : 1000.0;
+
+      if (kwh <= t2End) {
+        final tier1Kwh = kwh > t1End ? t1End : kwh;
         var cost = tier1Kwh * tiers[0].ratePerKwh;
-        if (kwh > 50.0) {
-          cost += (kwh - 50.0) * tiers[1].ratePerKwh;
+        if (kwh > t1End) {
+          cost += (kwh - t1End) * tiers[1].ratePerKwh;
         }
         return cost;
       }
-      if (kwh <= 650.0) {
-        if (kwh <= 200.0) return kwh * tiers[2].ratePerKwh;
-        if (kwh <= 350.0) {
-          return (200.0 * tiers[2].ratePerKwh) + ((kwh - 200.0) * tiers[3].ratePerKwh);
+      if (kwh <= t5End) {
+        if (kwh <= t3End) return kwh * tiers[2].ratePerKwh;
+        if (kwh <= t4End) {
+          return (t3End * tiers[2].ratePerKwh) + ((kwh - t3End) * tiers[3].ratePerKwh);
         }
-        return (200.0 * tiers[2].ratePerKwh) +
-            (150.0 * tiers[3].ratePerKwh) +
-            ((kwh - 350.0) * tiers[4].ratePerKwh);
+        return (t3End * tiers[2].ratePerKwh) +
+            ((t4End - t3End) * tiers[3].ratePerKwh) +
+            ((kwh - t4End) * tiers[4].ratePerKwh);
       }
-      if (kwh <= 1000.0) return kwh * tiers[5].ratePerKwh;
+      if (kwh <= t6End) return kwh * tiers[5].ratePerKwh;
       return kwh * tiers[6].ratePerKwh;
     }
 
@@ -160,33 +190,42 @@ class EgyptianTariffSolver {
   /// Computes monthly total bill in EGP (`consumptionCost + fixedServiceFee`)
   /// following Egyptian progressive electricity calculation rules.
   double kwhToCost(double kwh) {
-    if (kwh <= 0.0) return 0.0;
+    if (!kwh.isFinite || kwh <= 0.0) return 0.0;
     return consumptionCostForKwh(kwh) + fixedServiceFeeForKwh(kwh);
   }
 
   /// Piecewise/binary-search inverse solver: converts `totalBudgetEgp` into
   /// the maximum allowed kWh such that `ConsumptionCost(kWh) + FixedFee(kWh) <= totalBudgetEgp`.
   double budgetToMaxKwh(double budgetEgp) {
-    if (budgetEgp <= 0.0) return 0.0;
-    final firstRate = tiers.isNotEmpty ? tiers.first.ratePerKwh : 0.68;
-    if (budgetEgp <= 1.0) return budgetEgp / firstRate;
+    if (!budgetEgp.isFinite || budgetEgp <= 0.0 || tiers.isEmpty) return 0.0;
+    final firstFee = tiers.first.customerServiceCharge;
+    final firstRate = tiers.first.ratePerKwh;
+    if (firstRate <= 0.0 || budgetEgp <= firstFee) return 0.0;
+
+    // Fast analytical path for very high budgets in the linear top tier.
+    if (tiers.length >= 7) {
+      final topThreshold = tiers[5].toKwh.isFinite ? tiers[5].toKwh : 1000.0;
+      final topTier = tiers[6];
+      final minTopCost = topThreshold * topTier.ratePerKwh + topTier.customerServiceCharge;
+      if (budgetEgp >= minTopCost && topTier.ratePerKwh > 0.0) {
+        final analytical = (budgetEgp - topTier.customerServiceCharge) / topTier.ratePerKwh;
+        if (analytical > topThreshold) return analytical;
+      }
+    }
 
     var low = 0.0;
     var high = 50000.0;
 
     while (kwhToCost(high) < budgetEgp) {
       high *= 2.0;
-      if (high > 1000000.0) break;
+      if (high > 1e9) break;
     }
 
-    for (var i = 0; i < 60; i++) {
+    for (var i = 0; i < 64; i++) {
       final mid = (low + high) / 2.0;
       final cost = kwhToCost(mid);
 
-      if ((cost - budgetEgp).abs() < 0.001) {
-        return mid;
-      }
-      if (cost < budgetEgp) {
+      if (cost <= budgetEgp) {
         low = mid;
       } else {
         high = mid;
@@ -199,7 +238,7 @@ class EgyptianTariffSolver {
   /// Decomposes [totalBudgetEgp] into Fixed Utility Fees + Net Variable Budget
   /// and the resulting `maxAllowedKwh`.
   TariffBudgetBreakdown decomposeBudget(double totalBudgetEgp) {
-    if (totalBudgetEgp <= 0.0) {
+    if (!totalBudgetEgp.isFinite || totalBudgetEgp <= 0.0) {
       return const TariffBudgetBreakdown(
         totalBudgetEgp: 0.0,
         fixedServiceFeeEgp: 0.0,

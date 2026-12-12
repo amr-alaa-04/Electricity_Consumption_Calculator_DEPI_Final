@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_image_labeling/google_mlkit_image_labeling.dart';
 import 'package:image/image.dart' as img;
 
+import '../../../core/config/env.dart';
 import '../data/appliance_presets.dart';
 import '../domain/entities/appliance_category.dart';
 
@@ -48,7 +49,7 @@ class VisualRecognitionResult {
 }
 
 /// Identifies a physical household appliance from a photo using the Gemini
-/// Vision REST API (`gemini-flash-latest` via `X-goog-api-key`) with standard
+/// Vision REST API (`gemini-3.5-flash-lite` via `X-goog-api-key`) with standard
 /// Dio TLS/HTTPS, and automatic offline ML Kit Image Labeling fallback.
 class ApplianceVisualRecognitionService {
   ApplianceVisualRecognitionService({Dio? dio})
@@ -66,20 +67,27 @@ class ApplianceVisualRecognitionService {
     'GEMINI_BASE_URL',
     defaultValue: 'https://generativelanguage.googleapis.com',
   );
+  static const String _modelName = String.fromEnvironment(
+    'GEMINI_MODEL',
+    defaultValue: 'gemini-3.5-flash-lite',
+  );
   static String get _endpoint {
     final normalized = _baseUrl.endsWith('/')
         ? _baseUrl.substring(0, _baseUrl.length - 1)
         : _baseUrl;
-    return '$normalized/v1beta/models/gemini-3.5-flash-lite:generateContent';
+    return '$normalized/v1beta/models/$_modelName:generateContent';
   }
 
-  static const String _envApiKey = String.fromEnvironment('GEMINI_API_KEY');
   static const Duration _aiTimeout = Duration(seconds: 90);
 
   final Dio _dio;
   String? lastErrorReason;
 
-  String get _effectiveApiKey => _envApiKey.trim();
+  String get _effectiveApiKey => Env.geminiApiKey.trim();
+
+  void dispose() {
+    _dio.close(force: true);
+  }
 
   /// Runs a DNS check and sends a lightweight text-only ping ("Reply OK")
   /// against the Gemini endpoint to verify connectivity and `X-goog-api-key`.
@@ -132,7 +140,7 @@ class ApplianceVisualRecognitionService {
       debugPrint('[ApplianceVision] Gemini ping failed -> $msg');
       return msg;
     } on TimeoutException catch (e) {
-      final msg = 'Ping timeout after 90s: ${e.message ?? ''}';
+      final msg = 'Ping timeout after ${_aiTimeout.inSeconds}s: ${e.message ?? ''}';
       debugPrint('[ApplianceVision] $msg');
       return msg;
     } catch (e) {
@@ -160,11 +168,18 @@ class ApplianceVisualRecognitionService {
     }
   }
 
-  Future<VisualRecognitionResult?> identifyFromImage(String imagePath) async {
+  Future<VisualRecognitionResult?> identifyFromImage(
+    String imagePath, {
+    CancelToken? cancelToken,
+  }) async {
     lastErrorReason = null;
     if (_effectiveApiKey.isNotEmpty) {
-      final onlineResult = await _identifyWithGeminiRest(imagePath);
+      final onlineResult = await _identifyWithGeminiRest(
+        imagePath,
+        cancelToken: cancelToken,
+      );
       if (onlineResult != null) return onlineResult;
+      if (cancelToken?.isCancelled ?? false) return null;
     } else {
       lastErrorReason = 'No GEMINI_API_KEY configured';
       debugPrint('[ApplianceVision] $lastErrorReason, using offline ML Kit.');
@@ -173,8 +188,9 @@ class ApplianceVisualRecognitionService {
   }
 
   Future<VisualRecognitionResult?> _identifyWithGeminiRest(
-    String imagePath,
-  ) async {
+    String imagePath, {
+    CancelToken? cancelToken,
+  }) async {
     try {
       final dnsError = await _logDnsCheck();
       if (dnsError != null) {
@@ -202,6 +218,7 @@ class ApplianceVisualRecognitionService {
       final response = await _dio
           .post<Map<String, dynamic>>(
             _endpoint,
+            cancelToken: cancelToken,
             options: Options(
               headers: {
                 'Content-Type': 'application/json',
@@ -259,26 +276,23 @@ class ApplianceVisualRecognitionService {
         );
       }
 
-      final watts = ((decoded['estimatedWatts'] as num?)?.toDouble() ?? 150.0)
-          .clamp(1.0, 10000.0);
-      final voltage = ((decoded['voltage'] as num?)?.toDouble() ?? 220.0)
-          .clamp(50.0, 500.0);
+      final watts =
+          (decoded['estimatedWatts'] as num?)?.toDouble() ?? 150.0;
+      final voltage = (decoded['voltage'] as num?)?.toDouble() ?? 220.0;
       final hours =
-          ((decoded['recommendedDailyHours'] as num?)?.toDouble() ?? 4.0)
-              .clamp(0.0, 24.0);
+          (decoded['recommendedDailyHours'] as num?)?.toDouble() ?? 4.0;
       final category = _parseCategory(decoded['category'] as String?);
       final brand = (decoded['brand'] as String?)?.trim() ?? '';
       final modelName = (decoded['modelName'] as String?)?.trim() ?? '';
-      final fullModel = [brand, modelName].where((s) => s.isNotEmpty).join(' ');
-      final rawNameEn = (decoded['nameEn'] as String?)?.trim().isNotEmpty == true
-          ? (decoded['nameEn'] as String).trim()
-          : 'Home Appliance';
-      final rawNameAr = (decoded['nameAr'] as String?)?.trim().isNotEmpty == true
-          ? (decoded['nameAr'] as String).trim()
-          : 'جهاز منزلي';
-      final specSource = (decoded['specSource'] as String?)?.trim().isNotEmpty == true
-          ? (decoded['specSource'] as String).trim()
-          : (fullModel.isNotEmpty ? 'Datasheet spec' : 'Visual estimate');
+      final fullModel =
+          [brand, modelName].where((s) => s.isNotEmpty).join(' ').trim();
+      final rawNameEn =
+          (decoded['nameEn'] as String?)?.trim() ?? 'Home Appliance';
+      final rawNameAr =
+          (decoded['nameAr'] as String?)?.trim() ?? 'جهاز منزلي';
+      final specSource =
+          (decoded['specSource'] as String?)?.trim() ??
+          (fullModel.isNotEmpty ? 'Datasheet spec' : 'Visual estimate');
 
       return VisualRecognitionResult(
         isAppliance: true,
@@ -298,6 +312,10 @@ class ApplianceVisualRecognitionService {
         source: VisualRecognitionSource.aiGemini,
       );
     } on DioException catch (e) {
+      if (CancelToken.isCancel(e)) {
+        lastErrorReason = 'Cancelled';
+        return null;
+      }
       final status = e.response?.statusCode;
       final body = e.response?.data;
       lastErrorReason = 'HTTP ${status ?? 'network'}: ${body ?? e.message}';
@@ -306,7 +324,7 @@ class ApplianceVisualRecognitionService {
       );
       return null;
     } on TimeoutException catch (e) {
-      lastErrorReason = 'Timeout after 90s: ${e.message ?? ''}';
+      lastErrorReason = 'Timeout after ${_aiTimeout.inSeconds}s: ${e.message ?? ''}';
       debugPrint(
         '[ApplianceVision] $lastErrorReason -> falling back to ML Kit',
       );
@@ -320,7 +338,7 @@ class ApplianceVisualRecognitionService {
     }
   }
 
-  static String? _extractCandidateText(Map<String, dynamic>? data) {
+  String? _extractCandidateText(Map<String, dynamic>? data) {
     if (data == null) return null;
     final candidates = data['candidates'] as List<dynamic>?;
     if (candidates == null || candidates.isEmpty) return null;

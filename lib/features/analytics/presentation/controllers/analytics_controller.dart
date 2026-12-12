@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:dartx/dartx.dart';
 import 'package:get/get.dart';
 
+import '../../../../core/database/active_meter_controller.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/entities/reading_record_entity.dart';
 import '../../../appliances/data/repositories/floor_appliance_repository.dart';
 import '../../../appliances/domain/entities/appliance_category.dart';
+import '../../../budget/services/egyptian_tariff_solver.dart';
 import '../../data/datasources/analytics_demo_data_source.dart';
 import '../../data/repositories/demo_analytics_repository.dart';
 import '../../domain/entities/analytics_dashboard_data.dart';
@@ -17,14 +21,14 @@ import '../../domain/repositories/analytics_repository.dart';
 
 /// Binding that lazily registers [AnalyticsController].
 class AnalyticsBinding extends Bindings {
-  AnalyticsBinding({AnalyticsRepository? repository}) : _repository = repository;
+  AnalyticsBinding({this.repository});
 
-  final AnalyticsRepository? _repository;
+  final AnalyticsRepository? repository;
 
   @override
   void dependencies() {
     Get.lazyPut<AnalyticsController>(
-      () => AnalyticsController(repository: _repository),
+      () => AnalyticsController(repository: repository),
     );
   }
 }
@@ -41,11 +45,24 @@ class AnalyticsController extends GetxController {
   final isLoading = true.obs;
   final hasError = false.obs;
   final dashboardData = Rxn<AnalyticsDashboardData>();
+  Worker? _meterWorker;
 
   @override
   void onInit() {
     super.onInit();
+    if (Get.isRegistered<ActiveMeterController>()) {
+      _meterWorker = ever(
+        Get.find<ActiveMeterController>().activeMeter,
+        (_) => unawaited(loadDashboardData()),
+      );
+    }
     loadDashboardData();
+  }
+
+  @override
+  void onClose() {
+    _meterWorker?.dispose();
+    super.onClose();
   }
 
   Future<void> loadDashboardData() async {
@@ -53,53 +70,94 @@ class AnalyticsController extends GetxController {
     hasError.value = false;
     try {
       final base = await _repository.getDashboardData();
+      if (isClosed) return;
       if (Get.isRegistered<AppDatabase>()) {
         final db = Get.find<AppDatabase>();
-        final meter = await db.meterDao.getActiveMeter();
-        final readings =
-            await db.readingDao.getReadingsByMeter(meter?.id ?? 1);
+        final meter =
+            (Get.isRegistered<ActiveMeterController>()
+                ? Get.find<ActiveMeterController>().activeMeter.value
+                : null) ??
+            await db.meterDao.getActiveMeter();
+        final meterId = meter?.id;
+        final isDigital =
+            (meter?.meterType.toLowerCase() ?? 'mechanical') == 'digital';
+        final readings = meterId != null
+            ? await db.readingDao.getReadingsByMeter(meterId)
+            : const <ReadingRecordEntity>[];
         final applianceData =
             await FloorApplianceRepository(db).getDashboardData();
+        final budget = meterId != null
+            ? await db.budgetDao.getBudgetForMeter(meterId)
+            : null;
+        if (isClosed) return;
 
-        final summary = readings.isNotEmpty
-            ? () {
-                final latest = readings.first;
-                final nonBaseline =
-                    readings.where((r) => !r.isBaseline).toList(growable: false);
-                final totalDeltaKwh =
-                    nonBaseline.sumBy((r) => r.consumptionDifference);
-                final totalDeltaCost =
-                    nonBaseline.sumBy((r) => r.estimatedBillCostEgp);
-                final totalDays = nonBaseline.isEmpty
-                    ? 1
-                    : nonBaseline
-                          .sumBy((r) => r.daysElapsed > 0 ? r.daysElapsed : 1)
-                          .clamp(1, 3650);
-                final dailyAvg = (totalDeltaKwh / totalDays)
-                    .clamp(0.0, double.infinity);
-                final dailyCost = (totalDeltaCost / totalDays)
-                    .clamp(0.0, double.infinity);
-                final tier = latest.tariffTier > 0 ? latest.tariffTier : 1;
-                final score = (100 - (tier - 1) * 10).clamp(40, 100);
-                return AnalyticsSummary(
-                  tariffTierNumber: tier,
-                  consumptionStatus: AnalyticsConsumptionStatus.stable,
-                  estimatedBalanceEgp: totalDeltaCost >= 0 ? totalDeltaCost : 0.0,
-                  dailyAverageKwh: dailyAvg,
-                  dailyCostEgp: dailyCost,
-                  efficiencyScore: score,
-                  efficiencyRating: AnalyticsEfficiencyRating.veryGood,
-                );
-              }()
-            : const AnalyticsSummary(
-                tariffTierNumber: 1,
-                consumptionStatus: AnalyticsConsumptionStatus.stable,
-                estimatedBalanceEgp: 0.0,
-                dailyAverageKwh: 0.0,
-                dailyCostEgp: 0.0,
-                efficiencyScore: 100,
-                efficiencyRating: AnalyticsEfficiencyRating.veryGood,
-              );
+        final cycleDay = (budget?.billingCycleStartDay ?? 1).clamp(1, 28);
+        final now = DateTime.now();
+        final cycleStart = now.day >= cycleDay
+            ? DateTime(now.year, now.month, cycleDay)
+            : DateTime(now.year, now.month - 1, cycleDay);
+        final cycleStartMs = cycleStart.millisecondsSinceEpoch;
+        final elapsedCalendarDays =
+            (now.difference(cycleStart).inDays + 1).clamp(1, 31);
+
+        final solver = EgyptianTariffSolver.defaultEgyptianResidential;
+
+        final AnalyticsSummary summary;
+        if (isDigital) {
+          final totalKwh = applianceData.appliances.sumBy(
+            (a) => a.monthlyConsumptionKwh,
+          );
+          final safeKwh = totalKwh < 0 || !totalKwh.isFinite ? 0.0 : totalKwh;
+          final estCost = solver.kwhToCost(safeKwh);
+          final tier = solver.tierIndexForKwh(safeKwh) + 1;
+          final score = (100 - (tier - 1) * 10).clamp(40, 100);
+          summary = AnalyticsSummary(
+            tariffTierNumber: tier,
+            consumptionStatus: AnalyticsConsumptionStatus.stable,
+            estimatedBalanceEgp: estCost,
+            dailyAverageKwh: safeKwh / 30.0,
+            dailyCostEgp: estCost / 30.0,
+            efficiencyScore: score,
+            efficiencyRating: AnalyticsEfficiencyRating.veryGood,
+          );
+        } else if (readings.isNotEmpty) {
+          final cycleReadings = readings
+              .where((r) => !r.isBaseline && r.readingDate >= cycleStartMs)
+              .toList(growable: false);
+          final cycleDeltaKwh = cycleReadings.sumBy(
+            (r) => r.consumptionDifference > 0 ? r.consumptionDifference : 0.0,
+          );
+          final safeCycleKwh =
+              cycleDeltaKwh < 0 || !cycleDeltaKwh.isFinite ? 0.0 : cycleDeltaKwh;
+          final cycleCost = solver.kwhToCost(safeCycleKwh);
+          final dailyAvg =
+              (safeCycleKwh / elapsedCalendarDays).clamp(0.0, double.infinity);
+          final dailyCost =
+              (cycleCost / elapsedCalendarDays).clamp(0.0, double.infinity);
+          final tier = safeCycleKwh > 0
+              ? solver.tierIndexForKwh(safeCycleKwh) + 1
+              : (readings.first.tariffTier > 0 ? readings.first.tariffTier : 1);
+          final score = (100 - (tier - 1) * 10).clamp(40, 100);
+          summary = AnalyticsSummary(
+            tariffTierNumber: tier,
+            consumptionStatus: AnalyticsConsumptionStatus.stable,
+            estimatedBalanceEgp: cycleCost,
+            dailyAverageKwh: dailyAvg,
+            dailyCostEgp: dailyCost,
+            efficiencyScore: score,
+            efficiencyRating: AnalyticsEfficiencyRating.veryGood,
+          );
+        } else {
+          summary = const AnalyticsSummary(
+            tariffTierNumber: 1,
+            consumptionStatus: AnalyticsConsumptionStatus.stable,
+            estimatedBalanceEgp: 0.0,
+            dailyAverageKwh: 0.0,
+            dailyCostEgp: 0.0,
+            efficiencyScore: 100,
+            efficiencyRating: AnalyticsEfficiencyRating.veryGood,
+          );
+        }
 
         final dailyConsumption = readings.isNotEmpty
             ? _buildDailySeriesFromReadings(readings)
@@ -133,25 +191,38 @@ class AnalyticsController extends GetxController {
       }
       dashboardData.value = base;
     } catch (_) {
-      hasError.value = true;
+      if (!isClosed) {
+        hasError.value = true;
+      }
     } finally {
-      isLoading.value = false;
+      if (!isClosed) {
+        isLoading.value = false;
+      }
     }
   }
 
   List<DailyConsumptionPoint> _buildDailySeriesFromReadings(
     List<ReadingRecordEntity> readings,
   ) {
-    // Group same-day readings by yyyy-MM-dd and sum deltaKwh into each calendar day.
+    // Only include non-baseline readings from the last 7 calendar days so
+    // multiple weeks don't pile into the same weekday bucket.
+    final now = DateTime.now();
+    final cutoffDate = DateTime(now.year, now.month, now.day)
+        .subtract(const Duration(days: 6));
+    final cutoffMs = cutoffDate.millisecondsSinceEpoch;
+
     final byDate = <String, ({DateTime date, double kwh})>{};
     for (final r in readings) {
+      if (r.isBaseline || r.readingDate < cutoffMs) continue;
+      final delta = r.consumptionDifference;
+      if (!delta.isFinite || delta <= 0) continue;
       final dt = DateTime.fromMillisecondsSinceEpoch(r.readingDate);
       final key =
           '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
       final existing = byDate[key];
       byDate[key] = (
         date: DateTime(dt.year, dt.month, dt.day),
-        kwh: (existing?.kwh ?? 0.0) + r.consumptionDifference,
+        kwh: (existing?.kwh ?? 0.0) + delta,
       );
     }
 
@@ -174,11 +245,20 @@ class AnalyticsController extends GetxController {
     }
 
     final maxKwh = weekdayTotals.values.max() ?? 0.0;
+    AnalyticsWeekday? peakWeekday;
+    if (maxKwh > 0) {
+      for (final wd in AnalyticsWeekday.values) {
+        if ((weekdayTotals[wd] ?? 0.0) == maxKwh) {
+          peakWeekday = wd;
+          break;
+        }
+      }
+    }
     return [
       for (final wd in AnalyticsWeekday.values)
         () {
           final kwh = double.parse((weekdayTotals[wd] ?? 0.0).toStringAsFixed(1));
-          final band = maxKwh > 0 && kwh >= maxKwh * 0.85
+          final band = wd == peakWeekday
               ? AnalyticsConsumptionBand.peak
               : (maxKwh > 0 && kwh >= maxKwh * 0.55
                     ? AnalyticsConsumptionBand.moderate

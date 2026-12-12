@@ -70,6 +70,7 @@ Future<void> _pumpEntryCard(
   ReadingRecord record, {
   bool isLatest = false,
 }) async {
+  var expanded = false;
   await tester.pumpWidget(
     MaterialApp(
       locale: const Locale('en', 'US'),
@@ -79,12 +80,16 @@ Future<void> _pumpEntryCard(
         builder: (context) => Scaffold(
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            child: ReadingHistoryEntryCard(
-              record: record,
-              l10n: AppLocalizations.of(context)!,
-              isLatest: isLatest,
-              onEditPressed: () {},
-              onDeletePressed: () {},
+            child: StatefulBuilder(
+              builder: (context, setState) => ReadingHistoryEntryCard(
+                record: record,
+                l10n: AppLocalizations.of(context)!,
+                isLatest: isLatest,
+                detailsExpanded: expanded,
+                onToggleDetails: () => setState(() => expanded = !expanded),
+                onEditPressed: () {},
+                onDeletePressed: () {},
+              ),
             ),
           ),
         ),

@@ -21,7 +21,7 @@ void main() {
     expect(palette.surfaceContainerLowest, const Color(0xFF2D3337));
     expect(palette.surfaceContainerLow, const Color(0xFF222629));
     expect(palette.surfaceContainerHigh, const Color(0xFF353B3F));
-    expect(palette.primary, const Color(0xFF8FD8BD));
+    expect(palette.primary, const Color.fromARGB(255, 81, 119, 105));
     expect(palette.onPrimary, const Color(0xFF151719));
     expect(palette.secondary, const Color(0xFF79C8A8));
     expect(palette.onSurface, const Color(0xFFF3F5F5));

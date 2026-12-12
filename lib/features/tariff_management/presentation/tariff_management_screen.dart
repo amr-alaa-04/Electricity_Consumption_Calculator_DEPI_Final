@@ -55,6 +55,21 @@ class TariffManagementScreen extends StatelessWidget {
                           ),
                         );
                       }
+                      if (controller.hasError.value && data == null) {
+                        return Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.error_outline, color: palette.error, size: 40),
+                              const SizedBox(height: AppSpacing.small),
+                              FilledButton(
+                                onPressed: controller.loadTariffData,
+                                child: Text(l10n.retry),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
                       if (data == null) {
                         return const SizedBox.shrink();
                       }

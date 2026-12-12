@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_shape_tokens.dart';
@@ -312,7 +313,9 @@ class _ApplianceDonutPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ApplianceDonutPainter oldDelegate) =>
-      !identical(oldDelegate.appliances, appliances);
+      !identical(oldDelegate.appliances, appliances) ||
+      oldDelegate.trackColor != trackColor ||
+      !listEquals(oldDelegate.colors, colors);
 }
 
 String _formatWholeNumber(double value) => value.toStringAsFixed(0);

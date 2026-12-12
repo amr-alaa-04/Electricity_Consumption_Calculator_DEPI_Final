@@ -7,9 +7,11 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/logging/app_logger.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../analytics/presentation/controllers/analytics_controller.dart';
 import '../../../appliances/presentation/controllers/appliances_controller.dart';
+import '../../../bill_breakdown/presentation/controllers/bill_breakdown_controller.dart';
 import '../../../budget/presentation/controllers/budget_management_controller.dart';
 import '../../../budget/services/egyptian_tariff_solver.dart';
 import '../../data/repositories/floor_reading_history_repository.dart';
@@ -17,6 +19,7 @@ import '../../domain/entities/reading_record.dart' as domain_reading;
 import '../../services/reading_number_parser.dart';
 import '../../services/reading_ocr_service.dart';
 import '../widgets/reading_input_methods.dart';
+import 'reading_confirmation_controller.dart';
 import 'reading_history_controller.dart';
 import 'reading_scanner_controller.dart';
 
@@ -24,18 +27,18 @@ import 'reading_scanner_controller.dart';
 class ReadingsBinding extends Bindings {
   ReadingsBinding({
     this.initialInputMethod = ReadingInputMethod.camera,
-    ReadingOcrService? ocrService,
-  }) : _ocrService = ocrService;
+    this.ocrService,
+  });
 
   final ReadingInputMethod initialInputMethod;
-  final ReadingOcrService? _ocrService;
+  final ReadingOcrService? ocrService;
 
   @override
   void dependencies() {
     Get.lazyPut<ReadingsController>(
       () => ReadingsController(
         initialInputMethod: initialInputMethod,
-        ocrService: _ocrService,
+        ocrService: ocrService,
       ),
       fenix: false,
     );
@@ -76,13 +79,17 @@ class ReadingsController extends GetxController {
   final RxString activeMeterNumber = ''.obs;
   final RxInt activeMeterId = 1.obs;
   final RxString activeMeterType = 'mechanical'.obs;
+  bool _isSaving = false;
 
   bool get isDigitalPrepaidMeter => activeMeterType.value == 'digital';
 
   double get liveConsumptionDifference {
     if (isNextReadingBaseline.value) return 0.0;
-    final current = double.tryParse(acceptedReading.value.trim());
-    if (current == null) return 0.0;
+    final normalized = MeterDigitDetection.convertToWestern(
+      acceptedReading.value.trim(),
+    ).replaceAll(',', '');
+    final current = double.tryParse(normalized);
+    if (current == null || !current.isFinite) return 0.0;
     return (current - previousReadingValue.value).clamp(0.0, double.infinity);
   }
 
@@ -130,47 +137,56 @@ class ReadingsController extends GetxController {
 
   Future<void> _loadLatestReadingFromDb() async {
     if (!Get.isRegistered<AppDatabase>()) return;
-    final db = Get.find<AppDatabase>();
-    final meter = await db.meterDao.getActiveMeter();
-    activeMeterName.value = meter?.label ?? '';
-    activeMeterNumber.value = meter?.meterNumber ?? '';
-    activeMeterId.value = meter?.id ?? 1;
-    activeMeterType.value = meter?.meterType.toLowerCase() ?? 'mechanical';
+    try {
+      final db = Get.find<AppDatabase>();
+      final meter = await db.meterDao.getActiveMeter();
+      if (isClosed) return;
+      activeMeterName.value = meter?.label ?? '';
+      activeMeterNumber.value = meter?.meterNumber ?? '';
+      activeMeterId.value = meter?.id ?? 1;
+      activeMeterType.value = meter?.meterType.toLowerCase() ?? 'mechanical';
 
-    final allReadings = await db.readingDao.getAllReadings();
-    final readings = meter?.id != null
-        ? allReadings.where((r) => r.meterId == meter!.id).toList(growable: false)
-        : allReadings;
-    final config = await db.budgetDao.getBudgetForMeter(activeMeterId.value);
-    final cycleDay = (config?.billingCycleStartDay ?? 1).clamp(1, 28);
-    billingCycleStartDay.value = cycleDay;
+      final readings = await db.readingDao.getReadingsByMeter(activeMeterId.value);
+      final config = await db.budgetDao.getBudgetForMeter(activeMeterId.value);
+      if (isClosed) return;
+      final cycleDay = (config?.billingCycleStartDay ?? 1).clamp(1, 28);
+      billingCycleStartDay.value = cycleDay;
 
-    isNextReadingBaseline.value = readings.isEmpty;
-    final latest = readings.firstOrNull;
-    if (latest == null) {
-      previousReadingValue.value = 0.0;
-      previousReadingDate.value = DateTime.now();
-      cycleKwhBefore.value = 0.0;
-      return;
-    }
-
-    previousReadingValue.value = latest.currentReading;
-    previousReadingDate.value = DateTime.fromMillisecondsSinceEpoch(
-      latest.readingDate,
-    );
-
-    final now = DateTime.now();
-    final cycleStart = now.day >= cycleDay
-        ? DateTime(now.year, now.month, cycleDay)
-        : DateTime(now.year, now.month - 1, cycleDay);
-    final cycleStartMs = cycleStart.millisecondsSinceEpoch;
-    var sum = 0.0;
-    for (final r in readings) {
-      if (r.readingDate >= cycleStartMs) {
-        sum += r.consumptionDifference;
+      isNextReadingBaseline.value = readings.isEmpty;
+      final latest = readings.firstOrNull;
+      if (latest == null) {
+        previousReadingValue.value = 0.0;
+        previousReadingDate.value = DateTime.now();
+        cycleKwhBefore.value = 0.0;
+        return;
       }
+
+      previousReadingValue.value = latest.currentReading;
+      previousReadingDate.value = DateTime.fromMillisecondsSinceEpoch(
+        latest.readingDate,
+      );
+
+      final now = DateTime.now();
+      final cycleStart = now.day >= cycleDay
+          ? DateTime(now.year, now.month, cycleDay)
+          : DateTime(now.year, now.month - 1, cycleDay);
+      final cycleStartMs = cycleStart.millisecondsSinceEpoch;
+      var sum = 0.0;
+      for (final r in readings) {
+        if (!r.isBaseline &&
+            r.readingDate >= cycleStartMs &&
+            r.consumptionDifference > 0) {
+          sum += r.consumptionDifference;
+        }
+      }
+      cycleKwhBefore.value = sum;
+    } catch (error, stackTrace) {
+      appLogger.error(
+        'Failed to load latest reading from DB',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
-    cycleKwhBefore.value = sum;
   }
 
   Future<void> _initializeOcr() async {
@@ -195,8 +211,9 @@ class ReadingsController extends GetxController {
         originalWidth: width,
         originalHeight: height,
       );
+      if (isClosed) return null;
       lastOcrResult.value = result;
-      if (result.readingString.isNotEmpty) {
+      if (!result.isFallback && result.readingString.isNotEmpty) {
         detectedReadingDigits.value = result.integerDigits;
         detectedReadingFraction.value = result.fractionDigit;
         ocrAccuracyPercent.value = result.accuracyPercent;
@@ -208,10 +225,14 @@ class ReadingsController extends GetxController {
       }
       return result;
     } catch (error) {
-      ocrErrorMessage.value = error.toString();
+      if (!isClosed) {
+        ocrErrorMessage.value = error.toString();
+      }
       return null;
     } finally {
-      isOcrProcessing.value = false;
+      if (!isClosed) {
+        isOcrProcessing.value = false;
+      }
     }
   }
 
@@ -268,52 +289,66 @@ class ReadingsController extends GetxController {
     required Color activeControlsColor,
     required String cropTitle,
   }) async {
-    final picked = await _imagePicker.pickImage(source: ImageSource.gallery);
-    if (picked == null) return null;
+    XFile? picked;
+    try {
+      picked = await _imagePicker.pickImage(source: ImageSource.gallery);
+    } catch (error) {
+      if (!isClosed) ocrErrorMessage.value = error.toString();
+      return false;
+    }
+    if (picked == null || isClosed) return null;
 
-    final cropped = await _imageCropper.cropImage(
-      sourcePath: picked.path,
-      aspectRatio: const CropAspectRatio(ratioX: 4.5, ratioY: 1.0),
-      uiSettings: [
-        AndroidUiSettings(
-          toolbarTitle: cropTitle,
-          toolbarColor: toolbarColor,
-          toolbarWidgetColor: toolbarWidgetColor,
-          activeControlsWidgetColor: activeControlsColor,
-          lockAspectRatio: true,
-          hideBottomControls: false,
-        ),
-        IOSUiSettings(
-          title: cropTitle,
-          aspectRatioLockEnabled: true,
-          resetAspectRatioEnabled: false,
-        ),
-      ],
-    );
-    if (cropped == null) return null;
+    CroppedFile? cropped;
+    try {
+      cropped = await _imageCropper.cropImage(
+        sourcePath: picked.path,
+        aspectRatio: const CropAspectRatio(ratioX: 4.5, ratioY: 1.0),
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: cropTitle,
+            toolbarColor: toolbarColor,
+            toolbarWidgetColor: toolbarWidgetColor,
+            activeControlsWidgetColor: activeControlsColor,
+            lockAspectRatio: true,
+            hideBottomControls: false,
+          ),
+          IOSUiSettings(
+            title: cropTitle,
+            aspectRatioLockEnabled: true,
+            resetAspectRatioEnabled: false,
+          ),
+        ],
+      );
+    } catch (error) {
+      if (!isClosed) ocrErrorMessage.value = error.toString();
+      return false;
+    }
+    if (cropped == null || isClosed) return null;
 
     isOcrProcessing.value = true;
     ocrErrorMessage.value = null;
     try {
       final bytes = await cropped.readAsBytes();
+      if (isClosed) return null;
       final decoded = await _ocrService.decodeImageFileToRgb(bytes);
-      if (decoded == null) return false;
+      if (decoded == null || isClosed) return false;
 
       final result = await recognizeMeterImage(
         rgbBytes: decoded.rgbBytes,
         width: decoded.width,
         height: decoded.height,
       );
+      if (isClosed) return null;
       if (result != null && result.readingString.isNotEmpty && !result.isFallback) {
         WidgetsBinding.instance.addPostFrameCallback((_) => scrollToConfirmationCard());
         return true;
       }
       return false;
     } catch (error) {
-      ocrErrorMessage.value = error.toString();
+      if (!isClosed) ocrErrorMessage.value = error.toString();
       return false;
     } finally {
-      isOcrProcessing.value = false;
+      if (!isClosed) isOcrProcessing.value = false;
     }
   }
 
@@ -351,16 +386,36 @@ class ReadingsController extends GetxController {
 
   /// Persists the confirmed reading optimistically to local SQLite and enforces 6-month retention.
   Future<bool> saveConfirmedReading() async {
-    final currentValue = double.tryParse(acceptedReading.value.trim());
-    if (currentValue == null || currentValue < 0) return false;
+    if (_isSaving) return false;
+
+    final confirmCtrl = Get.isRegistered<ReadingConfirmationController>()
+        ? Get.find<ReadingConfirmationController>()
+        : null;
+    final rawText = (confirmCtrl != null &&
+            confirmCtrl.readingController.text.trim().isNotEmpty)
+        ? confirmCtrl.readingController.text.trim()
+        : acceptedReading.value.trim();
+    final normalizedText =
+        MeterDigitDetection.convertToWestern(rawText).replaceAll(',', '');
+    final currentValue = double.tryParse(normalizedText);
+    if (currentValue == null || !currentValue.isFinite || currentValue < 0) {
+      return false;
+    }
+    acceptedReading.value = normalizedText;
     if (!Get.isRegistered<AppDatabase>()) return true;
 
-    final now = DateTime.now();
+    _isSaving = true;
+    final recordedAt = confirmCtrl?.recordedAt.value ?? DateTime.now();
+    final trimmedNotes = confirmCtrl?.notesController.text.trim();
+    final notes = (trimmedNotes != null && trimmedNotes.isNotEmpty)
+        ? trimmedNotes
+        : null;
     final isBaseline = isNextReadingBaseline.value;
     final prevVal = isBaseline ? currentValue : previousReadingValue.value;
-    final prevDate = isBaseline ? now : previousReadingDate.value;
-    final daysElapsed =
-        isBaseline ? 0 : now.difference(prevDate).inDays.clamp(0, 365);
+    final prevDate = isBaseline ? recordedAt : previousReadingDate.value;
+    final daysElapsed = isBaseline
+        ? 0
+        : recordedAt.difference(prevDate).inDays.clamp(0, 365);
     final consumption =
         isBaseline ? 0.0 : (currentValue - prevVal).clamp(0.0, double.infinity);
     final estimatedCost = isBaseline ? 0.0 : liveEstimatedCostEgp;
@@ -376,21 +431,24 @@ class ReadingsController extends GetxController {
         : null;
     final prevHistory = historyCtrl?.allRecords.toList(growable: false);
     final prevCycleKwh = cycleKwhBefore.value;
+    final meterNumberDisplay =
+        activeMeterNumber.value.isNotEmpty ? activeMeterNumber.value : '--';
 
     // Optimistic UI updates
     previousReadingValue.value = currentValue;
-    previousReadingDate.value = now;
+    previousReadingDate.value = recordedAt;
     isNextReadingBaseline.value = false;
     cycleKwhBefore.value = prevCycleKwh + consumption;
     if (historyCtrl != null) {
-      final cycle = '${now.month.toString().padLeft(2, '0')}/${now.year}';
+      final cycle =
+          '${recordedAt.month.toString().padLeft(2, '0')}/${recordedAt.year}';
       historyCtrl.allRecords.insert(
         0,
         domain_reading.ReadingRecord(
-          id: 'temp-${now.millisecondsSinceEpoch}',
-          meterId: '48291038',
+          id: 'temp-${recordedAt.millisecondsSinceEpoch}',
+          meterId: meterNumberDisplay,
           currentReading: currentValue,
-          readingDate: now,
+          readingDate: recordedAt,
           billingCycle: cycle,
           previousReading: prevVal,
           previousReadingDate: prevDate,
@@ -398,6 +456,7 @@ class ReadingsController extends GetxController {
           estimatedBillCostEgp: estimatedCost,
           tariffTier: tier,
           inputMethod: domainMethod,
+          comparisonNote: notes,
         ),
       );
     }
@@ -408,7 +467,7 @@ class ReadingsController extends GetxController {
       await repo.saveNewReading(
         currentReading: currentValue,
         previousReading: prevVal,
-        recordedAt: now,
+        recordedAt: recordedAt,
         previousReadingDate: prevDate,
         inputMethod: domainMethod,
         estimatedBillCostEgp: estimatedCost,
@@ -416,6 +475,7 @@ class ReadingsController extends GetxController {
         daysElapsed: daysElapsed,
         isBaseline: isBaseline,
         consumptionDifferenceOverride: consumption,
+        notes: notes,
       );
       if (Get.isRegistered<AnalyticsController>()) {
         unawaited(Get.find<AnalyticsController>().loadDashboardData());
@@ -423,16 +483,23 @@ class ReadingsController extends GetxController {
       if (Get.isRegistered<BudgetManagementController>()) {
         unawaited(Get.find<BudgetManagementController>().loadBudget());
       }
+      if (Get.isRegistered<BillBreakdownController>()) {
+        unawaited(Get.find<BillBreakdownController>().loadLiveBill());
+      }
       return true;
     } catch (_) {
-      previousReadingValue.value = isBaseline ? 0.0 : prevVal;
-      previousReadingDate.value = prevDate;
-      isNextReadingBaseline.value = isBaseline;
-      cycleKwhBefore.value = prevCycleKwh;
+      if (!isClosed) {
+        previousReadingValue.value = isBaseline ? 0.0 : prevVal;
+        previousReadingDate.value = prevDate;
+        isNextReadingBaseline.value = isBaseline;
+        cycleKwhBefore.value = prevCycleKwh;
+      }
       if (historyCtrl != null && prevHistory != null) {
         historyCtrl.allRecords.assignAll(prevHistory);
       }
       return false;
+    } finally {
+      _isSaving = false;
     }
   }
 

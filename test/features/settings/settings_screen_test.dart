@@ -1,3 +1,5 @@
+import 'package:electricity_consumption_calculator/core/storage/key_value_store.dart';
+import 'package:electricity_consumption_calculator/core/storage/secure_key_value_store.dart';
 import 'package:electricity_consumption_calculator/core/widgets/navigation/app_bottom_navigation_bar.dart';
 import 'package:electricity_consumption_calculator/core/theme/app_colors.dart';
 import 'package:electricity_consumption_calculator/features/settings/presentation/settings_screen.dart';
@@ -19,6 +21,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    final store = _MemoryKeyValueStore();
     final router = GoRouter(
       routes: [
         GoRoute(path: '/', builder: (_, _) => const SettingsScreen()),
@@ -33,6 +36,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [keyValueStoreProvider.overrideWithValue(store)],
         child: MaterialApp.router(
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -63,7 +67,7 @@ void main() {
     expect(find.text(l10n.settingsNotificationsTitle), findsOneWidget);
     expect(find.text(l10n.settingsAboutTitle), findsOneWidget);
     expect(find.text(l10n.settingsLogout), findsOneWidget);
-    expect(find.text(l10n.settingsDeleteAccount), findsOneWidget);
+    expect(find.byKey(const ValueKey('settings-logout-button')), findsOneWidget);
     expect(
       tester
           .widget<AppBottomNavigationBar>(
@@ -100,7 +104,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.settingsDeleteAccount), findsOneWidget);
+    expect(find.byKey(const ValueKey('settings-logout-button')), findsOneWidget);
     expect(tester.getTopLeft(navigation), navigationBeforeScroll);
     expect(tester.takeException(), isNull);
   });
@@ -121,7 +125,7 @@ void main() {
       isNot(AppColors.surfaceContainerLowest),
     );
     await tester.tap(darkChoice);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(
       tester.widget<Material>(darkSelectionSurface).color,
       AppColors.surfaceContainerLowest,
@@ -134,4 +138,17 @@ void main() {
     expect(tester.widget<Switch>(budgetSwitch).value, isFalse);
     expect(find.text(l10n.settingsBudgetAlertDescription), findsOneWidget);
   });
+}
+
+class _MemoryKeyValueStore implements KeyValueStore {
+  final Map<String, String> _values = {};
+
+  @override
+  Future<void> delete(String key) async => _values.remove(key);
+
+  @override
+  Future<String?> read(String key) async => _values[key];
+
+  @override
+  Future<void> write(String key, String value) async => _values[key] = value;
 }

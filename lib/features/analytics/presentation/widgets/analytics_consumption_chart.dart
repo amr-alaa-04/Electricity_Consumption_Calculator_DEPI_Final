@@ -304,7 +304,9 @@ class _DailyBar extends StatelessWidget {
             maxLines: 1,
             style: AppTypography.textTheme.labelSmall?.copyWith(
               color: point.isHighlightedPeak
-                  ? AppColorPalette.of(context).onPrimary
+                  ? (isDark
+                        ? AppColorPalette.of(context).onPrimary
+                        : AppColorPalette.of(context).primary)
                   : AppColorPalette.of(context).onSurfaceVariant,
               fontWeight: point.isHighlightedPeak ? FontWeight.w700 : FontWeight.w400,
               fontSize: 10,

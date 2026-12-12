@@ -16,6 +16,10 @@
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>Joule</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Camera access is used to scan electricity meter readings and identify household appliances.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Photo library access is used to select electricity meter or appliance photos for recognition.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Microphone access is used to transcribe electricity meter readings.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

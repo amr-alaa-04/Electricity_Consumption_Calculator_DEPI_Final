@@ -11,7 +11,7 @@ import '../controllers/reading_voice_controller.dart';
 
 import 'package:electricity_consumption_calculator/core/theme/app_color_palette.dart';
 
-class ReadingVoiceInput extends StatelessWidget {
+class ReadingVoiceInput extends StatefulWidget {
   const ReadingVoiceInput({
     required this.l10n,
     this.speechService,
@@ -30,16 +30,45 @@ class ReadingVoiceInput extends StatelessWidget {
   final VoidCallback? onRecognitionStarted;
   final String? resultError;
 
+  @override
+  State<ReadingVoiceInput> createState() => _ReadingVoiceInputState();
+}
+
+class _ReadingVoiceInputState extends State<ReadingVoiceInput> {
+  late ReadingVoiceController _controller;
+
+  AppLocalizations get l10n => widget.l10n;
+  ValueChanged<String>? get onFinalResult => widget.onFinalResult;
+  VoidCallback? get onRecognitionStarted => widget.onRecognitionStarted;
+  String? get resultError => widget.resultError;
+
+  @override
+  void initState() {
+    super.initState();
+    if (Get.isRegistered<ReadingVoiceController>()) {
+      Get.delete<ReadingVoiceController>(force: true);
+    }
+    _controller = Get.put<ReadingVoiceController>(
+      ReadingVoiceController(speechService: widget.speechService),
+    );
+  }
+
+  @override
+  void dispose() {
+    if (Get.isRegistered<ReadingVoiceController>() &&
+        identical(Get.find<ReadingVoiceController>(), _controller)) {
+      Get.delete<ReadingVoiceController>(force: true);
+    }
+    super.dispose();
+  }
+
   String _languageLabel(VoiceLanguage language) => language == VoiceLanguage.arabic
       ? l10n.readingsVoiceLanguageArabic
       : l10n.readingsVoiceLanguageEnglish;
 
   @override
   Widget build(BuildContext context) {
-    if (!Get.isRegistered<ReadingVoiceController>()) {
-      ReadingVoiceBinding(speechService: speechService).dependencies();
-    }
-    final controller = Get.find<ReadingVoiceController>()
+    final controller = _controller
       ..ensureInitialized(Localizations.localeOf(context));
 
     return AppSurfaceCard(
@@ -88,11 +117,23 @@ class ReadingVoiceInput extends StatelessWidget {
               return _buildFailureState(context, controller, error ?? VoiceError.unavailable);
             }
             if (supportedLanguages.isEmpty) {
-              return _buildMessage(
-                context,
-                icon: Icons.language,
-                message: l10n.readingsVoiceLanguagesUnsupported,
-                isError: true,
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildMessage(
+                    context,
+                    icon: Icons.language,
+                    message: l10n.readingsVoiceLanguagesUnsupported,
+                    isError: true,
+                  ),
+                  const SizedBox(height: AppSpacing.small),
+                  AppButton(
+                    key: const ValueKey('reading-voice-retry'),
+                    variant: AppButtonVariant.text,
+                    onPressed: controller.retryInitialization,
+                    child: Text(l10n.readingsVoiceRetry),
+                  ),
+                ],
               );
             }
 

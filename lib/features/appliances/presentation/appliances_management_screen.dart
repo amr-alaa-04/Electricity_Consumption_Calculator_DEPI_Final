@@ -53,6 +53,53 @@ class AppliancesManagementScreen extends StatelessWidget {
       );
   }
 
+  Future<void> _confirmAndDeleteAppliance(
+    BuildContext context,
+    Appliance appliance,
+  ) async {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(isArabic ? 'حذف الجهاز؟' : 'Delete Appliance?'),
+        content: Text(
+          isArabic
+              ? 'هل أنت متأكد من حذف "${appliance.name}"؟'
+              : 'Are you sure you want to delete "${appliance.name}"?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(isArabic ? 'إلغاء' : 'Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(isArabic ? 'حذف' : 'Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    if (Get.isRegistered<AppliancesController>()) {
+      final deleted = await Get.find<AppliancesController>()
+          .deleteAppliance(appliance.id);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              deleted
+                  ? (isArabic ? 'تم حذف الجهاز' : 'Appliance deleted')
+                  : (isArabic
+                        ? 'تعذر حذف الجهاز'
+                        : 'Failed to delete appliance'),
+            ),
+          ),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!Get.isRegistered<AppliancesController>()) {
@@ -113,6 +160,8 @@ class AppliancesManagementScreen extends StatelessWidget {
                       onAddPressed: () => _openApplianceForm(context),
                       onEditPressed: (appliance) =>
                           _openApplianceForm(context, appliance: appliance),
+                      onDeletePressed: (appliance) =>
+                          _confirmAndDeleteAppliance(context, appliance),
                     );
                   }),
                 ),
@@ -138,12 +187,14 @@ class _AppliancesContent extends StatelessWidget {
     required this.data,
     required this.onAddPressed,
     required this.onEditPressed,
+    required this.onDeletePressed,
   });
 
   final AppLocalizations l10n;
   final ApplianceDashboardData data;
   final VoidCallback onAddPressed;
   final ValueChanged<Appliance> onEditPressed;
+  final ValueChanged<Appliance> onDeletePressed;
 
   @override
   Widget build(BuildContext context) {
@@ -204,6 +255,7 @@ class _AppliancesContent extends StatelessWidget {
                       suggestedDailyHours:
                           controller.suggestedDailyHoursByApplianceId[appliance.id],
                       onEditPressed: () => onEditPressed(appliance),
+                      onDeletePressed: () => onDeletePressed(appliance),
                     ),
                   );
                 },

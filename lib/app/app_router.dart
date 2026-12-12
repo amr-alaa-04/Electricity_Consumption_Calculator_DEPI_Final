@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -129,7 +129,31 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const CreateAccountScreen(),
       ),
     ],
-    errorBuilder: (_, _) => const SizedBox.shrink(),
+    errorBuilder: (context, state) => Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.explore_off_outlined, size: 48),
+                const SizedBox(height: 12),
+                Text(
+                  'Route not found: ${state.uri.path}',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => context.go('/main-home'),
+                  child: const Text('Go Home'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 
   ref.onDispose(router.dispose);

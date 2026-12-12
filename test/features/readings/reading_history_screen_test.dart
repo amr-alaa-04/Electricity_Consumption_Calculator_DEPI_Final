@@ -3,14 +3,20 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:electricity_consumption_calculator/features/readings/domain/entities/reading_record.dart';
 import 'package:electricity_consumption_calculator/features/readings/domain/repositories/reading_history_repository.dart';
+import 'package:electricity_consumption_calculator/features/readings/presentation/controllers/reading_history_controller.dart';
 import 'package:electricity_consumption_calculator/features/readings/presentation/reading_history_screen.dart';
 import 'package:electricity_consumption_calculator/features/readings/presentation/widgets/reading_history_entry_card.dart';
-import 'package:electricity_consumption_calculator/features/readings/reading_history_providers.dart';
 import 'package:electricity_consumption_calculator/l10n/generated/app_localizations.dart';
 
 void main() {
+  tearDown(() {
+    if (Get.isRegistered<ReadingHistoryController>()) {
+      Get.delete<ReadingHistoryController>(force: true);
+    }
+  });
   testWidgets('renders the localized history header, overview, and filters', (tester) async {
     await _pumpHistoryScreen(tester);
 
@@ -149,7 +155,7 @@ void main() {
     expect(find.byType(ReadingHistoryEntryCard), findsOneWidget);
   });
 
-  testWidgets('edit and delete actions show temporary feedback only', (tester) async {
+  testWidgets('edit shows feedback and delete removes the record', (tester) async {
     await _pumpHistoryScreen(tester);
 
     final editButton = find.byKey(const ValueKey('reading-history-edit')).first;
@@ -158,11 +164,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Editing readings is not available in this phase.'), findsOneWidget);
 
+    expect(find.byType(ReadingHistoryEntryCard), findsNWidgets(3));
     final deleteButton = find.byKey(const ValueKey('reading-history-delete')).first;
     await tester.ensureVisible(deleteButton);
     await tester.tap(deleteButton);
     await tester.pumpAndSettle();
-    expect(find.text('Deleting readings is not available in this phase.'), findsOneWidget);
+    expect(find.byType(ReadingHistoryEntryCard), findsNWidgets(2));
   });
 
   testWidgets('shows loading and error states from the repository provider', (tester) async {
@@ -183,7 +190,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await _pumpHistoryScreen(tester, locale: const Locale('ar', 'EG'));
+    await _pumpHistoryScreen(
+      tester,
+      locale: const Locale('ar', 'EG'),
+      useTallViewport: false,
+    );
 
     expect(find.text('سجل القراءات'), findsOneWidget);
     expect(find.text('إجمالي القراءات المسجلة: 14 قراءة'), findsOneWidget);
@@ -196,13 +207,22 @@ Future<void> _pumpHistoryScreen(
   Locale locale = const Locale('en', 'US'),
   ReadingHistoryRepository? repository,
   bool settle = true,
+  bool useTallViewport = true,
 }) async {
+  if (useTallViewport) {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  }
+  if (Get.isRegistered<ReadingHistoryController>()) {
+    Get.delete<ReadingHistoryController>(force: true);
+  }
+  ReadingHistoryBinding(repository: repository).dependencies();
+
   await tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
-      overrides: [
-        if (repository != null) readingHistoryRepositoryProvider.overrideWithValue(repository),
-      ],
       child: MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,

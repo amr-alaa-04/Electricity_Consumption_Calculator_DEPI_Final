@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -199,6 +200,7 @@ class OnboardingBudgetEnergySavingScreen extends StatelessWidget {
             width: 176,
             height: 176,
             child: Stack(
+              clipBehavior: Clip.none,
               alignment: Alignment.center,
               children: [
                 CustomPaint(
@@ -530,10 +532,10 @@ class _BudgetGaugePainter extends CustomPainter {
     canvas.drawCircle(center, size.width / 2 - inset, trackPaint);
 
     final gradient = SweepGradient(
-      startAngle: startAngle,
-      endAngle: startAngle + sweepAngle,
+      startAngle: 0,
+      endAngle: sweepAngle,
       colors: gradientColors,
-      stops: [0, 0.72, 1],
+      stops: const [0, 0.72, 1],
       transform: const GradientRotation(startAngle),
     );
     final paint = Paint()
@@ -545,5 +547,8 @@ class _BudgetGaugePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _BudgetGaugePainter oldDelegate) => progress != oldDelegate.progress;
+  bool shouldRepaint(covariant _BudgetGaugePainter oldDelegate) =>
+      progress != oldDelegate.progress ||
+      trackColor != oldDelegate.trackColor ||
+      !listEquals(gradientColors, oldDelegate.gradientColors);
 }

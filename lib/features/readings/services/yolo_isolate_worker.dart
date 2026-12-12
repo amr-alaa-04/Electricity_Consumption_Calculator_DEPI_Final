@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:isolate';
-import 'dart:ui' show Offset, Rect;
 
 import 'package:camera/camera.dart';
 import 'package:dartx/dartx.dart';
@@ -29,9 +28,14 @@ class YoloIsolateWorker {
 
   Isolate? _isolate;
   ReceivePort? _receivePort;
+  ReceivePort? _errorPort;
+  ReceivePort? _exitPort;
   SendPort? _workerSendPort;
   StreamSubscription<dynamic>? _portSub;
+  StreamSubscription<dynamic>? _errorSub;
+  StreamSubscription<dynamic>? _exitSub;
 
+  Completer<SendPort>? _handshakeCompleter;
   Completer<void>? _initCompleter;
   final Map<int, Completer<MeterOcrScanResult?>> _pending = {};
   int _nextRequestId = 1;
@@ -43,6 +47,8 @@ class YoloIsolateWorker {
 
   bool get isInitialized => _isInitialized;
   bool get isBusy => _isWorkerBusy;
+
+  static const Duration _inferenceTimeout = Duration(seconds: 5);
 
   /// Loads `meter_yolo.tflite` bytes once on the main isolate and spawns one
   /// persistent worker isolate with `Interpreter.fromBuffer(modelBytes)`.
@@ -60,10 +66,15 @@ class YoloIsolateWorker {
       );
 
       final receivePort = ReceivePort();
+      final errorPort = ReceivePort();
+      final exitPort = ReceivePort();
       _receivePort = receivePort;
+      _errorPort = errorPort;
+      _exitPort = exitPort;
       _initCompleter = Completer<void>();
 
       final handshake = Completer<SendPort>();
+      _handshakeCompleter = handshake;
       _portSub = receivePort.listen((message) {
         if (message is SendPort) {
           if (!handshake.isCompleted) handshake.complete(message);
@@ -74,15 +85,32 @@ class YoloIsolateWorker {
         }
       });
 
+      _errorSub = errorPort.listen((err) {
+        debugPrint('[YOLO-Isolate] Uncaught worker error: $err');
+        _handleWorkerCrash();
+      });
+      _exitSub = exitPort.listen((_) {
+        if (!_isDisposed && _isInitialized) {
+          debugPrint('[YOLO-Isolate] Worker exited unexpectedly.');
+          _handleWorkerCrash();
+        }
+      });
+
       _isolate = await Isolate.spawn(
         _yoloWorkerEntryPoint,
         receivePort.sendPort,
+        onError: errorPort.sendPort,
+        onExit: exitPort.sendPort,
         debugName: 'YoloWorkerIsolate',
       );
-
-      final workerPort = await handshake.future;
       if (_isDisposed) {
-        dispose();
+        _cleanupIsolateResources(graceful: false);
+        return;
+      }
+
+      final workerPort = await handshake.future.timeout(_inferenceTimeout);
+      if (_isDisposed) {
+        _cleanupIsolateResources(graceful: false);
         return;
       }
       _workerSendPort = workerPort;
@@ -95,13 +123,74 @@ class YoloIsolateWorker {
         'maxDigits': maxDigits,
       });
 
-      await _initCompleter!.future;
+      await _initCompleter!.future.timeout(const Duration(seconds: 15));
+      if (_isDisposed) {
+        _cleanupIsolateResources(graceful: false);
+        return;
+      }
       _isInitialized = true;
     } catch (error) {
       debugPrint('[YOLO-Isolate] Failed to initialize worker: $error');
       _isInitialized = false;
+      _cleanupIsolateResources(graceful: false);
     } finally {
       _isInitializing = false;
+    }
+  }
+
+  void _handleWorkerCrash() {
+    _isInitialized = false;
+    _isWorkerBusy = false;
+    for (final completer in _pending.values) {
+      if (!completer.isCompleted) completer.complete(null);
+    }
+    _pending.clear();
+    if (!(_handshakeCompleter?.isCompleted ?? true)) {
+      _handshakeCompleter?.completeError(StateError('Worker crashed'));
+    }
+    if (!(_initCompleter?.isCompleted ?? true)) {
+      _initCompleter?.completeError(StateError('Worker crashed'));
+    }
+    _cleanupIsolateResources(graceful: false);
+  }
+
+  void _cleanupIsolateResources({required bool graceful}) {
+    final isolate = _isolate;
+    final sendPort = _workerSendPort;
+    _workerSendPort = null;
+    _isolate = null;
+
+    if (graceful && sendPort != null) {
+      try {
+        sendPort.send({'type': 'dispose'});
+      } catch (_) {}
+    }
+
+    unawaited(_portSub?.cancel());
+    _portSub = null;
+    unawaited(_errorSub?.cancel());
+    _errorSub = null;
+    unawaited(_exitSub?.cancel());
+    _exitSub = null;
+
+    _receivePort?.close();
+    _receivePort = null;
+    _errorPort?.close();
+    _errorPort = null;
+    _exitPort?.close();
+    _exitPort = null;
+
+    if (isolate != null) {
+      if (graceful) {
+        isolate.kill(priority: Isolate.beforeNextEvent);
+        Timer(const Duration(milliseconds: 250), () {
+          try {
+            isolate.kill(priority: Isolate.immediate);
+          } catch (_) {}
+        });
+      } else {
+        isolate.kill(priority: Isolate.immediate);
+      }
     }
   }
 
@@ -155,7 +244,7 @@ class YoloIsolateWorker {
         'cropRoi': cropRoi,
         'bytes': TransferableTypedData.fromList([jpegBytes]),
       });
-      return await completer.future;
+      return await completer.future.timeout(_inferenceTimeout);
     } catch (error) {
       _pending.remove(id);
       debugPrint('[YOLO-Isolate] JPEG inference error: $error');
@@ -180,8 +269,7 @@ class YoloIsolateWorker {
     _pending[id] = completer;
 
     try {
-      final isBgra =
-          image.format.group == ImageFormatGroup.bgra8888 || image.planes.length == 1;
+      final isBgra = image.format.group == ImageFormatGroup.bgra8888;
       if (isBgra) {
         final p0 = image.planes[0];
         workerPort.send({
@@ -217,7 +305,7 @@ class YoloIsolateWorker {
           'p2PixelStride': vP.bytesPerPixel ?? 1,
         });
       }
-      return await completer.future;
+      return await completer.future.timeout(_inferenceTimeout);
     } catch (error) {
       _pending.remove(id);
       debugPrint('[YOLO-Isolate] CameraImage inference error: $error');
@@ -257,7 +345,7 @@ class YoloIsolateWorker {
     );
   }
 
-  /// Immediately kills the worker isolate and closes all ports.
+  /// Gracefully shuts down the worker isolate and closes all ports.
   void dispose() {
     _isDisposed = true;
     _isInitialized = false;
@@ -268,19 +356,14 @@ class YoloIsolateWorker {
     }
     _pending.clear();
 
-    try {
-      _workerSendPort?.send({'type': 'dispose'});
-    } catch (_) {}
-    _workerSendPort = null;
+    if (!(_handshakeCompleter?.isCompleted ?? true)) {
+      _handshakeCompleter?.completeError(StateError('Worker disposed'));
+    }
+    if (!(_initCompleter?.isCompleted ?? true)) {
+      _initCompleter?.completeError(StateError('Worker disposed'));
+    }
 
-    unawaited(_portSub?.cancel());
-    _portSub = null;
-
-    _receivePort?.close();
-    _receivePort = null;
-
-    _isolate?.kill(priority: Isolate.immediate);
-    _isolate = null;
+    _cleanupIsolateResources(graceful: true);
   }
 }
 
@@ -294,6 +377,8 @@ void _yoloWorkerEntryPoint(SendPort mainSendPort) {
   List<int> outputShape = const [];
   TensorType inputType = TensorType.float32;
   TensorType outputType = TensorType.float32;
+  double outputScale = 0.0;
+  int outputZeroPoint = 0;
   bool isNchw = false;
   int targetSize = 320;
   double confidenceThreshold = 0.25;
@@ -331,6 +416,8 @@ void _yoloWorkerEntryPoint(SendPort mainSendPort) {
         outputShape = outTensor.shape;
         inputType = inTensor.type;
         outputType = outTensor.type;
+        outputScale = outTensor.params.scale;
+        outputZeroPoint = outTensor.params.zeroPoint;
         isNchw = inputShape.length == 4 && inputShape[1] == 3;
         targetSize = inputShape.length == 4
             ? (isNchw ? inputShape[2] : inputShape[1])
@@ -360,7 +447,7 @@ void _yoloWorkerEntryPoint(SendPort mainSendPort) {
           'easternArabic': '',
           'rawValue': 0,
           'averageConfidence': 0.0,
-          'detections': const [],
+          'detections': const <Map<String, Object?>>[],
         });
         return;
       }
@@ -384,7 +471,7 @@ void _yoloWorkerEntryPoint(SendPort mainSendPort) {
             'easternArabic': '',
             'rawValue': 0,
             'averageConfidence': 0.0,
-            'detections': const [],
+            'detections': const <Map<String, Object?>>[],
           });
           return;
         }
@@ -396,20 +483,25 @@ void _yoloWorkerEntryPoint(SendPort mainSendPort) {
           for (var i = 0; i < floatData.length; i++) {
             uint8Data[i] = (floatData[i] * 255.0).round().clamp(0, 255);
           }
-          inputFormatted = uint8Data.reshape(inputShape);
+          inputFormatted = uint8Data.reshape<int>(inputShape);
         } else {
-          inputFormatted = floatData.reshape(inputShape);
+          inputFormatted = floatData.reshape<double>(inputShape);
         }
 
         final outputCount = outputShape.reduce((a, b) => a * b);
         final Object outputFormatted = outputType == TensorType.uint8
-            ? Uint8List(outputCount).reshape(outputShape)
-            : List<double>.filled(outputCount, 0.0).reshape(outputShape);
+            ? Uint8List(outputCount).reshape<int>(outputShape)
+            : List<double>.filled(outputCount, 0.0).reshape<double>(outputShape);
 
         interp.run(inputFormatted, outputFormatted);
 
         final flat = <double>[];
         _workerFlatten(outputFormatted, flat);
+        if (outputType == TensorType.uint8 && outputScale > 0) {
+          for (var i = 0; i < flat.length; i++) {
+            flat[i] = (flat[i] - outputZeroPoint) * outputScale;
+          }
+        }
 
         final payload = _workerDecodeAndSort(
           id: id,
@@ -429,7 +521,7 @@ void _yoloWorkerEntryPoint(SendPort mainSendPort) {
           'easternArabic': '',
           'rawValue': 0,
           'averageConfidence': 0.0,
-          'detections': const [],
+          'detections': const <Map<String, Object?>>[],
         });
       }
     }
@@ -650,6 +742,8 @@ Map<String, dynamic> _workerDecodeAndSort({
 
   if (outputShape.length == 3 && outputShape[2] == 6) {
     final numBoxes = outputShape[1];
+    final rawBoxes = <({int classId, double conf, double cx, double cy, double w, double h})>[];
+    var usesPixelCoords = false;
     for (var i = 0; i < numBoxes; i++) {
       final base = i * 6;
       if (base + 5 >= outputFlat.length) break;
@@ -667,13 +761,19 @@ Map<String, dynamic> _workerDecodeAndSort({
       final rawW = isCorner ? (x2 - x1) : x2;
       final rawH = isCorner ? (y2 - y1) : y2;
 
+      if (rawCx > 1.5 || rawCy > 1.5 || rawW > 1.5 || rawH > 1.5) {
+        usesPixelCoords = true;
+      }
+      rawBoxes.add((classId: classId, conf: conf, cx: rawCx, cy: rawCy, w: rawW, h: rawH));
+    }
+    for (final b in rawBoxes) {
       addCandidate(
-        classId,
-        conf,
-        rawCx > 1.0 ? rawCx / size : rawCx,
-        rawCy > 1.0 ? rawCy / size : rawCy,
-        rawW > 1.0 ? rawW / size : rawW,
-        rawH > 1.0 ? rawH / size : rawH,
+        b.classId,
+        b.conf,
+        usesPixelCoords ? b.cx / size : b.cx,
+        usesPixelCoords ? b.cy / size : b.cy,
+        usesPixelCoords ? b.w / size : b.w,
+        usesPixelCoords ? b.h / size : b.h,
       );
     }
   } else if (outputShape.length == 3) {
@@ -682,6 +782,8 @@ Map<String, dynamic> _workerDecodeAndSort({
     final numAnchors = isChannelFirst ? outputShape[2] : outputShape[1];
     final hasObjectness = numChannels == 15;
     final classOffset = hasObjectness ? 5 : 4;
+    final rawAnchors = <({int classId, double conf, double cx, double cy, double w, double h})>[];
+    var usesPixelCoords = false;
 
     for (var anchor = 0; anchor < numAnchors; anchor++) {
       double readAt(int ch) {
@@ -705,18 +807,24 @@ Map<String, dynamic> _workerDecodeAndSort({
       final cy = readAt(1);
       final w = readAt(2);
       final h = readAt(3);
+      if (cx > 1.5 || cy > 1.5 || w > 1.5 || h > 1.5) {
+        usesPixelCoords = true;
+      }
+      rawAnchors.add((classId: bestClassId, conf: maxProb, cx: cx, cy: cy, w: w, h: h));
+    }
+    for (final b in rawAnchors) {
       addCandidate(
-        bestClassId,
-        maxProb,
-        cx > 1.0 ? cx / size : cx,
-        cy > 1.0 ? cy / size : cy,
-        w > 1.0 ? w / size : w,
-        h > 1.0 ? h / size : h,
+        b.classId,
+        b.conf,
+        usesPixelCoords ? b.cx / size : b.cx,
+        usesPixelCoords ? b.cy / size : b.cy,
+        usesPixelCoords ? b.w / size : b.w,
+        usesPixelCoords ? b.h / size : b.h,
       );
     }
   }
 
-  // NMS
+  // NMS (2D IoU + 1D horizontal drum-slot overlap)
   final sortedConf = candidates.sortedByDescending((d) => d['confidence'] as double).toList();
   final keep = <Map<String, dynamic>>[];
   final suppressed = List<bool>.filled(sortedConf.length, false);
@@ -726,7 +834,8 @@ Map<String, dynamic> _workerDecodeAndSort({
     keep.add(cur);
     for (var j = i + 1; j < sortedConf.length; j++) {
       if (suppressed[j]) continue;
-      if (_workerIoU(cur, sortedConf[j]) > iouThreshold) {
+      if (_workerIoU(cur, sortedConf[j]) > iouThreshold ||
+          _workerHorizontalOverlap(cur, sortedConf[j])) {
         suppressed[j] = true;
       }
     }
@@ -770,4 +879,26 @@ double _workerIoU(Map<String, dynamic> a, Map<String, dynamic> b) {
   final areaB = ((b['right'] as double) - (b['left'] as double)) * ((b['bottom'] as double) - (b['top'] as double));
   final union = areaA + areaB - interArea;
   return union <= 0 ? 0.0 : interArea / union;
+}
+
+bool _workerHorizontalOverlap(Map<String, dynamic> a, Map<String, dynamic> b) {
+  final aLeft = a['left'] as double;
+  final aRight = a['right'] as double;
+  final bLeft = b['left'] as double;
+  final bRight = b['right'] as double;
+  final overlapX = (aRight < bRight ? aRight : bRight) -
+      (aLeft > bLeft ? aLeft : bLeft);
+  if (overlapX <= 0) return false;
+  final aW = aRight - aLeft;
+  final bW = bRight - bLeft;
+  final minW = aW < bW ? aW : bW;
+  if (minW <= 0 || overlapX / minW < 0.65) return false;
+  final aTop = a['top'] as double;
+  final aBottom = a['bottom'] as double;
+  final bTop = b['top'] as double;
+  final bBottom = b['bottom'] as double;
+  final aCy = (aTop + aBottom) / 2.0;
+  final bCy = (bTop + bBottom) / 2.0;
+  final maxH = (aBottom - aTop) > (bBottom - bTop) ? (aBottom - aTop) : (bBottom - bTop);
+  return (aCy - bCy).abs() <= maxH * 0.6;
 }

@@ -24,7 +24,7 @@ class ManualReadingController extends GetxController {
   }
 
   void confirmReading(ValueChanged<String> onReadingConfirmed) {
-    if (!formKey.currentState!.validate()) {
+    if (formKey.currentState?.validate() != true) {
       autovalidateMode.value = AutovalidateMode.onUserInteraction;
       return;
     }
