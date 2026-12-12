@@ -53,6 +53,7 @@ class SettingsNotificationsSection extends StatelessWidget {
         child: Column(
           children: [
             _NotificationRow(
+              alertKey: 'budget',
               icon: Icons.account_balance_wallet_outlined,
               title: l10n.settingsBudgetAlertTitle,
               description: l10n.settingsBudgetAlertDescription,
@@ -65,6 +66,7 @@ class SettingsNotificationsSection extends StatelessWidget {
                 color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
               ),
               _NotificationRow(
+                alertKey: 'reading-reminder',
                 icon: Icons.event_note_outlined,
                 title: l10n.settingsReadingReminderTitle,
                 description: l10n.settingsReadingReminderDescription,
@@ -77,6 +79,7 @@ class SettingsNotificationsSection extends StatelessWidget {
               color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
             ),
             _NotificationRow(
+              alertKey: 'tariff',
               icon: Icons.tips_and_updates_outlined,
               title: l10n.settingsTariffAlertsTitle,
               description: l10n.settingsTariffAlertsDescription,
@@ -89,6 +92,7 @@ class SettingsNotificationsSection extends StatelessWidget {
                 color: AppColorPalette.of(context).surfaceContainerHigh.withValues(alpha: 0.7),
               ),
               _NotificationRow(
+                alertKey: 'retention',
                 icon: Icons.auto_delete_outlined,
                 title: Localizations.localeOf(context).languageCode == 'ar'
                     ? 'الاحتفاظ بقراءات آخر 6 أشهر فقط'
@@ -109,6 +113,7 @@ class SettingsNotificationsSection extends StatelessWidget {
 
 class _NotificationRow extends StatelessWidget {
   const _NotificationRow({
+    required this.alertKey,
     required this.icon,
     required this.title,
     required this.description,
@@ -116,6 +121,7 @@ class _NotificationRow extends StatelessWidget {
     required this.onChanged,
   });
 
+  final String alertKey;
   final IconData icon;
   final String title;
   final String description;
@@ -156,7 +162,7 @@ class _NotificationRow extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.small),
         Switch.adaptive(
-          key: ValueKey('settings-alert-${_alertKey(title, context)}'),
+          key: ValueKey('settings-alert-$alertKey'),
           value: value,
           onChanged: onChanged,
           activeTrackColor: Theme.of(context).brightness == Brightness.dark
@@ -169,11 +175,4 @@ class _NotificationRow extends StatelessWidget {
       ],
     ),
   );
-
-  String _alertKey(String title, BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    if (title == l10n.settingsBudgetAlertTitle) return 'budget';
-    if (title == l10n.settingsReadingReminderTitle) return 'reading-reminder';
-    return 'tariff';
-  }
 }

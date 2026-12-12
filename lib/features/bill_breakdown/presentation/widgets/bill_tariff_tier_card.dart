@@ -112,7 +112,7 @@ class BillTariffTierCard extends StatelessWidget {
           const SizedBox(width: AppSpacing.small),
           Flexible(
             child: Text(
-              _tierName,
+              _localizedTierName(context),
               softWrap: true,
               style: AppTypography.textTheme.headlineSmall?.copyWith(
                 color: titleColor,
@@ -134,10 +134,14 @@ class BillTariffTierCard extends StatelessWidget {
           borderRadius: const BorderRadius.all(AppShapeTokens.pill),
         ),
         child: Text(
-          l10n.billBreakdownTierRangeTemplate(
-            _formatQuantity(tier.rangeStartKwh),
-            _formatQuantity(tier.rangeEndKwh),
-          ),
+          tier.tierNumber >= 7 && tier.remainingKwh == null
+              ? (Localizations.localeOf(context).languageCode == 'ar'
+                  ? 'أكثر من 1000 ك.و.س'
+                  : '> 1,000 kWh')
+              : l10n.billBreakdownTierRangeTemplate(
+                  _formatQuantity(tier.rangeStartKwh),
+                  _formatQuantity(tier.rangeEndKwh),
+                ),
           style: AppTypography.textTheme.labelSmall?.copyWith(
             color: _isUpcoming
                 ? (Theme.of(context).brightness == Brightness.dark
@@ -264,12 +268,15 @@ class BillTariffTierCard extends StatelessWidget {
   );
 
   Widget _buildProgressFooter(BuildContext context, Color titleColor, Color accentColor) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final statusText = switch (tier.status) {
       BillTariffTierStatus.completed => l10n.billBreakdownTierCompletedStatus,
-      BillTariffTierStatus.active => l10n.billBreakdownTierRemainingTemplate(
-        _formatQuantity(tier.remainingKwh!),
-        tier.tierNumber + 1,
-      ),
+      BillTariffTierStatus.active => tier.remainingKwh != null
+          ? l10n.billBreakdownTierRemainingTemplate(
+              _formatQuantity(tier.remainingKwh!),
+              tier.tierNumber + 1,
+            )
+          : (isArabic ? 'أعلى شريحة (بلا حد أقصى)' : 'Highest tier (unlimited)'),
       BillTariffTierStatus.upcoming => l10n.billBreakdownTierUpcomingStatus,
     };
     final amountText = _isUpcoming
@@ -311,13 +318,19 @@ class BillTariffTierCard extends StatelessWidget {
     );
   }
 
-  String get _tierName => switch (tier.tierNumber) {
-    1 => l10n.billBreakdownTierOne,
-    2 => l10n.billBreakdownTierTwo,
-    3 => l10n.billBreakdownTierThree,
-    4 => l10n.billBreakdownTierFour,
-    _ => l10n.billBreakdownTierFive,
-  };
+  String _localizedTierName(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    return switch (tier.tierNumber) {
+      1 => l10n.billBreakdownTierOne,
+      2 => l10n.billBreakdownTierTwo,
+      3 => l10n.billBreakdownTierThree,
+      4 => l10n.billBreakdownTierFour,
+      5 => l10n.billBreakdownTierFive,
+      6 => isArabic ? 'الشريحة السادسة' : 'Tier 6',
+      7 => isArabic ? 'الشريحة السابعة' : 'Tier 7',
+      _ => isArabic ? 'الشريحة ${tier.tierNumber}' : 'Tier ${tier.tierNumber}',
+    };
+  }
 
   String _formatQuantity(double value) =>
       value == value.roundToDouble() ? value.toInt().toString() : value.toString();

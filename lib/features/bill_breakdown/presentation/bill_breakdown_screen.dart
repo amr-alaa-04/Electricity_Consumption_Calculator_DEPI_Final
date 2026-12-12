@@ -85,15 +85,50 @@ class BillBreakdownScreen extends StatelessWidget {
                 ),
                 Expanded(
                   child: Obx(() {
-                    if (summary == null && controller.isLoading.value) {
+                    final controllerLoading = controller.isLoading.value;
+                    final controllerHasError = controller.hasError.value;
+                    final controllerSummary = controller.summary.value;
+                    final controllerInsight = controller.savingInsight.value;
+                    final controllerTiers = controller.tariffTiers.toList();
+                    final controllerFees = controller.fees.value;
+
+                    if (summary == null && controllerLoading) {
                       return const Center(child: CircularProgressIndicator());
                     }
-                    final activeSummary = summary ?? controller.summary.value;
-                    final activeInsight =
-                        savingInsight ?? controller.savingInsight.value;
-                    final activeTiers =
-                        tariffTiers ?? controller.tariffTiers.toList();
-                    final activeFees = fees ?? controller.fees.value;
+                    if (summary == null && controllerHasError) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.large),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                size: 44,
+                                color: AppColorPalette.of(context).error,
+                              ),
+                              const SizedBox(height: AppSpacing.small),
+                              Text(
+                                isArabic
+                                    ? 'تعذر تحميل تفاصيل الفاتورة'
+                                    : 'Unable to load bill breakdown',
+                                textAlign: TextAlign.center,
+                                style: AppTypography.textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: AppSpacing.medium),
+                              FilledButton(
+                                onPressed: controller.loadLiveBill,
+                                child: Text(l10n.retry),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                    final activeSummary = summary ?? controllerSummary;
+                    final activeInsight = savingInsight ?? controllerInsight;
+                    final activeTiers = tariffTiers ?? controllerTiers;
+                    final activeFees = fees ?? controllerFees;
 
                     if (activeSummary == null ||
                         activeInsight == null ||

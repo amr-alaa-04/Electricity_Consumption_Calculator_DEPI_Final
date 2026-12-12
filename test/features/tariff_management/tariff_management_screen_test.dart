@@ -3,13 +3,17 @@ import 'package:electricity_consumption_calculator/core/theme/app_theme.dart';
 import 'package:electricity_consumption_calculator/core/widgets/navigation/app_bottom_navigation_bar.dart';
 import 'package:electricity_consumption_calculator/core/widgets/surfaces/app_surface_card.dart';
 import 'package:electricity_consumption_calculator/features/tariff_management/presentation/tariff_management_screen.dart';
+import 'package:electricity_consumption_calculator/features/tariff_management/presentation/widgets/tariff_date_range_bill_card.dart';
 import 'package:electricity_consumption_calculator/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 
 void main() {
-  testWidgets('renders tariff disclaimer, active model, tiers, actions and history', (
+  tearDown(Get.reset);
+
+  testWidgets('renders tariff disclaimer, official model, tiers, and calculator card', (
     tester,
   ) async {
     await _pumpScreen(tester);
@@ -17,44 +21,29 @@ void main() {
 
     expect(find.byKey(const ValueKey('tariff-management-screen')), findsOneWidget);
     expect(find.text(l10n.tariffManagementDisclaimerTitle), findsOneWidget);
-    expect(find.text(l10n.tariffManagementActiveModel), findsOneWidget);
+    expect(find.text('Official Regulated Tariff (Read-Only)'), findsOneWidget);
     expect(find.text(l10n.tariffManagementCurrentUsage), findsOneWidget);
-    for (final tier in ['1', '2', '3', '4', '5', '6-7']) {
+    expect(find.byType(TariffDateRangeBillCard), findsOneWidget);
+    for (final tier in ['1', '2', '3', '4', '5', '6', '7']) {
       expect(find.byKey(ValueKey('tariff-management-tier-$tier')), findsOneWidget);
     }
-    expect(find.text('0.58'), findsOneWidget);
-    expect(find.text('1.25'), findsOneWidget);
-    expect(find.text(l10n.tariffManagementEditTiers), findsOneWidget);
-    expect(find.text(l10n.tariffManagementHistoryTitle), findsOneWidget);
+    expect(find.text('0.68'), findsOneWidget);
+    expect(find.text('1.55'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('edit action opens the local tier editor and controls its draft', (
+  testWidgets('displays official regulated rates across all seven tiers', (
     tester,
   ) async {
     await _pumpScreen(tester);
-    final l10n = AppLocalizations.of(tester.element(find.byType(TariffManagementScreen)))!;
 
-    final editButton = find.byKey(const ValueKey('tariff-management-edit-button'));
-    await tester.ensureVisible(editButton);
-    await tester.pumpAndSettle();
-    await tester.tap(editButton);
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const ValueKey('tariff-management-tier-editor')), findsOneWidget);
-    expect(find.text(l10n.tariffManagementEditTierFour), findsOneWidget);
-    final priceField = tester.widget<TextField>(
-      find.byKey(const ValueKey('tariff-management-price-field')),
-    );
-    expect(priceField.controller?.text, '1.25');
-
-    await tester.tap(find.byKey(const ValueKey('tariff-management-price-increment')));
-    await tester.pump();
-    expect(priceField.controller?.text, '1.30');
-
-    await tester.tap(find.byKey(const ValueKey('tariff-management-editor-save')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('tariff-management-tier-editor')), findsNothing);
+    expect(find.text('0.68'), findsOneWidget);
+    expect(find.text('0.78'), findsOneWidget);
+    expect(find.text('0.95'), findsOneWidget);
+    expect(find.text('1.55'), findsOneWidget);
+    expect(find.text('1.95'), findsOneWidget);
+    expect(find.text('2.10'), findsOneWidget);
+    expect(find.text('2.23'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -77,7 +66,7 @@ void main() {
     final tierFour = tester.widget<AppSurfaceCard>(
       find.byKey(const ValueKey('tariff-management-tier-4')),
     );
-    expect(tierFour.backgroundColor, AppColorPalette.dark.surfaceContainerLow);
+    expect(tierFour.backgroundColor, AppColorPalette.dark.surfaceContainerLowest);
     expect(find.text('الشريحة الرابعة'), findsOneWidget);
     expect(
       tester.widget<AppBottomNavigationBar>(find.byType(AppBottomNavigationBar)).currentIndex,
@@ -92,6 +81,7 @@ Future<void> _pumpScreen(
   ThemeData? theme,
   Locale locale = const Locale('en', 'US'),
 }) async {
+  Get.reset();
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(

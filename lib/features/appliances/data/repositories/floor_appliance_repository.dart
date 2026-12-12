@@ -36,10 +36,13 @@ class FloorApplianceRepository implements ApplianceRepository {
     final activeMeter = await _db.meterDao.getActiveMeter();
     final meterId = activeMeter?.id ?? 1;
     final all = await _db.applianceDao.getAppliancesByMeter(meterId);
-    await _db.applianceDao.upsertAppliance(
+    final existing = existingId != null
+        ? all.firstOrNullWhere((e) => e.id == existingId)
+        : null;
+    await _db.safeSaveAppliance(
       ApplianceEntity(
         id: existingId,
-        meterId: meterId,
+        meterId: existing?.meterId ?? meterId,
         name: draft.name,
         category: draft.category.name,
         ratedPowerWatts: draft.powerWatts,
@@ -48,7 +51,9 @@ class FloorApplianceRepository implements ApplianceRepository {
         operatingHoursPerDay: draft.operatingHoursPerDay,
         operatingDaysPerMonth: draft.operatingDaysPerMonth,
         quantity: draft.quantity,
-        userRank: all.length + 1,
+        standbyPowerWatts: existing?.standbyPowerWatts ?? 0.0,
+        userRank: existing?.userRank ?? (all.length + 1),
+        notes: draft.notes ?? existing?.notes,
       ),
     );
   }
@@ -65,24 +70,42 @@ class FloorApplianceRepository implements ApplianceRepository {
         (c) => c.name == e.category,
         orElse: () => ApplianceCategory.other,
       );
+      final safePower =
+          e.ratedPowerWatts.isFinite && e.ratedPowerWatts > 0
+              ? e.ratedPowerWatts
+              : 1.0;
+      final safeVoltage =
+          e.voltage.isFinite && e.voltage >= 50 && e.voltage <= 500
+              ? e.voltage
+              : 220.0;
+      final safeQuantity = e.quantity.clamp(1, 100);
+      final safeHours =
+          e.operatingHoursPerDay.isFinite
+              ? e.operatingHoursPerDay.clamp(0.0, 24.0)
+              : 0.0;
+      final safeDays = e.operatingDaysPerMonth.clamp(1, 31);
       final kwh =
-          (e.ratedPowerWatts * e.quantity / 1000.0) *
-          e.operatingHoursPerDay *
-          e.operatingDaysPerMonth;
-      final estCost = EgyptianTariffSolver.defaultEgyptianResidential.consumptionCostForKwh(kwh);
+          (safePower * safeQuantity / 1000.0) * safeHours * safeDays;
+      final estCost = EgyptianTariffSolver.defaultEgyptianResidential
+          .consumptionCostForKwh(kwh);
       return Appliance(
         id: '${e.id ?? 0}',
-        name: e.name,
+        name: e.name.trim().isNotEmpty ? e.name : 'Appliance',
         category: category,
-        ratedPowerWatts: e.ratedPowerWatts,
-        ratedVoltageVolts: e.voltage,
-        operatingHoursPerDay: e.operatingHoursPerDay,
-        operatingDaysPerMonth: e.operatingDaysPerMonth,
+        ratedPowerWatts: safePower,
+        ratedVoltageVolts: safeVoltage,
+        operatingHoursPerDay: safeHours,
+        operatingDaysPerMonth: safeDays,
         monthlyConsumptionKwh: kwh,
         monthlyEstimatedCostEgp: estCost,
-        quantity: e.quantity,
+        quantity: safeQuantity,
         isLed: e.isLed,
-        standbyPowerWatts: e.standbyPowerWatts,
+        standbyPowerWatts:
+            (e.standbyPowerWatts != null &&
+                e.standbyPowerWatts!.isFinite &&
+                e.standbyPowerWatts! >= 0)
+            ? e.standbyPowerWatts
+            : null,
         notes: e.notes,
       );
     }).toList(growable: false);
@@ -92,10 +115,14 @@ class FloorApplianceRepository implements ApplianceRepository {
         EgyptianTariffSolver.defaultEgyptianResidential.kwhToCost(totalKwh);
     final largest = appliances.maxBy((a) => a.monthlyConsumptionKwh);
     final share = (totalKwh > 0 && largest != null)
-        ? ((largest.monthlyConsumptionKwh / totalKwh) * 100).round()
+        ? ((largest.monthlyConsumptionKwh / totalKwh) * 100).round().clamp(0, 100)
         : 0;
     final tier =
-        EgyptianTariffSolver.defaultEgyptianResidential.tierIndexForKwh(totalKwh) + 1;
+        (EgyptianTariffSolver.defaultEgyptianResidential.tierIndexForKwh(
+                  totalKwh,
+                ) +
+                1)
+            .clamp(1, 7);
 
     return ApplianceDashboardData(
       summary: ApplianceManagementSummary(
@@ -104,7 +131,7 @@ class FloorApplianceRepository implements ApplianceRepository {
         totalMonthlyConsumptionKwh: totalKwh,
         estimatedMonthlyCostEgp: totalCost,
         tariffTierNumber: tier,
-        largestConsumerApplianceId: largest?.id ?? '',
+        largestConsumerApplianceId: largest?.id ?? 'none',
         largestConsumerSharePercent: share,
       ),
       appliances: appliances,

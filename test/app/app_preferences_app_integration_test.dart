@@ -18,7 +18,7 @@ void main() {
 
     await _selectTheme(tester, 'dark');
     expect(_activeBrightness(tester), Brightness.dark);
-    expect(_activeBackground(tester), AppColors.inverseSurface);
+    expect(_activeBackground(tester), AppColorPalette.dark.background);
 
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);

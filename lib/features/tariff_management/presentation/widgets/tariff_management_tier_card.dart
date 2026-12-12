@@ -23,8 +23,10 @@ class TariffManagementTierCard extends StatelessWidget {
     final palette = AppColorPalette.of(context);
     final locale = Localizations.localeOf(context).toString();
     final numberFormat = NumberFormat.decimalPattern(locale);
-    final title = _tierTitle(tier.tierNumbers);
-    final range = tier.isAboveRange
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final title = _tierTitle(tier.tierNumbers, isArabic: isArabic);
+    final range =
+        tier.isAboveRange || tier.rangeStartKwh == null || tier.rangeEndKwh == null
         ? l10n.tariffManagementAboveRange
         : l10n.tariffManagementRangeTemplate(
             numberFormat.format(tier.rangeStartKwh!),
@@ -162,7 +164,8 @@ class TariffManagementTierCard extends StatelessWidget {
     );
   }
 
-  String _tierTitle(List<int> numbers) {
+  String _tierTitle(List<int> numbers, {required bool isArabic}) {
+    if (numbers.isEmpty) return l10n.tariffManagementTierSixAndSeven;
     if (numbers.length > 1) return l10n.tariffManagementTierSixAndSeven;
     return switch (numbers.single) {
       1 => l10n.tariffManagementTierOne,
@@ -170,7 +173,9 @@ class TariffManagementTierCard extends StatelessWidget {
       3 => l10n.tariffManagementTierThree,
       4 => l10n.tariffManagementTierFour,
       5 => l10n.tariffManagementTierFive,
-      _ => l10n.tariffManagementTierSixAndSeven,
+      6 => isArabic ? 'الشريحة السادسة' : 'Tier 6',
+      7 => isArabic ? 'الشريحة السابعة' : 'Tier 7',
+      _ => isArabic ? 'الشريحة ${numbers.single}' : 'Tier ${numbers.single}',
     };
   }
 }

@@ -1,8 +1,10 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../core/database/active_meter_controller.dart';
 import '../../../../core/database/app_database.dart';
-import '../../../../core/database/entities/budget_config_entity.dart';
 import '../../../../core/database/entities/meter_entity.dart';
 import '../../../../core/theme/app_color_palette.dart';
 import '../../../../core/theme/app_shape_tokens.dart';
@@ -38,12 +40,14 @@ class _MeterSetupFormState extends State<MeterSetupForm> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate() || _isSaving) return;
+    if (_formKey.currentState?.validate() != true || _isSaving) return;
     setState(() => _isSaving = true);
     try {
       final now = DateTime.now();
       final name = _nameController.text.trim();
-      final generatedNumber = '${100000 + (now.millisecondsSinceEpoch % 900000)}';
+      final rng = Random.secure();
+      final generatedNumber =
+          '${now.microsecondsSinceEpoch % 1000000}${100 + rng.nextInt(900)}';
 
       MeterEntity created = MeterEntity(
         meterNumber: generatedNumber,
@@ -55,8 +59,12 @@ class _MeterSetupFormState extends State<MeterSetupForm> {
 
       if (Get.isRegistered<AppDatabase>()) {
         final db = Get.find<AppDatabase>();
-        await db.meterDao.deactivateAllMeters();
-        final meterId = await db.meterDao.upsertMeter(created);
+        final meterId = await db.createMeterAndActivateAtomically(
+          meterNumber: created.meterNumber,
+          label: created.label,
+          meterType: created.meterType,
+          createdAt: created.createdAt,
+        );
         created = MeterEntity(
           id: meterId,
           meterNumber: created.meterNumber,
@@ -65,25 +73,28 @@ class _MeterSetupFormState extends State<MeterSetupForm> {
           meterType: created.meterType,
           createdAt: created.createdAt,
         );
-
-        final existingBudget = await db.budgetDao.getBudgetForMeter(meterId);
-        if (existingBudget == null) {
-          await db.budgetDao.upsertBudgetConfig(
-            BudgetConfigEntity(
-              meterId: meterId,
-              monthlyCapEgp: 0.0,
-              billingCycleStartDay: 1,
-              optimizationMode: 'balanced',
-              isAutoSmartMode: true,
-              preventiveAlert80: true,
-              breachAlert100: true,
-            ),
-          );
+        if (Get.isRegistered<ActiveMeterController>()) {
+          await Get.find<ActiveMeterController>().refreshMeter();
         }
       }
 
       if (!mounted) return;
       widget.onMeterCreated(created);
+    } catch (_) {
+      if (mounted) {
+        final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                isArabic
+                    ? 'تعذر حفظ العداد، يرجى المحاولة مرة أخرى'
+                    : 'Could not save meter. Please try again.',
+              ),
+            ),
+          );
+      }
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }

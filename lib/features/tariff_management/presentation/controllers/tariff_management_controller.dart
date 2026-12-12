@@ -14,6 +14,7 @@ import '../../domain/entities/tariff_tier.dart';
 /// and scoped strictly to the active [MeterEntity].
 class TariffManagementController extends GetxController {
   final isLoading = true.obs;
+  final hasError = false.obs;
   final data = Rxn<TariffManagementData>();
   final liveCycleKwh = 0.0.obs;
   final isDigitalPrepaid = false.obs;
@@ -42,6 +43,7 @@ class TariffManagementController extends GetxController {
 
   Future<void> loadTariffData() async {
     isLoading.value = true;
+    hasError.value = false;
     try {
       if (!Get.isRegistered<AppDatabase>()) {
         data.value = _buildSnapshot(cycleKwh: 0.0);
@@ -51,6 +53,7 @@ class TariffManagementController extends GetxController {
       final db = Get.find<AppDatabase>();
       final activeMeter = Get.find<ActiveMeterController>().activeMeter.value ??
           await db.meterDao.getActiveMeter();
+      if (isClosed) return;
       final meterId = activeMeter?.id;
       final isDigital =
           (activeMeter?.meterType.toLowerCase() ?? 'mechanical') == 'digital';
@@ -61,16 +64,15 @@ class TariffManagementController extends GetxController {
       var cycleKwh = 0.0;
       if (meterId != null) {
         if (isDigital) {
-          final allAppliances = await db.applianceDao.getAllAppliances();
-          for (final a in allAppliances) {
-            if (a.meterId == meterId) {
-              cycleKwh +=
-                  (a.ratedPowerWatts *
-                      a.quantity *
-                      a.operatingHoursPerDay *
-                      a.operatingDaysPerMonth) /
-                  1000.0;
-            }
+          final meterAppliances =
+              await db.applianceDao.getAppliancesByMeter(meterId);
+          for (final a in meterAppliances) {
+            cycleKwh +=
+                (a.ratedPowerWatts *
+                    a.quantity *
+                    a.operatingHoursPerDay *
+                    a.operatingDaysPerMonth) /
+                1000.0;
           }
         } else {
           final budget = await db.budgetDao.getBudgetForMeter(meterId);
@@ -81,16 +83,19 @@ class TariffManagementController extends GetxController {
               : DateTime(now.year, now.month - 1, cycleDay);
           final cycleStartMs = cycleStart.millisecondsSinceEpoch;
 
-          final allReadings = await db.readingDao.getAllReadings();
-          for (final r in allReadings) {
-            if (r.meterId == meterId && r.readingDate >= cycleStartMs) {
+          final meterReadings = await db.readingDao.getReadingsByMeter(meterId);
+          for (final r in meterReadings) {
+            if (!r.isBaseline &&
+                r.readingDate >= cycleStartMs &&
+                r.consumptionDifference > 0) {
               cycleKwh += r.consumptionDifference;
             }
           }
         }
       }
+      if (isClosed) return;
 
-      liveCycleKwh.value = cycleKwh < 0 ? 0.0 : cycleKwh;
+      liveCycleKwh.value = cycleKwh < 0 || !cycleKwh.isFinite ? 0.0 : cycleKwh;
 
       final versions = await db.tariffDao.getTariffVersions();
       final activeVersion = versions.where((v) => v.isActive).firstOrNull ??
@@ -98,109 +103,90 @@ class TariffManagementController extends GetxController {
       final dbTiers = activeVersion?.id != null
           ? await db.tariffDao.getTiersForVersion(activeVersion!.id!)
           : const <TariffTierEntity>[];
+      if (isClosed) return;
 
-      final tierRates = dbTiers.isNotEmpty
-          ? dbTiers.map((t) => t.rateEgpPerKwh).toList(growable: false)
-          : EgyptianTariffSolver.defaultTiers
-              .map((t) => t.ratePerKwh)
-              .toList(growable: false);
+      final EgyptianTariffSolver solver;
+      if (dbTiers.isNotEmpty) {
+        final sortedDbTiers = [...dbTiers]
+          ..sort((a, b) => a.tierNumber.compareTo(b.tierNumber));
+        var prevEnd = 0.0;
+        final customBrackets = <TariffBracket>[];
+        for (var i = 0; i < sortedDbTiers.length; i++) {
+          final t = sortedDbTiers[i];
+          final fromKwh = i == 0 ? 0.0 : prevEnd;
+          final toKwh = t.rangeEndKwh == null
+              ? double.infinity
+              : t.rangeEndKwh!.toDouble();
+          customBrackets.add(
+            TariffBracket(
+              fromKwh: fromKwh,
+              toKwh: toKwh,
+              ratePerKwh: t.rateEgpPerKwh.isFinite && t.rateEgpPerKwh >= 0
+                  ? t.rateEgpPerKwh
+                  : 0.0,
+              customerServiceCharge:
+                  t.customerServiceCharge.isFinite && t.customerServiceCharge >= 0
+                  ? t.customerServiceCharge
+                  : 0.0,
+            ),
+          );
+          if (toKwh.isFinite) prevEnd = toKwh;
+        }
+        solver = EgyptianTariffSolver(tiers: customBrackets);
+      } else {
+        solver = EgyptianTariffSolver.defaultEgyptianResidential;
+      }
 
       data.value = _buildSnapshot(
         cycleKwh: liveCycleKwh.value,
-        rates: tierRates,
+        solver: solver,
       );
+    } catch (_) {
+      if (!isClosed) {
+        hasError.value = true;
+      }
     } finally {
-      isLoading.value = false;
+      if (!isClosed) {
+        isLoading.value = false;
+      }
     }
   }
 
   TariffManagementData _buildSnapshot({
     required double cycleKwh,
-    List<double>? rates,
+    EgyptianTariffSolver? solver,
   }) {
-    final activeTierNumber =
-        EgyptianTariffSolver.defaultEgyptianResidential.tierIndexForKwh(
-          cycleKwh,
-        ) +
-        1;
-    final effectiveRates = (rates != null && rates.length >= 7)
-        ? rates
-        : EgyptianTariffSolver.defaultTiers
-            .map((t) => t.ratePerKwh)
-            .toList(growable: false);
+    final activeSolver =
+        solver ?? EgyptianTariffSolver.defaultEgyptianResidential;
+    final activeTierNumber = activeSolver.tierIndexForKwh(cycleKwh) + 1;
+    final brackets = activeSolver.tiers.length >= 7
+        ? activeSolver.tiers
+        : EgyptianTariffSolver.defaultTiers;
 
     // Proportional widths across the 0..650 kWh visual progress track:
     // 50, 50, 100, 150, 300 -> 8%, 8%, 15%, 23%, 46%
+    const shares = <int?>[8, 8, 15, 23, 46, null, null];
     final tiers = <TariffTier>[
-      TariffTier(
-        id: '1',
-        tierNumbers: const [1],
-        rangeStartKwh: 0,
-        rangeEndKwh: 50,
-        rateEgpPerKwh: effectiveRates[0],
-        isActive: activeTierNumber == 1,
-        progressSharePercent: 8,
-      ),
-      TariffTier(
-        id: '2',
-        tierNumbers: const [2],
-        rangeStartKwh: 51,
-        rangeEndKwh: 100,
-        rateEgpPerKwh: effectiveRates[1],
-        isActive: activeTierNumber == 2,
-        progressSharePercent: 8,
-      ),
-      TariffTier(
-        id: '3',
-        tierNumbers: const [3],
-        rangeStartKwh: 101,
-        rangeEndKwh: 200,
-        rateEgpPerKwh: effectiveRates[2],
-        isActive: activeTierNumber == 3,
-        progressSharePercent: 15,
-      ),
-      TariffTier(
-        id: '4',
-        tierNumbers: const [4],
-        rangeStartKwh: 201,
-        rangeEndKwh: 350,
-        rateEgpPerKwh: effectiveRates[3],
-        isActive: activeTierNumber == 4,
-        progressSharePercent: 23,
-      ),
-      TariffTier(
-        id: '5',
-        tierNumbers: const [5],
-        rangeStartKwh: 351,
-        rangeEndKwh: 650,
-        rateEgpPerKwh: effectiveRates[4],
-        isActive: activeTierNumber == 5,
-        progressSharePercent: 46,
-      ),
-      TariffTier(
-        id: '6',
-        tierNumbers: const [6],
-        rangeStartKwh: 651,
-        rangeEndKwh: 1000,
-        rateEgpPerKwh: effectiveRates[5],
-        isActive: activeTierNumber == 6,
-      ),
-      TariffTier(
-        id: '7',
-        tierNumbers: const [7],
-        rangeStartKwh: 1001,
-        rangeEndKwh: null,
-        rateEgpPerKwh: effectiveRates[6],
-        isActive: activeTierNumber == 7,
-        isAboveRange: true,
-      ),
+      for (var i = 0; i < brackets.length; i++)
+        TariffTier(
+          id: '${i + 1}',
+          tierNumbers: [i + 1],
+          rangeStartKwh: i == 0 ? 0 : brackets[i].fromKwh.round() + 1,
+          rangeEndKwh: brackets[i].toKwh.isFinite
+              ? brackets[i].toKwh.round()
+              : null,
+          rateEgpPerKwh: brackets[i].ratePerKwh,
+          isActive: activeTierNumber == i + 1,
+          progressSharePercent: i < shares.length ? shares[i] : null,
+          isAboveRange: !brackets[i].toKwh.isFinite,
+        ),
     ];
 
     return TariffManagementData(
       effectiveDate: DateTime(2024, 8, 1),
       currentConsumptionKwh: cycleKwh.round(),
       activeTierNumber: activeTierNumber,
-      totalTierCount: 7,
+      totalTierCount: tiers.length,
       tiers: tiers,
       previousVersions: const [],
     );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -8,29 +10,78 @@ import 'controllers/readings_controller.dart';
 
 /// Standalone full-screen YOLO-style guided ROI camera scanner for
 /// Egyptian mechanical electricity meters (6-digit 4.5:1 horizontal slot guide).
-class MeterScannerScreen extends StatelessWidget {
+class MeterScannerScreen extends StatefulWidget {
   const MeterScannerScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<MeterScannerScreen> createState() => _MeterScannerScreenState();
+}
+
+class _MeterScannerScreenState extends State<MeterScannerScreen>
+    with WidgetsBindingObserver {
+  late final ReadingScannerController _scanner;
+  late final ReadingsController _readings;
+  bool _ownsScannerController = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (!Get.isRegistered<ReadingScannerController>()) {
       ReadingScannerBinding().dependencies();
+      _ownsScannerController = true;
     }
     if (!Get.isRegistered<ReadingsController>()) {
       ReadingsBinding().dependencies();
     }
+    _scanner = Get.find<ReadingScannerController>();
+    _readings = Get.find<ReadingsController>();
+    unawaited(_initAndStartAutoScan());
+  }
 
-    final scanner = Get.find<ReadingScannerController>();
-    final readings = Get.find<ReadingsController>();
-    scanner.ensureCameraInitialized().then((_) {
-      if (!context.mounted) return;
-      scanner.startAutoScan(
-        onLocked: (result) {
-          readings.handleAutoCapturedReading(result);
-          if (context.mounted) context.pop();
-        },
-      );
-    });
+  Future<void> _initAndStartAutoScan() async {
+    final ready = await _scanner.ensureCameraInitialized();
+    if (!mounted || !ready) return;
+    _startAutoScan();
+  }
+
+  void _startAutoScan() {
+    if (!mounted || !_scanner.isCameraInitialized.value) return;
+    _scanner.startAutoScan(
+      onLocked: (result) {
+        _readings.handleAutoCapturedReading(result);
+        if (mounted) context.pop();
+      },
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _scanner.stopAutoScan();
+    } else if (state == AppLifecycleState.resumed) {
+      if (_scanner.isCameraInitialized.value) {
+        _startAutoScan();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _scanner.stopAutoScan();
+    if (_ownsScannerController && Get.isRegistered<ReadingScannerController>()) {
+      Get.delete<ReadingScannerController>(force: true);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scanner = _scanner;
+    final readings = _readings;
 
     return PopScope(
       onPopInvokedWithResult: (_, _) => scanner.stopAutoScan(),
@@ -186,7 +237,11 @@ class MeterScannerScreen extends StatelessWidget {
                           color: Colors.white,
                           size: 52,
                           tooltip: 'Reading History',
-                          onPressed: () => context.push('/reading-history'),
+                          onPressed: () async {
+                            scanner.stopAutoScan();
+                            await context.push('/reading-history');
+                            if (mounted) _startAutoScan();
+                          },
                         ),
                         Obx(() {
                           final busy =
@@ -247,7 +302,10 @@ class MeterScannerScreen extends StatelessWidget {
                           color: Colors.white70,
                           size: 52,
                           tooltip: 'Reset Camera',
-                          onPressed: scanner.resetScanner,
+                          onPressed: () async {
+                            await scanner.resetScanner();
+                            if (mounted) _startAutoScan();
+                          },
                         ),
                       ],
                     ),

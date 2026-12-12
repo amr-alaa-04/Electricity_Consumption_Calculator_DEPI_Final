@@ -36,7 +36,13 @@ class BudgetManagementScreen extends StatelessWidget {
     }
     final controller = Get.find<BudgetManagementController>();
     final appliancesController = Get.find<AppliancesController>();
-    controller.bindAppliances(appliancesController);
+    if (!controller.isBoundToAppliances(appliancesController)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!controller.isClosed) {
+          controller.bindAppliances(appliancesController);
+        }
+      });
+    }
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
@@ -404,6 +410,7 @@ class _AllocationRow extends StatelessWidget {
         : 0.0;
 
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: Column(
@@ -431,10 +438,13 @@ class _AllocationRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.small),
-        Text(
-          '${item.allocatedUnits}h (${item.dailyHours.toStringAsFixed(1)}h/d) • ${item.allocatedKwh.toStringAsFixed(1)} kWh • ${estCost.toStringAsFixed(0)} EGP',
-          style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: palette.onSurfaceVariant,
+        Flexible(
+          child: Text(
+            '${item.allocatedUnits}h (${item.dailyHours.toStringAsFixed(1)}h/d) • ${item.allocatedKwh.toStringAsFixed(1)} kWh • ${estCost.toStringAsFixed(0)} EGP',
+            textAlign: TextAlign.end,
+            style: AppTypography.textTheme.labelSmall?.copyWith(
+              color: palette.onSurfaceVariant,
+            ),
           ),
         ),
       ],
@@ -457,6 +467,7 @@ class _BreakdownLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppColorPalette.of(context);
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: Text(
@@ -467,11 +478,15 @@ class _BreakdownLine extends StatelessWidget {
             ),
           ),
         ),
-        Text(
-          value,
-          style: AppTypography.textTheme.labelSmall?.copyWith(
-            color: highlight ? palette.primary : palette.onSurface,
-            fontWeight: FontWeight.w700,
+        const SizedBox(width: AppSpacing.small),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: AppTypography.textTheme.labelSmall?.copyWith(
+              color: highlight ? palette.primary : palette.onSurface,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],

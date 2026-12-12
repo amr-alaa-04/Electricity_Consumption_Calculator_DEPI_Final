@@ -21,19 +21,26 @@ typedef ReadingNumberParseResult = ({
 class ReadingNumberParser {
   const ReadingNumberParser();
 
+  static const double _maxReadingValue = 9999999.0;
+
+  static final _thousandsPattern = RegExp(r'(?<!\d)(\d{1,3}(?:,\d{3})+)(?!\d)');
+  static final _negativeNumberPattern = RegExp(r'(?:^|[\s(:،,])[-−]\s*\d');
   static final _numberPattern = RegExp(r'\d+(?:\.\d+)?');
   static final _decimalMarkerPattern = RegExp(
-    r'(?<![a-z])(?:point|decimal)(?![a-z])|(?<![\u0600-\u06FF])فاصلة(?![\u0600-\u06FF])',
+    r'(?<![a-z])(?:point|decimal|dot)(?![a-z])|(?<![\u0600-\u06FF])(?:فاصلة|فاصله|علامة|نقطة|بوينت)(?![\u0600-\u06FF])',
   );
   static final _malformedDottedNumberPattern = RegExp(
-    r'(?<!\d)\d+(?:\.\d+){2,}(?!\d)|(?<!\d)\d+\.\.\d+(?!\d)|(?<!\d)\.\d+',
+    r'(?<!\d)\d+(?:\.\d+){2,}(?!\d)|(?<!\d)\d+\.\.\d+(?!\d)|(?<!\d)\.\d+|(?<!\d)\d+\.(?!\d)',
   );
   static final _separatorPattern = RegExp(
     r"""^[\s,;:،؛!?()\[\]{}"'“”‘’]*$""",
   );
 
   ReadingNumberParseResult parse(String input) {
-    final normalized = _normalizeDigits(input).toLowerCase();
+    final normalized = _normalizeInput(input);
+    if (_negativeNumberPattern.hasMatch(normalized)) {
+      return _failure(ReadingNumberParseFailure.numberOutOfRange);
+    }
     if (_malformedDottedNumberPattern.hasMatch(normalized)) {
       return _failure(ReadingNumberParseFailure.invalidDecimalExpression);
     }
@@ -130,6 +137,16 @@ class ReadingNumberParser {
   static bool _hasOnlySeparators(String text, int start, int end) =>
       start <= end && _separatorPattern.hasMatch(text.substring(start, end));
 
+  static String _normalizeInput(String input) {
+    final digits = _normalizeDigits(input)
+        .replaceAll('\u066B', '.')
+        .toLowerCase();
+    return digits.replaceAllMapped(
+      _thousandsPattern,
+      (m) => m.group(1)!.replaceAll(',', ''),
+    );
+  }
+
   static String _normalizeDigits(String input) {
     final normalized = StringBuffer();
     for (final rune in input.runes) {
@@ -147,9 +164,16 @@ class ReadingNumberParser {
   static num? _parseNumber(String input) {
     if (input.contains('.')) {
       final value = input.toDoubleOrNull();
-      return value != null && value.isFinite ? value : null;
+      if (value == null || !value.isFinite || value < 0 || value > _maxReadingValue) {
+        return null;
+      }
+      return value;
     }
-    return input.toIntOrNull();
+    final intVal = input.toIntOrNull();
+    if (intVal == null || intVal < 0 || intVal > _maxReadingValue) {
+      return null;
+    }
+    return intVal;
   }
 
   static ReadingNumberParseResult _failure(

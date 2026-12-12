@@ -14,14 +14,18 @@ class FloorReadingHistoryRepository implements ReadingHistoryRepository {
     final activeMeter = await _db.meterDao.getActiveMeter();
     final meterId = activeMeter?.id ?? 1;
     final entities = await _db.readingDao.getReadingsByMeter(meterId);
-    final meterNumber = activeMeter?.meterNumber ?? '48291038';
+    final meterNumber = (activeMeter?.meterNumber.isNotEmpty ?? false)
+        ? activeMeter!.meterNumber
+        : '--';
     return entities.map((e) => toDomain(e, meterNumber: meterNumber)).toList(growable: false);
   }
 
   Stream<List<ReadingRecord>> watchReadingRecords() async* {
     final activeMeter = await _db.meterDao.getActiveMeter();
     final meterId = activeMeter?.id ?? 1;
-    final meterNumber = activeMeter?.meterNumber ?? '48291038';
+    final meterNumber = (activeMeter?.meterNumber.isNotEmpty ?? false)
+        ? activeMeter!.meterNumber
+        : '--';
     yield* _db.readingDao.watchReadingsByMeter(meterId).map(
       (entities) =>
           entities.map((e) => toDomain(e, meterNumber: meterNumber)).toList(growable: false),
@@ -85,19 +89,33 @@ class FloorReadingHistoryRepository implements ReadingHistoryRepository {
       (m) => m.name == e.inputMethod,
       orElse: () => ReadingInputMethod.manual,
     );
+    final safeCurrent =
+        e.currentReading.isFinite && e.currentReading >= 0 ? e.currentReading : 0.0;
+    final safePrevious =
+        e.previousReading.isFinite && e.previousReading >= 0 ? e.previousReading : 0.0;
+    final safeDiff = e.consumptionDifference.isFinite && e.consumptionDifference >= 0
+        ? e.consumptionDifference
+        : 0.0;
+    final safeCost = e.estimatedBillCostEgp.isFinite && e.estimatedBillCostEgp >= 0
+        ? e.estimatedBillCostEgp
+        : 0.0;
+    final safeTier = e.tariffTier.clamp(1, 7);
+    final safeMeterId = meterNumber.trim().isNotEmpty ? meterNumber : '--';
+    final safeCycle = e.billingCycle.trim().isNotEmpty ? e.billingCycle : '--';
+    final safeOcr = e.ocrConfidencePercent?.clamp(0.0, 100.0).toDouble();
     return ReadingRecord(
       id: '${e.id ?? 0}',
-      meterId: meterNumber,
-      currentReading: e.currentReading,
+      meterId: safeMeterId,
+      currentReading: safeCurrent,
       readingDate: DateTime.fromMillisecondsSinceEpoch(e.readingDate),
-      billingCycle: e.billingCycle,
-      previousReading: e.previousReading,
+      billingCycle: safeCycle,
+      previousReading: safePrevious,
       previousReadingDate: DateTime.fromMillisecondsSinceEpoch(e.previousReadingDate),
-      consumptionDifference: e.consumptionDifference,
-      estimatedBillCostEgp: e.estimatedBillCostEgp,
-      tariffTier: e.tariffTier,
+      consumptionDifference: safeDiff,
+      estimatedBillCostEgp: safeCost,
+      tariffTier: safeTier,
       inputMethod: method,
-      ocrConfidencePercent: e.ocrConfidencePercent,
+      ocrConfidencePercent: safeOcr,
       comparisonNote: e.notes,
     );
   }

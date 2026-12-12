@@ -9,6 +9,7 @@ import '../../../core/widgets/buttons/app_button.dart';
 import '../../../core/widgets/navigation/app_bottom_navigation_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'controllers/reading_history_controller.dart';
+import 'widgets/meter_switcher_sheet.dart';
 import 'widgets/reading_history_entry_card.dart';
 import 'widgets/reading_history_billing_period_sheet.dart';
 import 'widgets/reading_history_customize_filter_sheet.dart';
@@ -28,7 +29,6 @@ class ReadingHistoryScreen extends StatelessWidget {
     }
     final controller = Get.find<ReadingHistoryController>();
     final l10n = AppLocalizations.of(context)!;
-    final overview = controller.overview;
 
     return Scaffold(
       key: const ValueKey('reading-history-screen'),
@@ -40,13 +40,27 @@ class ReadingHistoryScreen extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 448),
             child: Column(
               children: [
-                ReadingsHeader(
-                  l10n: l10n,
-                  title: l10n.readingHistoryTitle,
-                  meterNumber: overview.activeMeterNumber,
-                  onBackPressed: () => AppNavigation.popOrGo(context, '/main-home'),
-                  onHelpPressed: () {},
-                ),
+                Obx(() {
+                  // Ensure Obx always registers an observable even in demo mode.
+                  final _ = controller.allRecords.length;
+                  final overview = controller.overview;
+                  return ReadingsHeader(
+                    l10n: l10n,
+                    title: l10n.readingHistoryTitle,
+                    meterName: controller.activeMeterName,
+                    meterNumber: overview.activeMeterNumber,
+                    onBackPressed: () => AppNavigation.popOrGo(context, '/main-home'),
+                    onHelpPressed: () {},
+                    onMeterSelectorPressed: controller.supportsMeterSwitching
+                        ? () async {
+                            final switched = await MeterSwitcherSheet.show(context);
+                            if (switched == true) {
+                              await controller.refreshForActiveMeter();
+                            }
+                          }
+                        : null,
+                  );
+                }),
                 Expanded(
                   child: Obx(() {
                     if (controller.isLoading.value) {
@@ -55,10 +69,11 @@ class ReadingHistoryScreen extends StatelessWidget {
                     if (controller.hasError.value) {
                       return _ErrorState(
                         l10n: l10n,
-                        onRetry: controller.loadRecords,
+                        onRetry: controller.refreshForActiveMeter,
                       );
                     }
 
+                    final overview = controller.overview;
                     final visibleRecords = controller.visibleRecords;
                     final billingCycles = controller.billingCycles;
                     final latestId = controller.latestRecordId;

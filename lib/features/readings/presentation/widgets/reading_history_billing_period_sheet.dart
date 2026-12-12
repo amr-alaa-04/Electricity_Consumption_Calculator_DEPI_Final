@@ -43,16 +43,24 @@ class ReadingHistoryBillingPeriodSheet extends StatelessWidget {
               ),
             )
           else
-            for (final cycle in billingCycles)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(
-                  Icons.calendar_month_outlined,
-                  color: AppColorPalette.of(context).secondary,
-                ),
-                title: Text(cycle),
-                onTap: () => Navigator.of(context).pop(cycle),
+            Flexible(
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: billingCycles.length,
+                itemBuilder: (context, index) {
+                  final cycle = billingCycles[index];
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      Icons.calendar_month_outlined,
+                      color: AppColorPalette.of(context).secondary,
+                    ),
+                    title: Text(cycle),
+                    onTap: () => Navigator.of(context).pop(cycle),
+                  );
+                },
               ),
+            ),
         ],
       ),
     ),

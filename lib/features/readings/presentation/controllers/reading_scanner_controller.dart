@@ -12,14 +12,14 @@ import '../../services/yolo_isolate_worker.dart';
 
 /// Binding that lazily registers [ReadingScannerController].
 class ReadingScannerBinding extends Bindings {
-  ReadingScannerBinding({YoloIsolateWorker? worker}) : _worker = worker;
+  ReadingScannerBinding({this.worker});
 
-  final YoloIsolateWorker? _worker;
+  final YoloIsolateWorker? worker;
 
   @override
   void dependencies() {
     Get.lazyPut<ReadingScannerController>(
-      () => ReadingScannerController(worker: _worker),
+      () => ReadingScannerController(worker: worker),
     );
   }
 }
@@ -79,15 +79,21 @@ class ReadingScannerController extends GetxController with GetTickerProviderStat
   }
 
   /// Lazily initializes the persistent YOLO worker isolate and hardware camera.
-  Future<void> ensureCameraInitialized() async {
-    if (isCameraInitialized.value || _isInitializingCamera || isClosed) return;
+  /// Returns `true` if the camera is initialized and ready for scanning.
+  Future<bool> ensureCameraInitialized() async {
+    if (isClosed) return false;
+    if (isCameraInitialized.value) return true;
+    if (_isInitializingCamera) return false;
     _isInitializingCamera = true;
     try {
       await _worker.initialize();
+      if (isClosed) return false;
       final cameras = await availableCameras();
       if (cameras.isEmpty || isClosed) {
-        scannerError.value = 'No camera available on this device.';
-        return;
+        if (!isClosed) {
+          scannerError.value = 'No camera available on this device.';
+        }
+        return false;
       }
 
       final backCamera = cameras.firstWhere(
@@ -106,16 +112,20 @@ class ReadingScannerController extends GetxController with GetTickerProviderStat
       await controller.initialize();
       if (isClosed) {
         await controller.dispose();
-        return;
+        return false;
       }
 
       cameraController = controller;
       isCameraInitialized.value = true;
       scannerError.value = null;
       debugPrint('[YOLO] Camera initialized (${controller.value.previewSize})');
+      return true;
     } catch (error) {
-      scannerError.value = error.toString();
+      if (!isClosed) {
+        scannerError.value = error.toString();
+      }
       debugPrint('[YOLO] Camera unavailable: $error');
+      return false;
     } finally {
       _isInitializingCamera = false;
     }
@@ -194,20 +204,33 @@ class ReadingScannerController extends GetxController with GetTickerProviderStat
   /// inference inside the persistent background worker isolate.
   Future<MeterOcrScanResult?> captureAndInferOnWorker() async {
     final controller = cameraController;
-    if (controller == null || !controller.value.isInitialized || isCapturing.value) {
+    if (isClosed ||
+        controller == null ||
+        !controller.value.isInitialized ||
+        isCapturing.value) {
       return null;
     }
 
     isCapturing.value = true;
+    XFile? xFile;
     try {
-      final xFile = await controller.takePicture();
+      xFile = await controller.takePicture();
+      if (isClosed) return null;
       final bytes = await xFile.readAsBytes();
+      if (isClosed) return null;
       return await _worker.inferJpegBytes(bytes, cropRoi: true);
     } catch (error) {
-      scannerError.value = error.toString();
+      if (!isClosed) {
+        scannerError.value = error.toString();
+      }
       debugPrint('[YOLO] Capture error: $error');
       return null;
     } finally {
+      if (xFile != null && xFile.path.isNotEmpty) {
+        unawaited(
+          File(xFile.path).delete().catchError((_) => File(xFile!.path)),
+        );
+      }
       if (!isClosed) isCapturing.value = false;
     }
   }
@@ -257,7 +280,21 @@ class ReadingScannerController extends GetxController with GetTickerProviderStat
   void onClose() {
     stopAutoScan();
     _worker.dispose();
-    unawaited(cameraController?.dispose());
+    final cam = cameraController;
+    cameraController = null;
+    isCameraInitialized.value = false;
+    if (cam != null) {
+      if (isTorchOn.value && cam.value.isInitialized) {
+        isTorchOn.value = false;
+        unawaited(
+          cam.setFlashMode(FlashMode.off).catchError((_) {}).whenComplete(() {
+            unawaited(cam.dispose());
+          }),
+        );
+      } else {
+        unawaited(cam.dispose());
+      }
+    }
     scanController.dispose();
     pulseController.dispose();
     super.onClose();

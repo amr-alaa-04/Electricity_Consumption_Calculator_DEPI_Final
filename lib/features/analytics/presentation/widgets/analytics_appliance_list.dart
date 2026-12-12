@@ -20,20 +20,46 @@ class AnalyticsApplianceList extends StatelessWidget {
   final List<ApplianceConsumption> appliances;
 
   @override
-  Widget build(BuildContext context) => ListView.separated(
-    shrinkWrap: true,
-    physics: const NeverScrollableScrollPhysics(),
-    itemCount: appliances.length,
-    separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.small + AppSpacing.micro),
-    itemBuilder: (context, index) => _ApplianceRow(l10n: l10n, appliance: appliances[index]),
-  );
+  Widget build(BuildContext context) {
+    final seenTypes = <AnalyticsApplianceType, int>{};
+    final rowKeys = <ValueKey<String>>[
+      for (var i = 0; i < appliances.length; i++)
+        () {
+          final type = appliances[i].type;
+          final count = seenTypes[type] ?? 0;
+          seenTypes[type] = count + 1;
+          return ValueKey(
+            count == 0
+                ? 'analytics-appliance-row-${type.name}'
+                : 'analytics-appliance-row-${type.name}-$i',
+          );
+        }(),
+    ];
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: appliances.length,
+      separatorBuilder: (_, _) =>
+          const SizedBox(height: AppSpacing.small + AppSpacing.micro),
+      itemBuilder: (context, index) => _ApplianceRow(
+        l10n: l10n,
+        appliance: appliances[index],
+        rowKey: rowKeys[index],
+      ),
+    );
+  }
 }
 
 class _ApplianceRow extends StatelessWidget {
-  const _ApplianceRow({required this.l10n, required this.appliance});
+  const _ApplianceRow({
+    required this.l10n,
+    required this.appliance,
+    required this.rowKey,
+  });
 
   final AppLocalizations l10n;
   final ApplianceConsumption appliance;
+  final Key rowKey;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -138,7 +164,7 @@ class _ApplianceRow extends StatelessWidget {
       );
 
       return AppSurfaceCard(
-        key: ValueKey('analytics-appliance-row-${appliance.type.name}'),
+        key: rowKey,
         padding: const EdgeInsets.all(AppSpacing.small + AppSpacing.micro),
         borderRadius: const BorderRadius.all(AppShapeTokens.medium),
         child: compact

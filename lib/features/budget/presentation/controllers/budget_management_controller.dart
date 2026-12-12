@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:dartx/dartx.dart';
 import 'package:get/get.dart';
 
+import '../../../../core/database/active_meter_controller.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/entities/budget_config_entity.dart';
 import '../../../../core/database/entities/or_allocation_entity.dart';
+import '../../../../core/logging/app_logger.dart';
 import '../../../appliances/domain/entities/appliance.dart';
 import '../../../appliances/domain/entities/appliance_category.dart';
 import '../../../appliances/presentation/controllers/appliances_controller.dart';
@@ -35,24 +37,22 @@ enum BudgetOptimizationMode {
 /// Binding that lazily registers [BudgetManagementController].
 class BudgetManagementBinding extends Bindings {
   BudgetManagementBinding({
-    BudgetRepository? repository,
-    EgyptianTariffSolver? tariffSolver,
-    ExactEnergyOptimizerService? optimizerService,
-  }) : _repository = repository,
-       _tariffSolver = tariffSolver,
-       _optimizerService = optimizerService;
+    this.repository,
+    this.tariffSolver,
+    this.optimizerService,
+  });
 
-  final BudgetRepository? _repository;
-  final EgyptianTariffSolver? _tariffSolver;
-  final ExactEnergyOptimizerService? _optimizerService;
+  final BudgetRepository? repository;
+  final EgyptianTariffSolver? tariffSolver;
+  final ExactEnergyOptimizerService? optimizerService;
 
   @override
   void dependencies() {
     Get.lazyPut<BudgetManagementController>(
       () => BudgetManagementController(
-        repository: _repository,
-        tariffSolver: _tariffSolver,
-        optimizerService: _optimizerService,
+        repository: repository,
+        tariffSolver: tariffSolver,
+        optimizerService: optimizerService,
       ),
     );
   }
@@ -108,18 +108,25 @@ class BudgetManagementController extends GetxController {
 
   AppliancesController? _appliancesController;
   Worker? _appliancesWorker;
+  Worker? _meterWorker;
+  int _optimizationGeneration = 0;
 
   BudgetStatus get effectiveStatus =>
-      selectedStatus.value ?? monthlyBudget.value!.initialStatus;
+      selectedStatus.value ??
+      monthlyBudget.value?.initialStatus ??
+      BudgetStatus.normal;
 
   BudgetStatusScenario get selectedScenario {
+    final loaded = monthlyBudget.value;
     if ((hasLiveCycleReadings.value || Get.isRegistered<AppDatabase>()) &&
-        monthlyBudget.value != null) {
+        loaded != null) {
       final cap = effectiveCap;
       final spent = currentCycleSpendEgp.value;
-      final pct = cap > 0 ? ((spent / cap) * 100).round() : 0;
+      final pct = cap > 0
+          ? ((spent / cap) * 100).round().clamp(0, 9999)
+          : (spent > 0 ? 100 : 0);
       final remaining = cap - spent;
-      final status = cap > 0 && spent > cap
+      final status = (cap > 0 && spent > cap) || (cap <= 0 && spent > 0)
           ? BudgetStatus.critical
           : (cap > 0 && pct >= 80 ? BudgetStatus.warning : BudgetStatus.normal);
       return BudgetStatusScenario(
@@ -134,10 +141,22 @@ class BudgetManagementController extends GetxController {
         ),
       );
     }
-    return monthlyBudget.value!.scenarios.firstOrNullWhere(
+    if (loaded == null) {
+      return const BudgetStatusScenario(
+        status: BudgetStatus.normal,
+        metrics: BudgetSpendingMetrics(
+          budgetCapEgp: 0,
+          warningThresholdEgp: 0,
+          spentEgp: 0,
+          percentageConsumed: 0,
+          remainingBudgetEgp: 0,
+        ),
+      );
+    }
+    return loaded.scenarios.firstOrNullWhere(
           (scenario) => scenario.status == effectiveStatus,
         ) ??
-        monthlyBudget.value!.scenarios.first;
+        loaded.scenarios.first;
   }
 
   BudgetEndOfCycleProjection get liveProjection {
@@ -172,11 +191,18 @@ class BudgetManagementController extends GetxController {
         estimatedSurplusEgp: diff.abs(),
       );
     }
-    return monthlyBudget.value!.endOfCycleProjection;
+    return monthlyBudget.value?.endOfCycleProjection ??
+        const BudgetEndOfCycleProjection(
+          estimatedCostEgp: 0,
+          isWithinBudget: true,
+          estimatedSurplusEgp: 0,
+        );
   }
 
   double get effectiveCap =>
-      selectedBudgetCapEgp.value ?? monthlyBudget.value!.initialBudgetCapEgp;
+      selectedBudgetCapEgp.value ??
+      monthlyBudget.value?.initialBudgetCapEgp ??
+      0.0;
 
   /// Effective monthly budget passed into the tariff & OR solver after applying [optimizationMode].
   double get targetOptimizationBudgetEgp =>
@@ -186,15 +212,28 @@ class BudgetManagementController extends GetxController {
       effectiveCap - selectedScenario.metrics.spentEgp;
 
   int get effectiveCycleDay =>
-      selectedBillingCycleStartDay.value ??
-      monthlyBudget.value!.settings.billingCycleStartDay;
+      (selectedBillingCycleStartDay.value ??
+              monthlyBudget.value?.settings.billingCycleStartDay ??
+              1)
+          .clamp(1, 28);
 
   Map<BudgetAlertThreshold, bool> get effectiveAlerts =>
-      enabledAlerts.value ?? monthlyBudget.value!.settings.enabledAlerts;
+      enabledAlerts.value ??
+      monthlyBudget.value?.settings.enabledAlerts ??
+      const {
+        BudgetAlertThreshold.preventive80: true,
+        BudgetAlertThreshold.breach100: true,
+      };
 
   @override
   void onInit() {
     super.onInit();
+    if (Get.isRegistered<ActiveMeterController>()) {
+      _meterWorker = ever(
+        Get.find<ActiveMeterController>().activeMeter,
+        (_) => unawaited(loadBudget()),
+      );
+    }
     loadBudget();
   }
 
@@ -263,31 +302,50 @@ class BudgetManagementController extends GetxController {
         ? DateTime(now.year, now.month, cycleDay)
         : DateTime(now.year, now.month - 1, cycleDay);
     final cycleStartMs = cycleStart.millisecondsSinceEpoch;
-    final cycleReadings =
-        readings.where((r) => r.readingDate >= cycleStartMs).toList(growable: false);
-    final totalKwh = cycleReadings.sumBy((r) => r.consumptionDifference);
-    final nonBaselineDays = cycleReadings
-        .where((r) => !r.isBaseline)
-        .sumBy((r) => r.daysElapsed > 0 ? r.daysElapsed : 1);
+    final cycleReadings = readings
+        .where((r) => !r.isBaseline && r.readingDate >= cycleStartMs)
+        .toList(growable: false);
+    final totalKwh = cycleReadings.sumBy(
+      (r) => r.consumptionDifference > 0 ? r.consumptionDifference : 0.0,
+    );
     final elapsedSinceCycleStart =
-        now.difference(cycleStart).inDays.clamp(1, 31);
-    final effectiveDays = nonBaselineDays > 0 ? nonBaselineDays : elapsedSinceCycleStart;
+        (now.difference(cycleStart).inDays + 1).clamp(1, 31);
     currentCycleKwh.value = totalKwh;
     currentCycleSpendEgp.value = _tariffSolver.kwhToCost(totalKwh);
-    dailyBurnRateKwh.value = totalKwh / effectiveDays;
+    dailyBurnRateKwh.value = totalKwh / elapsedSinceCycleStart;
   }
+
+  ({
+    double? cap,
+    int? day,
+    Map<BudgetAlertThreshold, bool>? alerts,
+    bool smart,
+    BudgetOptimizationMode mode,
+  }) _captureSnapshot() => (
+    cap: selectedBudgetCapEgp.value,
+    day: selectedBillingCycleStartDay.value,
+    alerts: enabledAlerts.value == null
+        ? null
+        : Map<BudgetAlertThreshold, bool>.of(enabledAlerts.value!),
+    smart: isAutoSmartMode.value,
+    mode: optimizationMode.value,
+  );
 
   Future<bool> saveBudgetSettings() => _persistBudgetConfig();
 
-  Future<bool> _persistBudgetConfig() async {
+  Future<bool> _persistBudgetConfig({
+    ({
+      double? cap,
+      int? day,
+      Map<BudgetAlertThreshold, bool>? alerts,
+      bool smart,
+      BudgetOptimizationMode mode,
+    })? rollbackSnapshot,
+  }) async {
     if (!Get.isRegistered<AppDatabase>() || monthlyBudget.value == null) {
       return true;
     }
-    final prevCap = selectedBudgetCapEgp.value;
-    final prevDay = selectedBillingCycleStartDay.value;
-    final prevAlerts = enabledAlerts.value;
-    final prevSmart = isAutoSmartMode.value;
-    final prevMode = optimizationMode.value;
+    final prev = rollbackSnapshot ?? _captureSnapshot();
 
     try {
       final db = Get.find<AppDatabase>();
@@ -302,17 +360,19 @@ class BudgetManagementController extends GetxController {
         preventiveAlert80: alerts[BudgetAlertThreshold.preventive80] ?? true,
         breachAlert100: alerts[BudgetAlertThreshold.breach100] ?? true,
       );
-      _activeBudgetConfigId = await db.budgetDao.upsertBudgetConfig(config);
+      _activeBudgetConfigId = await db.safeSaveBudgetConfig(config);
       return true;
     } catch (error) {
-      selectedBudgetCapEgp.value = prevCap;
-      selectedBillingCycleStartDay.value = prevDay;
-      enabledAlerts.value = prevAlerts;
-      isAutoSmartMode.value = prevSmart;
-      optimizationMode.value = prevMode;
-      _recalculateMaxAllowedKwh();
-      _triggerAutoOptimize();
-      optimizationError.value = error.toString();
+      if (!isClosed) {
+        selectedBudgetCapEgp.value = prev.cap;
+        selectedBillingCycleStartDay.value = prev.day;
+        enabledAlerts.value = prev.alerts;
+        isAutoSmartMode.value = prev.smart;
+        optimizationMode.value = prev.mode;
+        _recalculateMaxAllowedKwh();
+        _triggerAutoOptimize();
+        optimizationError.value = error.toString();
+      }
       return false;
     }
   }
@@ -322,44 +382,52 @@ class BudgetManagementController extends GetxController {
   }
 
   void updateCap(double value) {
-    selectedBudgetCapEgp.value = value;
+    final prev = _captureSnapshot();
+    selectedBudgetCapEgp.value = value.isFinite && value >= 0 ? value : 0.0;
     _recalculateMaxAllowedKwh();
     _triggerAutoOptimize();
-    unawaited(_persistBudgetConfig());
+    unawaited(_persistBudgetConfig(rollbackSnapshot: prev));
   }
 
   void updateBillingCycleStartDay(int day) {
-    selectedBillingCycleStartDay.value = day;
-    unawaited(_persistBudgetConfig());
+    final prev = _captureSnapshot();
+    selectedBillingCycleStartDay.value = day.clamp(1, 28);
+    unawaited(_persistBudgetConfig(rollbackSnapshot: prev));
     if (Get.isRegistered<AppDatabase>()) {
       unawaited(
         _loadCycleConsumption(Get.find<AppDatabase>()).then((_) {
-          _triggerAutoOptimize();
+          if (!isClosed) _triggerAutoOptimize();
         }),
       );
     }
   }
 
   void updateAlert(BudgetAlertThreshold threshold, bool enabled) {
+    final prev = _captureSnapshot();
     enabledAlerts.value = {
       ...effectiveAlerts,
       threshold: enabled,
     };
-    unawaited(_persistBudgetConfig());
+    unawaited(_persistBudgetConfig(rollbackSnapshot: prev));
   }
 
   void toggleSmartMode(bool enabled) {
+    final prev = _captureSnapshot();
     isAutoSmartMode.value = enabled;
     _triggerAutoOptimize();
-    unawaited(_persistBudgetConfig());
+    unawaited(_persistBudgetConfig(rollbackSnapshot: prev));
   }
 
   void selectOptimizationMode(BudgetOptimizationMode mode) {
+    final prev = _captureSnapshot();
     optimizationMode.value = mode;
     _recalculateMaxAllowedKwh();
     _triggerAutoOptimize();
-    unawaited(_persistBudgetConfig());
+    unawaited(_persistBudgetConfig(rollbackSnapshot: prev));
   }
+
+  bool isBoundToAppliances(AppliancesController appliancesController) =>
+      identical(_appliancesController, appliancesController);
 
   /// Attaches [AppliancesController] and re-runs OR optimization whenever appliances change.
   void bindAppliances(AppliancesController appliancesController) {
@@ -378,9 +446,30 @@ class BudgetManagementController extends GetxController {
     final appliances =
         _appliancesController?.dashboardData.value?.appliances ?? const [];
     final mapped = mapAppliances(appliances);
+    final hasFridge = appliances.any((a) {
+      final lower = a.name.toLowerCase();
+      return a.category == ApplianceCategory.refrigeration ||
+          lower.contains('refrigerator') ||
+          lower.contains('fridge') ||
+          lower.contains('freezer') ||
+          lower.contains('ثلاجة') ||
+          lower.contains('فريزر');
+    });
+    final hasRouter = appliances.any((a) {
+      final lower = a.name.toLowerCase();
+      return lower.contains('router') ||
+          lower.contains('modem') ||
+          lower.contains('راوتر') ||
+          lower.contains('مودم');
+    });
+    final baseline = HouseholdBaselineModel(
+      fridgesCount: hasFridge ? 0 : 1,
+      routersCount: hasRouter ? 0 : 1,
+    );
     unawaited(
       runBudgetOptimization(
         currentMeterKwh: currentCycleKwh.value,
+        baseline: baseline,
         appliances: mapped,
       ),
     );
@@ -408,11 +497,11 @@ class BudgetManagementController extends GetxController {
           lower.contains('refrigerator') ||
           lower.contains('freezer') ||
           lower.contains('router') ||
-          lower.contains('wi-fi') ||
-          lower.contains('wifi') ||
+          lower.contains('modem') ||
           lower.contains('ثلاجة') ||
           lower.contains('فريزر') ||
-          lower.contains('راوتر');
+          lower.contains('راوتر') ||
+          lower.contains('مودم');
       final maxHoursPerMonth = isEssential24x7
           ? (24 * days).clamp(1, 744)
           : ((a.operatingHoursPerDay ?? 4.0) * days).round().clamp(1, 744);
@@ -434,6 +523,7 @@ class BudgetManagementController extends GetxController {
   @override
   void onClose() {
     _appliancesWorker?.dispose();
+    _meterWorker?.dispose();
     super.onClose();
   }
 
@@ -453,6 +543,7 @@ class BudgetManagementController extends GetxController {
     HouseholdBaselineModel baseline = const HouseholdBaselineModel(),
     List<OptimizerAppliance> appliances = const [],
   }) async {
+    final gen = ++_optimizationGeneration;
     isOptimizing.value = true;
     optimizationError.value = null;
     try {
@@ -463,42 +554,68 @@ class BudgetManagementController extends GetxController {
         appliances: appliances,
         isAutoSmartMode: isAutoSmartMode.value,
       );
+      if (isClosed || gen != _optimizationGeneration) return null;
       optimizationResult.value = result;
-      unawaited(_persistAllocations(result));
+      unawaited(_persistAllocations(result, gen));
       return result;
     } catch (error) {
-      optimizationError.value = error.toString();
+      if (!isClosed && gen == _optimizationGeneration) {
+        optimizationError.value = error.toString();
+      }
       return null;
     } finally {
-      isOptimizing.value = false;
+      if (!isClosed && gen == _optimizationGeneration) {
+        isOptimizing.value = false;
+      }
     }
   }
 
-  Future<void> _persistAllocations(BudgetOptimizationResult result) async {
+  Future<void> _persistAllocations(
+    BudgetOptimizationResult result,
+    int gen,
+  ) async {
     final configId = _activeBudgetConfigId;
     if (!Get.isRegistered<AppDatabase>() || configId == null) return;
-    final db = Get.find<AppDatabase>();
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-    final rows = <OrAllocationEntity>[];
-    for (final alloc in result.allocations) {
-      final applianceId = int.tryParse(alloc.appliance.id);
-      if (applianceId == null) continue;
-      rows.add(
-        OrAllocationEntity(
-          meterId: _activeMeterId,
-          budgetConfigId: configId,
-          applianceId: applianceId,
-          allocatedUnits: alloc.allocatedUnits,
-          allocatedKwh: alloc.allocatedKwh,
-          estimatedCostEgp: _tariffSolver.kwhToCost(alloc.allocatedKwh),
-          computedAt: nowMs,
-        ),
+    try {
+      final db = Get.find<AppDatabase>();
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final totalAppKwh = result.totalAllocatedAppliancesKwh;
+      final totalProjectedKwh = result.totalProjectedKwh;
+      final totalVarCost = result.variableBillEgp;
+      final effectiveAvgRate =
+          totalProjectedKwh > 0 ? (totalVarCost / totalProjectedKwh) : 0.0;
+
+      final rows = <OrAllocationEntity>[];
+      for (final alloc in result.allocations) {
+        final applianceId = int.tryParse(alloc.appliance.id);
+        if (applianceId == null) continue;
+        final proportionalCost = totalAppKwh > 0
+            ? alloc.allocatedKwh * effectiveAvgRate
+            : 0.0;
+        rows.add(
+          OrAllocationEntity(
+            meterId: _activeMeterId,
+            budgetConfigId: configId,
+            applianceId: applianceId,
+            allocatedUnits: alloc.allocatedUnits,
+            allocatedKwh: alloc.allocatedKwh,
+            estimatedCostEgp: proportionalCost,
+            computedAt: nowMs,
+          ),
+        );
+      }
+      if (isClosed || gen != _optimizationGeneration) return;
+      await db.replaceAllocationsAtomically(
+        meterId: _activeMeterId,
+        configId: configId,
+        rows: rows,
       );
-    }
-    await db.budgetDao.clearAllocationsByMeter(_activeMeterId);
-    await db.budgetDao.clearAllocations(configId);
-    if (rows.isNotEmpty) {
-      await db.budgetDao.insertAllocations(rows);
+    } catch (error, stackTrace) {
+      appLogger.error(
+        'Failed to persist OR appliance allocations',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
   }
 }

@@ -16,6 +16,7 @@ class ApplianceCard extends StatelessWidget {
     required this.l10n,
     required this.appliance,
     required this.onEditPressed,
+    this.onDeletePressed,
     this.suggestedDailyHours,
     super.key,
   });
@@ -23,6 +24,7 @@ class ApplianceCard extends StatelessWidget {
   final AppLocalizations l10n;
   final Appliance appliance;
   final VoidCallback onEditPressed;
+  final VoidCallback? onDeletePressed;
   final double? suggestedDailyHours;
 
   @override
@@ -46,7 +48,7 @@ class ApplianceCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppIconTile(
-                icon: _iconFor(appliance.id),
+                icon: _iconFor(appliance),
                 size: 44,
                 iconSize: 24,
                 backgroundColor: warning
@@ -60,7 +62,11 @@ class ApplianceCard extends StatelessWidget {
                 child: _ApplianceDetails(l10n: l10n, appliance: appliance),
               ),
               const SizedBox(width: AppSpacing.micro),
-              _ApplianceActions(l10n: l10n, onEditPressed: onEditPressed),
+              _ApplianceActions(
+                l10n: l10n,
+                onEditPressed: onEditPressed,
+                onDeletePressed: onDeletePressed,
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.medium),
@@ -106,11 +112,11 @@ class ApplianceCard extends StatelessWidget {
                   lower.contains('refrigerator') ||
                   lower.contains('freezer') ||
                   lower.contains('router') ||
-                  lower.contains('wi-fi') ||
-                  lower.contains('wifi') ||
+                  lower.contains('modem') ||
                   lower.contains('ثلاجة') ||
                   lower.contains('فريزر') ||
-                  lower.contains('راوتر');
+                  lower.contains('راوتر') ||
+                  lower.contains('مودم');
               return Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.small,
@@ -154,13 +160,22 @@ class ApplianceCard extends StatelessWidget {
     );
   }
 
-  IconData _iconFor(String id) => switch (id) {
+  IconData _iconFor(Appliance appliance) => switch (appliance.id) {
     'appliance-living-room-ac' => Icons.ac_unit,
     'appliance-refrigerator' => Icons.kitchen_outlined,
     'appliance-water-heater' => Icons.water_drop_outlined,
     'appliance-washing-machine' => Icons.local_laundry_service_outlined,
     'appliance-lighting-smart-tvs' => Icons.tv_outlined,
-    _ => Icons.electrical_services_outlined,
+    _ => switch (appliance.category) {
+      ApplianceCategory.cooling => Icons.ac_unit,
+      ApplianceCategory.refrigeration => Icons.kitchen_outlined,
+      ApplianceCategory.heating => Icons.water_drop_outlined,
+      ApplianceCategory.lighting => Icons.lightbulb_outline,
+      ApplianceCategory.entertainment => Icons.tv_outlined,
+      ApplianceCategory.cooking => Icons.microwave_outlined,
+      ApplianceCategory.waterPumps => Icons.water_outlined,
+      ApplianceCategory.other => Icons.electrical_services_outlined,
+    },
   };
 }
 
@@ -175,7 +190,11 @@ class _ApplianceDetails extends StatelessWidget {
     final name = _localizedName(l10n, appliance);
     final specification = _localizedSpecification(l10n, appliance);
     final usage = _localizedUsage(l10n, appliance);
-    final warning = appliance.warningMessage == null ? null : l10n.appliancesWaterHeaterWarning;
+    final warning = appliance.warningMessage == null
+        ? null
+        : (appliance.id == 'appliance-water-heater'
+              ? l10n.appliancesWaterHeaterWarning
+              : appliance.warningMessage);
     final palette = AppColorPalette.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final warningForeground = isDark ? palette.warning : palette.error;
@@ -260,7 +279,7 @@ class _ApplianceDetails extends StatelessWidget {
         ),
         if (warning != null) ...[
           const SizedBox(height: AppSpacing.micro),
-          _WarningBadge(l10n: l10n),
+          _WarningBadge(message: warning),
         ],
       ],
     );
@@ -309,9 +328,9 @@ class _EfficiencyBadge extends StatelessWidget {
 }
 
 class _WarningBadge extends StatelessWidget {
-  const _WarningBadge({required this.l10n});
+  const _WarningBadge({required this.message});
 
-  final AppLocalizations l10n;
+  final String message;
 
   @override
   Widget build(BuildContext context) => Align(
@@ -341,7 +360,7 @@ class _WarningBadge extends StatelessWidget {
             const SizedBox(width: AppSpacing.micro),
             Flexible(
               child: Text(
-                l10n.appliancesWaterHeaterWarning,
+                message,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.textTheme.labelSmall?.copyWith(
@@ -360,10 +379,15 @@ class _WarningBadge extends StatelessWidget {
 }
 
 class _ApplianceActions extends StatelessWidget {
-  const _ApplianceActions({required this.l10n, required this.onEditPressed});
+  const _ApplianceActions({
+    required this.l10n,
+    required this.onEditPressed,
+    this.onDeletePressed,
+  });
 
   final AppLocalizations l10n;
   final VoidCallback onEditPressed;
+  final VoidCallback? onDeletePressed;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -404,7 +428,7 @@ class _ApplianceActions extends StatelessWidget {
             tooltip: l10n.appliancesDeleteTooltip,
             foregroundColor: AppColorPalette.of(context).outline,
             iconSize: 20,
-            onPressed: () {},
+            onPressed: onDeletePressed,
           ),
         ],
       ),

@@ -77,6 +77,11 @@ void main() {
   ) async {
     await _openVoiceInput(tester, const Locale('en', 'US'));
     await _startRecognition(tester);
+    await _sendFinalResult('meter reading 14892');
+    await tester.pump();
+    expect(await _currentReading(tester), '14892');
+
+    await _startRecognition(tester);
     await _sendPartialResult('meter reading 999');
     await tester.pump();
 
@@ -88,6 +93,11 @@ void main() {
     tester,
   ) async {
     await _openVoiceInput(tester, const Locale('en', 'US'));
+    await _startRecognition(tester);
+    await _sendFinalResult('meter reading 14892');
+    await tester.pump();
+    expect(await _currentReading(tester), '14892');
+
     await _startRecognition(tester);
     await _sendFinalResult('read 123 and 456');
     await tester.pump();

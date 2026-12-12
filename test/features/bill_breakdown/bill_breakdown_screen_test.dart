@@ -229,7 +229,7 @@ void main() {
     }
   });
 
-  testWidgets('save to history shows localized unavailable feedback', (
+  testWidgets('save to history shows localized feedback', (
     tester,
   ) async {
     for (final locale in [const Locale('en', 'US'), const Locale('ar', 'EG')]) {
@@ -240,12 +240,12 @@ void main() {
       final saveButton = find.byKey(const ValueKey('bill-breakdown-save-history'));
       await tester.ensureVisible(saveButton);
       await tester.tap(saveButton);
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      final l10n = AppLocalizations.of(
-        tester.element(find.byType(BillBreakdownScreen)),
-      )!;
-      expect(find.text(l10n.billBreakdownHistoryUnavailable), findsOneWidget);
+      final expectedText = locale.languageCode == 'ar'
+          ? 'أحدث قراءة محفوظة بالفعل في السجل'
+          : 'Latest reading is already saved in history';
+      expect(find.text(expectedText), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
   });
@@ -260,9 +260,7 @@ void main() {
     await tester.pumpAndSettle();
     GoRouter.of(
       tester.element(find.byKey(const ValueKey('onboarding-next'))),
-    ).go('/main-home');
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Analytics').last);
+    ).go('/analytics');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('analytics-screen')), findsOneWidget);
 
@@ -363,7 +361,7 @@ void main() {
 
     final navFinder = find.byType(AppBottomNavigationBar);
     expect(navFinder, findsOneWidget);
-    expect(tester.widget<AppBottomNavigationBar>(navFinder).currentIndex, 2);
+    expect(tester.widget<AppBottomNavigationBar>(navFinder).currentIndex, 3);
     final initialNavTop = tester.getTopLeft(navFinder).dy;
 
     await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -300));

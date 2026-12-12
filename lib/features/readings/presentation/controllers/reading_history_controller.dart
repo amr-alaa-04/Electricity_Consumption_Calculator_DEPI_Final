@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:dartx/dartx.dart';
 import 'package:get/get.dart';
 
+import '../../../../core/database/active_meter_controller.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../analytics/presentation/controllers/analytics_controller.dart';
+import '../../../bill_breakdown/presentation/controllers/bill_breakdown_controller.dart';
 import '../../../budget/presentation/controllers/budget_management_controller.dart';
 import '../../data/datasources/reading_history_demo_data_source.dart';
 import '../../data/repositories/demo_reading_history_repository.dart';
@@ -13,24 +15,24 @@ import '../../domain/entities/reading_history_overview.dart';
 import '../../domain/entities/reading_record.dart';
 import '../../domain/repositories/reading_history_repository.dart';
 import '../widgets/reading_history_filters.dart';
+import 'readings_controller.dart';
 
 /// Binding that lazily registers [ReadingHistoryController].
 class ReadingHistoryBinding extends Bindings {
   ReadingHistoryBinding({
-    ReadingHistoryDemoDataSource? dataSource,
-    ReadingHistoryRepository? repository,
-  }) : _dataSource = dataSource,
-       _repository = repository;
+    this.dataSource,
+    this.repository,
+  });
 
-  final ReadingHistoryDemoDataSource? _dataSource;
-  final ReadingHistoryRepository? _repository;
+  final ReadingHistoryDemoDataSource? dataSource;
+  final ReadingHistoryRepository? repository;
 
   @override
   void dependencies() {
     Get.lazyPut<ReadingHistoryController>(
       () => ReadingHistoryController(
-        dataSource: _dataSource,
-        repository: _repository,
+        dataSource: dataSource,
+        repository: repository,
       ),
     );
   }
@@ -41,7 +43,9 @@ class ReadingHistoryController extends GetxController {
   ReadingHistoryController({
     ReadingHistoryDemoDataSource? dataSource,
     ReadingHistoryRepository? repository,
-  }) : _repository =
+  }) : _demoDataSource = dataSource ?? const ReadingHistoryDemoDataSource(),
+       _usesFloorDatabase = repository == null && Get.isRegistered<AppDatabase>(),
+       _repository =
            repository ??
            (Get.isRegistered<AppDatabase>()
                ? FloorReadingHistoryRepository(Get.find<AppDatabase>())
@@ -49,8 +53,17 @@ class ReadingHistoryController extends GetxController {
                    dataSource: dataSource ?? const ReadingHistoryDemoDataSource(),
                  ));
 
+  final ReadingHistoryDemoDataSource _demoDataSource;
+  final bool _usesFloorDatabase;
   final ReadingHistoryRepository _repository;
   StreamSubscription<List<ReadingRecord>>? _recordsSubscription;
+  Worker? _meterWorker;
+
+  bool get supportsMeterSwitching => _usesFloorDatabase;
+  String? get activeMeterName => _usesFloorDatabase &&
+          Get.isRegistered<ActiveMeterController>()
+      ? Get.find<ActiveMeterController>().activeMeter.value?.label
+      : null;
 
   final isLoading = true.obs;
   final hasError = false.obs;
@@ -60,11 +73,22 @@ class ReadingHistoryController extends GetxController {
   final expandedRecordIds = <String>{}.obs;
 
   ReadingHistoryOverview get overview {
+    if (!_usesFloorDatabase) {
+      return _demoDataSource.overview;
+    }
     final now = DateTime.now();
     final nextMonth = DateTime(now.year, now.month + 1, 1);
     final daysRemaining = nextMonth.difference(now).inDays.clamp(0, 31);
+    final activeMeter = Get.isRegistered<ActiveMeterController>()
+        ? Get.find<ActiveMeterController>().activeMeter.value?.meterNumber
+        : null;
+    final resolvedMeterNumber = (activeMeter != null && activeMeter.isNotEmpty)
+        ? activeMeter
+        : (allRecords.isNotEmpty && allRecords.first.meterId.isNotEmpty
+              ? allRecords.first.meterId
+              : '--');
     return ReadingHistoryOverview(
-      activeMeterNumber: '',
+      activeMeterNumber: resolvedMeterNumber,
       totalReadingCount: allRecords.length,
       isAutomaticallyUpdated: true,
       recommendedReadingDate: nextMonth,
@@ -105,21 +129,30 @@ class ReadingHistoryController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    if (_usesFloorDatabase && Get.isRegistered<ActiveMeterController>()) {
+      _meterWorker = ever(
+        Get.find<ActiveMeterController>().activeMeter,
+        (_) => unawaited(refreshForActiveMeter()),
+      );
+    }
     _subscribeOrLoad();
   }
 
   Future<void> refreshForActiveMeter() async {
     await _recordsSubscription?.cancel();
     _recordsSubscription = null;
+    if (isClosed) return;
     _subscribeOrLoad();
   }
 
   void _subscribeOrLoad() {
+    if (isClosed) return;
     final repo = _repository;
     if (repo is FloorReadingHistoryRepository) {
       isLoading.value = true;
       _recordsSubscription = repo.watchReadingRecords().listen(
         (records) {
+          if (isClosed) return;
           allRecords.assignAll(
             records.sortedByDescending((record) => record.readingDate),
           );
@@ -127,6 +160,7 @@ class ReadingHistoryController extends GetxController {
           isLoading.value = false;
         },
         onError: (_) {
+          if (isClosed) return;
           hasError.value = true;
           isLoading.value = false;
         },
@@ -138,6 +172,7 @@ class ReadingHistoryController extends GetxController {
 
   @override
   void onClose() {
+    _meterWorker?.dispose();
     _recordsSubscription?.cancel();
     super.onClose();
   }
@@ -156,8 +191,16 @@ class ReadingHistoryController extends GetxController {
       if (Get.isRegistered<BudgetManagementController>()) {
         unawaited(Get.find<BudgetManagementController>().loadBudget());
       }
+      if (Get.isRegistered<BillBreakdownController>()) {
+        unawaited(Get.find<BillBreakdownController>().loadLiveBill());
+      }
+      if (Get.isRegistered<ReadingsController>()) {
+        unawaited(Get.find<ReadingsController>().refreshActiveMeter());
+      }
     } catch (_) {
-      allRecords.assignAll(previous);
+      if (!isClosed) {
+        allRecords.assignAll(previous);
+      }
     }
   }
 

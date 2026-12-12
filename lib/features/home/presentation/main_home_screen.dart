@@ -33,9 +33,6 @@ class MainHomeScreen extends StatelessWidget {
     final meterCtrl = Get.find<ActiveMeterController>();
     final l10n = AppLocalizations.of(context)!;
     final palette = AppColorPalette.of(context);
-    debugPrint(
-      '[THEME_DIAG] MainHomeScreen brightness=${Theme.of(context).brightness.name} paletteBackground=${palette.background} scaffoldBackground=${palette.background}',
-    );
 
     return Scaffold(
       key: const ValueKey('main-home-screen'),

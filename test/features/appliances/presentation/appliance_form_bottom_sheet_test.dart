@@ -1,25 +1,30 @@
 import 'package:electricity_consumption_calculator/core/widgets/inputs/app_dropdown_field.dart';
 import 'package:electricity_consumption_calculator/core/widgets/inputs/app_number_field.dart';
 import 'package:electricity_consumption_calculator/core/widgets/inputs/app_text_field.dart';
-import 'package:electricity_consumption_calculator/features/appliances/appliances_providers.dart';
 import 'package:electricity_consumption_calculator/features/appliances/data/datasources/appliance_demo_data_source.dart';
 import 'package:electricity_consumption_calculator/features/appliances/domain/entities/appliance.dart';
 import 'package:electricity_consumption_calculator/features/appliances/domain/entities/appliance_category.dart';
 import 'package:electricity_consumption_calculator/features/appliances/domain/entities/appliance_dashboard_data.dart';
 import 'package:electricity_consumption_calculator/features/appliances/domain/entities/appliance_form_draft.dart';
+import 'package:electricity_consumption_calculator/features/appliances/domain/repositories/appliance_repository.dart';
 import 'package:electricity_consumption_calculator/features/appliances/presentation/appliances_management_screen.dart';
+import 'package:electricity_consumption_calculator/features/appliances/presentation/controllers/appliances_controller.dart';
 import 'package:electricity_consumption_calculator/features/appliances/presentation/widgets/appliance_form_bottom_sheet.dart';
 import 'package:electricity_consumption_calculator/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 
 void main() {
   late ApplianceDashboardData dashboardData;
 
   setUp(() async {
+    Get.reset();
     dashboardData = await const ApplianceDemoDataSource().getDashboardData();
   });
+
+  tearDown(Get.reset);
 
   testWidgets('header Add opens an empty form', (tester) async {
     await tester.pumpWidget(_screenApp(dashboardData));
@@ -42,11 +47,21 @@ void main() {
   });
 
   testWidgets('bottom Add opens the same empty form', (tester) async {
+    _useTallViewport(tester);
     await tester.pumpWidget(_screenApp(dashboardData));
     await tester.pumpAndSettle();
 
     final addButton = find.byKey(const ValueKey('appliances-add-cta'));
-    await tester.ensureVisible(addButton);
+    await tester.scrollUntilVisible(
+      addButton,
+      300,
+      scrollable: find.descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+    await tester.pumpAndSettle();
     await tester.tap(addButton);
     await tester.pumpAndSettle();
 
@@ -57,6 +72,7 @@ void main() {
   testWidgets('Edit opens a prefilled form and preserves the appliance ID', (
     tester,
   ) async {
+    _useTallViewport(tester);
     final appliance = dashboardData.appliances.first;
     await tester.pumpWidget(
       _sheetHarness(
@@ -81,7 +97,9 @@ void main() {
       ApplianceCategory.cooling,
     );
 
-    await tester.tap(find.byKey(const ValueKey('appliance-form-save')));
+    final saveButton = find.byKey(const ValueKey('appliance-form-save'));
+    await tester.ensureVisible(saveButton);
+    await tester.tap(saveButton);
     await tester.pumpAndSettle();
     expect(_lastDraft?.id, 'appliance-living-room-ac');
   });
@@ -89,8 +107,11 @@ void main() {
   testWidgets('required appliance name is validated and sheet remains open', (
     tester,
   ) async {
+    _useTallViewport(tester);
     await _openForm(tester);
-    await tester.tap(find.byKey(const ValueKey('appliance-form-save')));
+    final saveButton = find.byKey(const ValueKey('appliance-form-save'));
+    await tester.ensureVisible(saveButton);
+    await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
     expect(find.text('This field is required.'), findsNWidgets(5));
@@ -167,13 +188,16 @@ void main() {
   testWidgets('Arabic and Persian digits normalize when creating a typed draft', (
     tester,
   ) async {
+    _useTallViewport(tester);
     ApplianceFormDraft? result;
     await tester.pumpWidget(_sheetHarness(onResult: (draft) => result = draft));
     await tester.tap(find.byKey(const ValueKey('open-appliance-form')));
     await tester.pumpAndSettle();
 
     await _fillForm(tester, power: '١٥٠٠', hours: '۴٫٥', days: '٣٠');
-    await tester.tap(find.byKey(const ValueKey('appliance-form-save')));
+    final saveButton = find.byKey(const ValueKey('appliance-form-save'));
+    await tester.ensureVisible(saveButton);
+    await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
     expect(result, isA<ApplianceFormDraft>());
@@ -184,6 +208,7 @@ void main() {
   });
 
   testWidgets('cancel closes the sheet and returns no draft', (tester) async {
+    _useTallViewport(tester);
     ApplianceFormDraft? result;
     var returned = false;
     await tester.pumpWidget(
@@ -196,26 +221,31 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('open-appliance-form')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('appliance-form-cancel')));
+    final cancelButton = find.byKey(const ValueKey('appliance-form-cancel'));
+    await tester.ensureVisible(cancelButton);
+    await tester.tap(cancelButton);
     await tester.pumpAndSettle();
 
     expect(returned, isTrue);
     expect(result, isNull);
   });
 
-  testWidgets('valid Save returns draft and screen shows temporary feedback', (
+  testWidgets('valid Save returns draft and screen shows saved feedback', (
     tester,
   ) async {
+    _useTallViewport(tester);
     await tester.pumpWidget(_screenApp(dashboardData));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('appliances-header-add')));
     await tester.pumpAndSettle();
 
     await _fillForm(tester);
-    await tester.tap(find.byKey(const ValueKey('appliance-form-save')));
+    final saveButton = find.byKey(const ValueKey('appliance-form-save'));
+    await tester.ensureVisible(saveButton);
+    await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
-    expect(find.text('Appliance details are ready. Saving is not enabled yet.'), findsOneWidget);
+    expect(find.text('Appliance saved'), findsOneWidget);
   });
 
   testWidgets('Arabic RTL sheet remains scrollable and safe with keyboard inset', (
@@ -243,7 +273,15 @@ void main() {
 
 ApplianceFormDraft? _lastDraft;
 
+void _useTallViewport(WidgetTester tester) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(800, 1400);
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 Future<void> _openForm(WidgetTester tester) async {
+  _useTallViewport(tester);
   _lastDraft = null;
   await tester.pumpWidget(_sheetHarness(onResult: (draft) => _lastDraft = draft));
   await tester.tap(find.byKey(const ValueKey('open-appliance-form')));
@@ -261,7 +299,9 @@ Future<void> _fillForm(
   await tester.enterText(_numberInput('appliance-form-power'), power);
   await tester.enterText(_numberInput('appliance-form-hours'), hours);
   await tester.enterText(_numberInput('appliance-form-days'), days);
-  await tester.tap(find.byKey(const ValueKey('appliance-form-category')));
+  final categoryField = find.byKey(const ValueKey('appliance-form-category'));
+  await tester.ensureVisible(categoryField);
+  await tester.tap(categoryField);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Cooling').last);
   await tester.pumpAndSettle();
@@ -283,17 +323,29 @@ TextEditingController _textController(WidgetTester tester, String key) =>
 TextEditingController _numberController(WidgetTester tester, String key) =>
     tester.widget<AppNumberField>(find.byKey(ValueKey(key))).controller!;
 
-Widget _screenApp(ApplianceDashboardData data) => ProviderScope(
-  overrides: [
-    appliancesProvider.overrideWith((ref) => Future.value(data)),
-  ],
-  child: MaterialApp(
-    locale: const Locale('en', 'US'),
-    supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: const AppliancesManagementScreen(),
-  ),
-);
+Widget _screenApp(ApplianceDashboardData data) {
+  if (Get.isRegistered<AppliancesController>()) {
+    Get.delete<AppliancesController>(force: true);
+  }
+  AppliancesBinding(repository: _StaticApplianceRepository(data)).dependencies();
+  return const ProviderScope(
+    child: MaterialApp(
+      locale: Locale('en', 'US'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: AppliancesManagementScreen(),
+    ),
+  );
+}
+
+class _StaticApplianceRepository implements ApplianceRepository {
+  const _StaticApplianceRepository(this._data);
+
+  final ApplianceDashboardData _data;
+
+  @override
+  Future<ApplianceDashboardData> getDashboardData() async => _data;
+}
 
 Widget _sheetHarness({
   ValueChanged<ApplianceFormDraft?>? onResult,

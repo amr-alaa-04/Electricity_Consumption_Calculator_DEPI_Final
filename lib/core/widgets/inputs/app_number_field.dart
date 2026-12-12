@@ -111,17 +111,22 @@ class AppNumberField extends StatelessWidget {
       textAlign: TextAlign.start,
       inputFormatters: [
         TextInputFormatter.withFunction((oldValue, newValue) {
-          final filteredText = newValue.text.replaceAll(
-            RegExp(r'[^0-9٠-٩۰-۹.,٫٬]'),
-            '',
-          );
+          final allowed = RegExp(r'[^0-9٠-٩۰-۹.,٫٬]');
+          final filteredText = newValue.text.replaceAll(allowed, '');
           if ('.'.allMatches(filteredText).length + '٫'.allMatches(filteredText).length > 1) {
             return oldValue;
           }
-
+          if (filteredText == newValue.text) {
+            return newValue;
+          }
+          final rawOffset = newValue.selection.baseOffset.clamp(0, newValue.text.length);
+          final filteredBeforeCursor =
+              newValue.text.substring(0, rawOffset).replaceAll(allowed, '');
           return newValue.copyWith(
             text: filteredText,
-            selection: TextSelection.collapsed(offset: filteredText.length),
+            selection: TextSelection.collapsed(
+              offset: filteredBeforeCursor.length.clamp(0, filteredText.length),
+            ),
             composing: TextRange.empty,
           );
         }),

@@ -38,6 +38,7 @@ class ApplianceFormBottomSheet extends StatelessWidget {
     if (Get.isRegistered<ApplianceFormController>()) {
       await Get.delete<ApplianceFormController>();
     }
+    if (!context.mounted) return null;
     ApplianceFormBinding(appliance: appliance, prefill: prefill).dependencies();
     try {
       return await showModalBottomSheet<ApplianceFormDraft>(
@@ -306,7 +307,9 @@ class ApplianceFormBottomSheet extends StatelessWidget {
                         ),
                         IconButton(
                           key: const ValueKey('appliance-qty-increment'),
-                          onPressed: controller.incrementQuantity,
+                          onPressed: controller.quantity.value < 100
+                              ? controller.incrementQuantity
+                              : null,
                           icon: const Icon(Icons.add_circle_outline),
                         ),
                       ],

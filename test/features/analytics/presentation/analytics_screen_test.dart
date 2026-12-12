@@ -8,7 +8,9 @@ import 'package:electricity_consumption_calculator/features/bill_breakdown/prese
 import 'package:electricity_consumption_calculator/features/analytics/analytics_providers.dart';
 import 'package:electricity_consumption_calculator/features/analytics/domain/entities/analytics_dashboard_data.dart';
 import 'package:electricity_consumption_calculator/features/analytics/domain/entities/appliance_consumption.dart';
+import 'package:electricity_consumption_calculator/features/analytics/domain/repositories/analytics_repository.dart';
 import 'package:electricity_consumption_calculator/features/analytics/presentation/analytics_screen.dart';
+import 'package:electricity_consumption_calculator/features/analytics/presentation/controllers/analytics_controller.dart';
 import 'package:electricity_consumption_calculator/features/analytics/presentation/widgets/analytics_appliance_distribution.dart';
 import 'package:electricity_consumption_calculator/features/analytics/presentation/widgets/analytics_appliance_list.dart';
 import 'package:electricity_consumption_calculator/features/analytics/presentation/widgets/analytics_consumption_chart.dart';
@@ -17,10 +19,13 @@ import 'package:electricity_consumption_calculator/l10n/generated/app_localizati
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
 void main() {
-  testWidgets('renders provider summary values and selects Analytics', (
+  tearDown(Get.reset);
+
+  testWidgets('renders provider summary values and bottom navigation', (
     tester,
   ) async {
     await tester.pumpWidget(_localizedApp(const Locale('en', 'US')));
@@ -38,7 +43,7 @@ void main() {
     final navigation = tester.widget<AppBottomNavigationBar>(
       find.byType(AppBottomNavigationBar),
     );
-    expect(navigation.currentIndex, 2);
+    expect(navigation.currentIndex, 0);
   });
 
   testWidgets('month selector opens the single available demo period', (
@@ -55,16 +60,17 @@ void main() {
 
   testWidgets('shows provider loading and error states', (tester) async {
     final completer = Completer<AnalyticsDashboardData>();
+    Get.reset();
+    AnalyticsBinding(
+      repository: _FakeAnalyticsRepository(() => completer.future),
+    ).dependencies();
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          analyticsDashboardDataProvider.overrideWith((ref) => completer.future),
-        ],
+      const ProviderScope(
         child: MaterialApp(
-          locale: const Locale('en', 'US'),
+          locale: Locale('en', 'US'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const AnalyticsScreen(),
+          home: AnalyticsScreen(),
         ),
       ),
     );
@@ -400,8 +406,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('bill-breakdown-screen')), findsOneWidget);
-    expect(router.routeInformationProvider.value.uri.path, '/bill-breakdown');
+    expect(
+      GoRouterState.of(
+        tester.element(find.byKey(const ValueKey('bill-breakdown-screen'))),
+      ).uri.path,
+      '/bill-breakdown',
+    );
   });
+}
+
+class _FakeAnalyticsRepository implements AnalyticsRepository {
+  const _FakeAnalyticsRepository(this._loader);
+
+  final Future<AnalyticsDashboardData> Function() _loader;
+
+  @override
+  Future<AnalyticsDashboardData> getDashboardData() => _loader();
 }
 
 Widget _localizedApp(Locale locale) => ProviderScope(

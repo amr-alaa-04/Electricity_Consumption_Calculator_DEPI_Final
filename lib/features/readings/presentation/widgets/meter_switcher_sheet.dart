@@ -39,6 +39,7 @@ class _MeterSwitcherSheetState extends State<MeterSwitcherSheet> {
   List<MeterEntity> _meters = const [];
   bool _isAdding = false;
   bool _isLoading = true;
+  bool _isSwitching = false;
 
   @override
   void initState() {
@@ -48,15 +49,19 @@ class _MeterSwitcherSheetState extends State<MeterSwitcherSheet> {
 
   Future<void> _loadMeters() async {
     if (!Get.isRegistered<AppDatabase>()) {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
       return;
     }
-    final list = await Get.find<AppDatabase>().meterDao.getAllMeters();
-    if (!mounted) return;
-    setState(() {
-      _meters = list;
-      _isLoading = false;
-    });
+    try {
+      final list = await Get.find<AppDatabase>().meterDao.getAllMeters();
+      if (!mounted) return;
+      setState(() {
+        _meters = list;
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   Future<void> _refreshAllMeterControllers() async {
@@ -82,9 +87,12 @@ class _MeterSwitcherSheetState extends State<MeterSwitcherSheet> {
   }
 
   Future<void> _selectMeter(MeterEntity meter) async {
-    if (meter.id == null || !Get.isRegistered<AppDatabase>()) return;
-    // Optimistic UI update
+    if (_isSwitching || meter.id == null || !Get.isRegistered<AppDatabase>()) {
+      return;
+    }
+    final previous = _meters;
     setState(() {
+      _isSwitching = true;
       _meters = _meters
           .map(
             (m) => MeterEntity(
@@ -98,12 +106,20 @@ class _MeterSwitcherSheetState extends State<MeterSwitcherSheet> {
           )
           .toList(growable: false);
     });
-    final db = Get.find<AppDatabase>();
-    await db.meterDao.deactivateAllMeters();
-    await db.meterDao.activateMeterById(meter.id!);
-    await _refreshAllMeterControllers();
-    if (!mounted) return;
-    Navigator.of(context).pop(true);
+    try {
+      final db = Get.find<AppDatabase>();
+      await db.activateMeterAtomically(meter.id!);
+      await _refreshAllMeterControllers();
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _meters = previous;
+          _isSwitching = false;
+        });
+      }
+    }
   }
 
   Future<void> _deleteMeter(MeterEntity meter) async {

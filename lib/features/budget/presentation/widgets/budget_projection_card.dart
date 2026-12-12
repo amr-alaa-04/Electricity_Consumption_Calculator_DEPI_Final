@@ -108,19 +108,29 @@ class BudgetProjectionCard extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(top: 1),
                     child: Icon(
-                      Icons.verified_outlined,
+                      projection.isWithinBudget
+                          ? Icons.verified_outlined
+                          : Icons.warning_amber_rounded,
                       size: 16,
-                      color: AppColorPalette.of(context).outline,
+                      color: projection.isWithinBudget
+                          ? AppColorPalette.of(context).outline
+                          : AppColorPalette.of(context).error,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.micro),
                   Expanded(
                     child: Text(
-                      l10n.budgetProjectionSurplus(
-                        projection.estimatedSurplusEgp.toStringAsFixed(2),
-                      ),
+                      projection.isWithinBudget
+                          ? l10n.budgetProjectionSurplus(
+                              projection.estimatedSurplusEgp.toStringAsFixed(2),
+                            )
+                          : (Localizations.localeOf(context).languageCode == 'ar'
+                                ? 'تجاوز متوقع بمقدار ${l10n.budgetAmountWithCurrency(projection.estimatedSurplusEgp.toStringAsFixed(2))}'
+                                : 'Projected overrun: ${l10n.budgetAmountWithCurrency(projection.estimatedSurplusEgp.toStringAsFixed(2))}'),
                       style: AppTypography.textTheme.labelSmall?.copyWith(
-                        color: AppColorPalette.of(context).onSurfaceVariant,
+                        color: projection.isWithinBudget
+                            ? AppColorPalette.of(context).onSurfaceVariant
+                            : AppColorPalette.of(context).error,
                       ),
                     ),
                   ),

@@ -99,6 +99,8 @@ class ReadingVoiceController extends GetxController {
 
   void _onSpeechError(String message) {
     if (isClosed) return;
+    isListening.value = false;
+    isStarting.value = false;
     error.value = _errorFor(message);
   }
 
@@ -153,6 +155,7 @@ class ReadingVoiceController extends GetxController {
   }
 
   void retryInitialization() {
+    if (isInitializing.value) return;
     isInitializing.value = true;
     error.value = null;
     recognizedText.value = '';

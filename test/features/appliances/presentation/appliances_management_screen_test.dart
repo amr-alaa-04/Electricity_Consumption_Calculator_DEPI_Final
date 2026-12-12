@@ -1,22 +1,31 @@
 import 'dart:async';
 
-import 'package:electricity_consumption_calculator/features/appliances/appliances_providers.dart';
 import 'package:electricity_consumption_calculator/features/appliances/domain/entities/appliance_dashboard_data.dart';
 import 'package:electricity_consumption_calculator/features/appliances/domain/entities/appliance_management_summary.dart';
+import 'package:electricity_consumption_calculator/features/appliances/domain/repositories/appliance_repository.dart';
 import 'package:electricity_consumption_calculator/features/appliances/presentation/appliances_management_screen.dart';
+import 'package:electricity_consumption_calculator/features/appliances/presentation/controllers/appliances_controller.dart';
 import 'package:electricity_consumption_calculator/features/appliances/data/datasources/appliance_demo_data_source.dart';
 import 'package:electricity_consumption_calculator/core/widgets/navigation/app_bottom_navigation_bar.dart';
 import 'package:electricity_consumption_calculator/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 
 void main() {
   final demoDataSource = const ApplianceDemoDataSource();
 
+  tearDown(Get.reset);
+
   testWidgets('renders reference summary, filters, and all appliance cards', (
     tester,
   ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 2400);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(
       _app(
         data: await demoDataSource.getDashboardData(),
@@ -46,7 +55,7 @@ void main() {
     final navigation = tester.widget<AppBottomNavigationBar>(
       find.byType(AppBottomNavigationBar),
     );
-    expect(navigation.currentIndex, 3);
+    expect(navigation.currentIndex, 2);
   });
 
   testWidgets('shows the loading state', (tester) async {
@@ -98,22 +107,34 @@ Widget _app({
   Future<ApplianceDashboardData>? future,
   bool error = false,
   Locale locale = const Locale('en', 'US'),
-}) => ProviderScope(
-  overrides: [
-    appliancesProvider.overrideWith(
-      (ref) {
-        if (error) throw Exception('load failed');
-        return data != null ? Future.value(data) : future!;
-      },
+}) {
+  if (Get.isRegistered<AppliancesController>()) {
+    Get.delete<AppliancesController>(force: true);
+  }
+  AppliancesBinding(
+    repository: _FakeApplianceRepository(() {
+      if (error) return Future<ApplianceDashboardData>.error(Exception('load failed'));
+      return data != null ? Future<ApplianceDashboardData>.value(data) : future!;
+    }),
+  ).dependencies();
+  return ProviderScope(
+    child: MaterialApp(
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: const AppliancesManagementScreen(),
     ),
-  ],
-  child: MaterialApp(
-    locale: locale,
-    supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    home: const AppliancesManagementScreen(),
-  ),
-);
+  );
+}
+
+class _FakeApplianceRepository implements ApplianceRepository {
+  const _FakeApplianceRepository(this._loader);
+
+  final Future<ApplianceDashboardData> Function() _loader;
+
+  @override
+  Future<ApplianceDashboardData> getDashboardData() => _loader();
+}
 
 ApplianceDashboardData _emptyDashboard() => ApplianceDashboardData(
   appliances: const [],
